@@ -16,7 +16,7 @@ use test_parser::rst_vs_yaml;
 #[case::i01("indented_01")]
 #[case::i02("indented_02")]
 #[case::i03("indented_03")]
-#[case::i03("indented_04b")]
+#[case::i04b("indented_04b")]
 #[case::i05("indented_05")]
 #[case::i06("indented_06")]
 #[case::i07("indented_07")]
