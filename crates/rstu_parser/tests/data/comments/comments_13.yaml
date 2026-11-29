@@ -19,14 +19,11 @@ children:
           children:
           - class: PlainText
             attributes:
-              text: |
-                definition 1
+              text: "definition 1\n"
   - class: BlankLine
 - class: Comment
   attributes:
-    text: |+
-      a comment
-
+    text: "a comment\n\n"
 - class: DefinitionList
   children:
   - class: DefinitionListItem
@@ -46,5 +43,4 @@ children:
           children:
           - class: PlainText
             attributes:
-              text: |
-                definition 2
+              text: "definition 2\n"
