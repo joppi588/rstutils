@@ -34,45 +34,12 @@ pub mod token;
 pub mod token_stream;
 
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
+pub use rstu_config::{Config, ParserConfig};
 
 use crate::lexer::tokenize;
 use crate::token::{TokenCategory as TC, TokenKind as TK};
 use parser_errors::ParserError;
 use token_stream::TokenStream;
-
-/// Directives whose body is parsed as rst; all others keep their body as `raw_content`.
-/// TODO: read from a configuration file and pass it via `ParserConfig`.
-const DEFAULT_RST_DIRECTIVES: &[&str] = &["figure", "note", "image"];
-
-fn default_rst_directives() -> Vec<String> {
-    DEFAULT_RST_DIRECTIVES
-        .iter()
-        .map(|name| name.to_string())
-        .collect()
-}
-
-/// Configuration for the few places where parsing depends on user settings (currently directives only).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ParserConfig {
-    /// Names of directives whose body is parsed as rst.
-    pub rst_directives: Vec<String>,
-}
-
-impl Default for ParserConfig {
-    fn default() -> Self {
-        Self {
-            rst_directives: default_rst_directives(),
-        }
-    }
-}
-
-impl ParserConfig {
-    pub fn is_rst_directive(&self, name: &str) -> bool {
-        self.rst_directives
-            .iter()
-            .any(|candidate| candidate == name)
-    }
-}
 
 /// Parser implementation:
 /// Lookahead one line -> Decide on element.

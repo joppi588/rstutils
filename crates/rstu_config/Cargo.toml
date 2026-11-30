@@ -1,0 +1,10 @@
+[package]
+name = "rstu_config"
+version.workspace = true
+description = "Configuration types for rstu."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
