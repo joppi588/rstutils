@@ -36,11 +36,7 @@ pub(crate) fn parse_directive(
 
         while stream.token_at_cursor().kind != TK::Dedent {
             let dir_name = directive_type.as_deref().unwrap_or_default();
-            if config
-                .rst_directives
-                .iter()
-                .any(|candidate| candidate == dir_name)
-            {
+            if config.is_rst_directive(dir_name) {
                 parse_body_element(stream, &mut directive, config)?;
             } else {
                 let raw = AstNode::new_ref(NodeClass::RawContent);

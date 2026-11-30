@@ -66,6 +66,14 @@ impl Default for ParserConfig {
     }
 }
 
+impl ParserConfig {
+    pub fn is_rst_directive(&self, name: &str) -> bool {
+        self.rst_directives
+            .iter()
+            .any(|candidate| candidate == name)
+    }
+}
+
 /// Parser implementation:
 /// Lookahead one line -> Decide on element.
 pub fn parse(input: &str) -> Result<NodeRef, ParserError> {
