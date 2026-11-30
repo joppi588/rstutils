@@ -34,7 +34,7 @@ pub mod token;
 pub mod token_stream;
 
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
-pub use rstu_config::ParserConfig;
+pub use rstu_config::{Config, ParserConfig};
 
 use crate::lexer::tokenize;
 use crate::token::{TokenCategory as TC, TokenKind as TK};
