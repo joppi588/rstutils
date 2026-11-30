@@ -7,16 +7,25 @@ children:
 - class: Directive
   attributes:
     directive_type: nested
+    indent: 2
   children:
   - class: BlankLine
-  - class: Block
+  - class: Section
     attributes:
-      indent: 2
+      marker_len: 9
+      section_marker: "*"
     children:
+    - class: Title
+      children:
+      - class: Paragraph
+        children:
+        - class: PlainText
+          attributes:
+            text: "nested1\n"
     - class: Section
       attributes:
         marker_len: 9
-        section_marker: "*"
+        section_marker: '-'
       children:
       - class: Title
         children:
@@ -24,25 +33,13 @@ children:
           children:
           - class: PlainText
             attributes:
-              text: "nested1\n"
-      - class: Section
-        attributes:
-          marker_len: 9
-          section_marker: '-'
+              text: "nested1.1\n"
+      - class: BlankLine
+      - class: Paragraph
         children:
-        - class: Title
-          children:
-          - class: Paragraph
-            children:
-            - class: PlainText
-              attributes:
-                text: "nested1.1\n"
-        - class: BlankLine
-        - class: Paragraph
-          children:
-          - class: PlainText
-            attributes:
-              text: "This paragraph belongs to the last nested section.\n"
+        - class: PlainText
+          attributes:
+            text: "This paragraph belongs to the last nested section.\n"
 - class: BlankLine
 - class: Paragraph
   children:

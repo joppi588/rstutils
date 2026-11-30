@@ -38,6 +38,7 @@ pub enum NodeClass {
     OptionListItem,
     Paragraph,
     PlainText,
+    RawContent,
     Reference,
     Section,
     Spaces,

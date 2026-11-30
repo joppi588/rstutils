@@ -4,23 +4,16 @@ children:
   children:
   - class: PlainText
     attributes:
-      text: |
-        Raw substitution, backslashes should be preserved:
+      text: "Raw substitution, backslashes should be preserved:\n"
 - class: BlankLine
 - class: Directive
   attributes:
     directive_arguments: latex
     directive_type: raw
+    indent: 3
     substitution: alpha
   children:
   - class: BlankLine
-  - class: Block
+  - class: RawContent
     attributes:
-      indent: 3
-    children:
-    - class: Paragraph
-      children:
-      - class: PlainText
-        attributes:
-          text: |
-            $\\alpha$
+      text: "$\\\\alpha$\n"

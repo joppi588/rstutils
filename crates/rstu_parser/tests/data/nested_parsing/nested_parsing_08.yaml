@@ -27,16 +27,25 @@ children:
     - class: Directive
       attributes:
         directive_type: fresh
+        indent: 2
       children:
       - class: BlankLine
-      - class: Block
+      - class: Section
         attributes:
-          indent: 2
+          marker_len: 10
+          section_marker: "="
         children:
+        - class: Title
+          children:
+          - class: Paragraph
+            children:
+            - class: PlainText
+              attributes:
+                text: "fresh1.1.1\n"
         - class: Section
           attributes:
-            marker_len: 10
-            section_marker: "="
+            marker_len: 13
+            section_marker: "~"
           children:
           - class: Title
             children:
@@ -44,19 +53,7 @@ children:
               children:
               - class: PlainText
                 attributes:
-                  text: "fresh1.1.1\n"
-          - class: Section
-            attributes:
-              marker_len: 13
-              section_marker: "~"
-            children:
-            - class: Title
-              children:
-              - class: Paragraph
-                children:
-                - class: PlainText
-                  attributes:
-                    text: "fresh1.1.1.1\n"
+                  text: "fresh1.1.1.1\n"
     - class: BlankLine
 - class: Section
   attributes:
@@ -73,16 +70,31 @@ children:
   - class: Directive
     attributes:
       directive_type: fresh
+      indent: 2
     children:
     - class: BlankLine
-    - class: Block
+    - class: Section
       attributes:
-        indent: 2
+        marker_len: 11
+        section_marker: "*"
       children:
+      - class: Title
+        children:
+        - class: Paragraph
+          children:
+          - class: PlainText
+            attributes:
+              text: "fresh2.1\n"
+      - class: Paragraph
+        children:
+        - class: PlainText
+          attributes:
+            text: "New title styles with every directive.\n"
+      - class: BlankLine
       - class: Section
         attributes:
           marker_len: 11
-          section_marker: "*"
+          section_marker: '-'
         children:
         - class: Title
           children:
@@ -90,17 +102,23 @@ children:
             children:
             - class: PlainText
               attributes:
-                text: "fresh2.1\n"
-        - class: Paragraph
+                text: "fresh2.1.1\n"
+      - class: Section
+        attributes:
+          marker_len: 11
+          section_marker: '-'
+        children:
+        - class: Title
           children:
-          - class: PlainText
-            attributes:
-              text: "New title styles with every directive.\n"
-        - class: BlankLine
+          - class: Paragraph
+            children:
+            - class: PlainText
+              attributes:
+                text: "fresh2.1.2\n"
         - class: Section
           attributes:
-            marker_len: 11
-            section_marker: '-'
+            marker_len: 13
+            section_marker: "="
           children:
           - class: Title
             children:
@@ -108,31 +126,7 @@ children:
               children:
               - class: PlainText
                 attributes:
-                  text: "fresh2.1.1\n"
-        - class: Section
-          attributes:
-            marker_len: 11
-            section_marker: '-'
-          children:
-          - class: Title
-            children:
-            - class: Paragraph
-              children:
-              - class: PlainText
-                attributes:
-                  text: "fresh2.1.2\n"
-          - class: Section
-            attributes:
-              marker_len: 13
-              section_marker: "="
-            children:
-            - class: Title
-              children:
-              - class: Paragraph
-                children:
-                - class: PlainText
-                  attributes:
-                    text: "fresh2.1.2.1\n"
+                  text: "fresh2.1.2.1\n"
   - class: BlankLine
   - class: Paragraph
     children:

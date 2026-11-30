@@ -4,16 +4,12 @@ children:
   attributes:
     directive_arguments: symbol.png
     directive_type: image
+    indent: 4
     substitution: symbol 1
   children:
   - class: BlankLine
-  - class: Block
-    attributes:
-      indent: 4
+  - class: Paragraph
     children:
-    - class: Paragraph
-      children:
-      - class: PlainText
-        attributes:
-          text: |
-            Followed by a block quote.
+    - class: PlainText
+      attributes:
+        text: "Followed by a block quote.\n"
