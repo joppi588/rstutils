@@ -67,18 +67,20 @@ Reference checker: Errors for nonexisting targets, Warnings for likely mistyped 
 
 Generally speaking, warnings represent interpretation + decisions, which are on a semantic level. Interpretation shall follow the principle of least surprise.
 
-
 8. Blank lines and indentation:
 - Blank lines before an indent are interpreted as indented.
   except after bullet list item, field list item, directives
 - Blank lines before a dedent are interpreted as dedented.
 So technically indented blocks can be surrounded by blank lines, and in/dedents treated upstream.
 
-9. Format checker
-Technically: Write back .rst from eventually modified AST.
-TODO: Some elements contain the trailing newline, some not.
-Make this consistent
+9. Spaces at line end, EoF newline, tabs
+Spaces at line end do not hold semantic info and shall be removed.
+Each rst file shall end in a newline.
+TODO: Implement this in the lexer already, so the parser etc. can use it as assumption.
 
+10. Format checker
+Technically: Write back .rst from eventually modified AST.
+TODO: Some elements contain the trailing newline, some not. Make this consistent
 
 # Architectural drivers
 Development speed, especially bug fixes -> Maintainability is key

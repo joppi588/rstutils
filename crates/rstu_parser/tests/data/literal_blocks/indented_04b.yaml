@@ -2,22 +2,19 @@ class: Document
 children:
 - class: Directive
   attributes:
-    directive_type: directive
+    directive_type: note
+    indent: 4
   children:
-  - class: Block
+  - class: Paragraph
+    children:
+    - class: PlainText
+      attributes:
+        text: "A paragraph:\n"
+  - class: LiteralBlock
     attributes:
       indent: 4
-    children:
-    - class: Paragraph
-      children:
-      - class: PlainText
-        attributes:
-          text: "A paragraph:\n"
-    - class: LiteralBlock
-      attributes:
-        indent: 4
-        text: "A literal block.\n"
-        type: FullyMinimized
+      text: "A literal block.\n"
+      type: FullyMinimized
 - class: Paragraph
   children:
   - class: PlainText

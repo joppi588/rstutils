@@ -21,26 +21,23 @@ children:
   attributes:
     directive_arguments: this is a title too
     directive_type: rubric
+    indent: 3
   children:
-  - class: Block
-    attributes:
-      indent: 3
+  - class: FieldList
     children:
-    - class: FieldList
+    - class: FieldListItem
+      attributes:
+        fieldname: name
       children:
-      - class: FieldListItem
+      - class: Block
         attributes:
-          fieldname: name
+          indent: 7
         children:
-        - class: Block
-          attributes:
-            indent: 7
+        - class: Paragraph
           children:
-          - class: Paragraph
-            children:
-            - class: PlainText
-              attributes:
-                text: "title\n"
+          - class: PlainText
+            attributes:
+              text: "title\n"
 - class: BlankLine
 - class: Paragraph
   children:

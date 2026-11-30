@@ -27,24 +27,21 @@ children:
     - class: Directive
       attributes:
         directive_type: nested-section
+        indent: 2
       children:
       - class: BlankLine
-      - class: Block
+      - class: Section
         attributes:
-          indent: 2
+          marker_len: 19
+          section_marker: "*"
         children:
-        - class: Section
-          attributes:
-            marker_len: 19
-            section_marker: "*"
+        - class: Title
           children:
-          - class: Title
+          - class: Paragraph
             children:
-            - class: Paragraph
-              children:
-              - class: PlainText
-                attributes:
-                  text: "nested-section1.1.1\n"
+            - class: PlainText
+              attributes:
+                text: "nested-section1.1.1\n"
     - class: BlankLine
     - class: Paragraph
       children:

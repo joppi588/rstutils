@@ -8,13 +8,14 @@ mod test_parser;
 use test_parser::rst_vs_yaml;
 
 #[rstest]
-#[case("figure")]
-#[case("image_numeric_options")]
-#[case("image_options_and_content")]
-#[case("nested_directive")]
-#[case("note_compound_block")]
-#[case("note_simple")]
-#[case("note_then_paragraph")]
+#[case::d00("figure")]
+#[case::d01("image_numeric_options")]
+#[case::d02("image_options_and_content")]
+#[case::d03("nested_directive")]
+#[case::d04("note_compound_block")]
+#[case::d05("note_simple")]
+#[case::d06("note_then_paragraph")]
+#[case::d07("raw_content_unlisted")]
 fn ok_directive(#[case] test_case: &str) {
     rst_vs_yaml!("directives", test_case)
 }

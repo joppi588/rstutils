@@ -3,17 +3,14 @@ children:
 - class: Directive
   attributes:
     directive_type: nested
+    indent: 2
   children:
   - class: BlankLine
-  - class: Block
-    attributes:
-      indent: 2
+  - class: Paragraph
     children:
-    - class: Paragraph
-      children:
-      - class: PlainText
-        attributes:
-          text: "Keep the \"current node\", if the nested parse does not\ncontain a section.\n"
+    - class: PlainText
+      attributes:
+        text: "Keep the \"current node\", if the nested parse does not\ncontain a section.\n"
 - class: BlankLine
 - class: Paragraph
   children:

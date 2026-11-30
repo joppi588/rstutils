@@ -4,25 +4,52 @@
 
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 
-use super::block::parse_block;
+use crate::is_rst_directive;
+use crate::parse_body_element;
 use crate::parser_errors::ParserError;
-use crate::token::TokenKind as TK;
+use crate::parsers::lists::parse_field_list;
+use crate::token::{Token, TokenKind as TK};
 use crate::token_stream::TokenStream;
 use std::debug_assert_matches;
 
 pub(crate) fn parse_directive(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
     debug_assert_matches!(stream.token_at_cursor().kind, TK::Directive);
 
-    let directive = AstNode::new_ref(NodeClass::Directive);
+    let mut directive = AstNode::new_ref(NodeClass::Directive);
     parse_directive_header(stream, &directive);
+    let directive_type = directive.borrow().attributes.get_str("directive_type");
 
     if stream.token_at_cursor().kind == TK::BlankLine {
         directive.push_blank_lines(stream.consume().len())
     }
 
+    // very similar to block parsing, directive can be seen as a special block.
     if stream.token_at_cursor().kind == TK::Indent {
-        let content = parse_block(stream)?;
-        directive.push_child(content);
+        let indent = stream.consume().len();
+        directive.with_attr("indent", indent);
+        if stream.token_at_cursor().kind == TK::Field {
+            directive.push_child(parse_field_list(stream)?);
+        }
+
+        while stream.token_at_cursor().kind != TK::Dedent {
+            if is_rst_directive(directive_type.as_deref().unwrap_or_default()) {
+                parse_body_element(stream, &mut directive)?;
+            } else {
+                let raw = AstNode::new_ref(NodeClass::RawContent);
+                raw.with_attr("text", stream.consume_indented_text());
+                directive.push_child(raw);
+            }
+        }
+        let dedent = stream.consume().len();
+        if dedent != indent {
+            let width = dedent.abs_diff(indent);
+            let rel_indent = if dedent < indent {
+                Token::indent(width)
+            } else {
+                Token::dedent(width)
+            };
+            stream.insert_at_cursor(rel_indent);
+        }
     }
     Ok(directive)
 }

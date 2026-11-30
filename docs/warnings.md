@@ -72,3 +72,7 @@ Template:
 - **References are not allowed as directive arguments.**
   - File: `substitution_definitions_11`
   - Fix: n/a
+
+- **Incomplete directives become comments.**
+  - File: `substitution_definitions_10`
+  - Fix: n/a

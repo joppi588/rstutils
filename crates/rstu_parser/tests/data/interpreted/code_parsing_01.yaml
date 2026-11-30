@@ -10,26 +10,23 @@ children:
   attributes:
     directive_arguments: python(code)
     directive_type: role
+    indent: 3
   children:
-  - class: Block
-    attributes:
-      indent: 3
+  - class: FieldList
     children:
-    - class: FieldList
+    - class: FieldListItem
+      attributes:
+        fieldname: class
       children:
-      - class: FieldListItem
+      - class: Block
         attributes:
-          fieldname: class
+          indent: 8
         children:
-        - class: Block
-          attributes:
-            indent: 8
+        - class: Paragraph
           children:
-          - class: Paragraph
-            children:
-            - class: PlainText
-              attributes:
-                text: "testclass\n"
+          - class: PlainText
+            attributes:
+              text: "testclass\n"
 - class: BlankLine
 - class: Paragraph
   children:

@@ -11,7 +11,8 @@ Programs are meant to be read by humans and only incidentally for computers to e
 Red-green-(refactor){5,}
 
 Show me your flowcharts and conceal your tables, and I shall continue to be mystified. Show me your tables, and I won’t usually need your flowcharts; they’ll be obvious. (Fred Brooks)
--- Focus on shaping good abstractions, i.e. data structures and APIs
+Bad programmers worry about the code. Good programmers worry about data structures and their relationships (Linus Torvalds)
+-- Focus on shaping good representations, i.e. data structures and APIs
 
 https://milkov.tech/assets/psd.pdf
 
