@@ -10,13 +10,13 @@ children:
   attributes:
     directive_arguments: symbol1.png
     directive_type: image
-    substitution: symbol 1
+    label: symbol 1
 - class: Directive
   attributes:
     directive_arguments: symbol2.png
     directive_type: image
     indent: 3
-    substitution: SYMBOL 2
+    label: SYMBOL 2
   children:
   - class: FieldList
     children:
@@ -50,4 +50,4 @@ children:
   attributes:
     directive_arguments: symbol3.png
     directive_type: image
-    substitution: symbol 3
+    label: symbol 3

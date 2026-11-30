@@ -11,7 +11,7 @@ children:
     directive_arguments: latex
     directive_type: raw
     indent: 3
-    substitution: alpha
+    label: alpha
   children:
   - class: BlankLine
   - class: RawContent

@@ -7,6 +7,7 @@ use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 use crate::parse_body_element;
 use crate::parser_errors::ParserError;
 use crate::parsers::lists::parse_field_list;
+use crate::parsers::normalize_name;
 use crate::token::{Token, TokenKind as TK};
 use crate::token_stream::TokenStream;
 use crate::ParserConfig;
@@ -70,7 +71,12 @@ fn parse_directive_header(stream: &mut TokenStream, directive: &NodeRef) {
         .collect();
 
     if marker_parts.len() >= 2 {
-        directive.with_attr("substitution", marker_parts[0]);
+        let label_raw = marker_parts[0];
+        let label = normalize_name(label_raw);
+        if label != label_raw {
+            directive.with_attr("label_raw", label_raw);
+        }
+        directive.with_attr("label", label);
     }
     directive.with_attr(
         "directive_type",
@@ -96,19 +102,23 @@ mod tests {
 
     #[test]
     fn parse_substitution_directive_marker() {
-        let mut stream = tokenize(".. |name| replace:: target\n");
+        let mut stream = tokenize(".. |name\\ with  spaces| custom:directive:: target\n");
         stream.consume(); //synthetic blank line
 
         let directive = parse_directive(&mut stream, &ParserConfig::default()).unwrap();
         let directive = directive.borrow();
 
         assert_eq!(
-            directive.attributes.get_str("substitution").as_deref(),
-            Some("name")
+            directive.attributes.get_str("label").as_deref(),
+            Some("name with spaces")
+        );
+        assert_eq!(
+            directive.attributes.get_str("label_raw").as_deref(),
+            Some(r"name\ with  spaces")
         );
         assert_eq!(
             directive.attributes.get_str("directive_type").as_deref(),
-            Some("replace")
+            Some("custom:directive")
         );
         assert_eq!(
             directive

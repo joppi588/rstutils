@@ -11,9 +11,9 @@ children:
   attributes:
     directive_arguments: é
     directive_type: replace
-    substitution: eacute
+    label: eacute
 - class: Directive
   attributes:
     directive_arguments: É
     directive_type: replace
-    substitution: Eacute
+    label: Eacute

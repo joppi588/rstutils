@@ -10,7 +10,7 @@ children:
   attributes:
     directive_arguments: symbol.png
     directive_type: image
-    substitution: symbol
+    label: symbol
 - class: Paragraph
   children:
   - class: PlainText
@@ -24,7 +24,7 @@ children:
   attributes:
     directive_arguments: symbol.png
     directive_type: directive
-    substitution: unknown
+    label: unknown
   children:
   - class: BlankLine
 - class: Comment

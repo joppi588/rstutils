@@ -17,4 +17,4 @@ children:
   attributes:
     directive_arguments: text and hyperlink-reference_
     directive_type: replace
-    substitution: mix
+    label: mix
