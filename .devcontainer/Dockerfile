@@ -26,16 +26,21 @@ RUN git clone --depth 1 https://github.com/zsh-users/zsh-autosuggestions \
 
 
 # Pin Rust toolchain and include rustfmt so cargo fmt is available by default.
-RUN rustup toolchain install 1.96 --profile minimal \
-    && rustup component add rustfmt --toolchain 1.96 \
-    && rustup component add rust-src --toolchain 1.96 \
-    && rustup component add clippy --toolchain 1.96 \
-    && rustup default 1.96
+RUN rustup toolchain install 1.97 --profile minimal \
+    && rustup component add rustfmt --toolchain 1.97 \
+    && rustup component add rust-src --toolchain 1.97 \
+    && rustup component add clippy --toolchain 1.97 \
+    && rustup component add llvm-tools-preview \
+    && rustup default 1.97
 
 # Install cargo-nextest for aggregated Rust test execution and summaries.
 RUN cargo install --locked cargo-nextest
 
 # Install cargo-edit for the set-version command.
 RUN cargo install --locked cargo-edit --version 0.13.13
+
+# Install cargo-llvm-cov for coverage.
+RUN cargo install cargo-llvm-cov
+
 
 RUN chown -R vscode:rustlang /usr/local/cargo
