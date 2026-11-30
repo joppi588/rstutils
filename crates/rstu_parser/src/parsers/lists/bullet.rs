@@ -6,10 +6,14 @@ use super::{consume_trailing_blank_lines, parse_item_body};
 use crate::parser_errors::ParserError;
 use crate::token::TokenKind as TK;
 use crate::token_stream::TokenStream;
+use crate::ParserConfig;
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 use std::debug_assert_matches;
 
-pub(crate) fn parse_bullet_list(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
+pub(crate) fn parse_bullet_list(
+    stream: &mut TokenStream,
+    config: &ParserConfig,
+) -> Result<NodeRef, ParserError> {
     debug_assert_matches!(stream.token_at_cursor().kind, TK::BulletListMarker);
 
     let list = AstNode::new_ref(NodeClass::BulletList);
@@ -32,7 +36,7 @@ pub(crate) fn parse_bullet_list(stream: &mut TokenStream) -> Result<NodeRef, Par
             marker = Some(marker_token.lexeme);
         }
 
-        item.push_child(parse_item_body(stream, 1)?);
+        item.push_child(parse_item_body(stream, 1, config)?);
         list.push_child(item);
         consume_trailing_blank_lines(stream, &list);
     }

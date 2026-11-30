@@ -6,10 +6,14 @@ use super::{consume_trailing_blank_lines, parse_item_body};
 use crate::parser_errors::ParserError;
 use crate::token::TokenKind as TK;
 use crate::token_stream::TokenStream;
+use crate::ParserConfig;
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 use std::debug_assert_matches;
 
-pub(crate) fn parse_field_list(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
+pub(crate) fn parse_field_list(
+    stream: &mut TokenStream,
+    config: &ParserConfig,
+) -> Result<NodeRef, ParserError> {
     debug_assert_matches!(stream.token_at_cursor().kind, TK::Field);
 
     let list = AstNode::new_ref(NodeClass::FieldList);
@@ -26,7 +30,7 @@ pub(crate) fn parse_field_list(stream: &mut TokenStream) -> Result<NodeRef, Pars
         item.with_attr("fieldname", field_name);
 
         let dedent_len = field_token.len();
-        item.push_child(parse_item_body(stream, dedent_len)?);
+        item.push_child(parse_item_body(stream, dedent_len, config)?);
         list.push_child(item);
         consume_trailing_blank_lines(stream, &list);
     }

@@ -6,6 +6,7 @@ use super::{consume_trailing_blank_lines, parse_item_body};
 use crate::parser_errors::ParserError;
 use crate::token::TokenKind as TK;
 use crate::token_stream::{Position, TokenStream};
+use crate::ParserConfig;
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 use std::debug_assert_matches;
 
@@ -34,7 +35,10 @@ impl InvalidMarker {
     }
 }
 
-pub(crate) fn parse_enumerated_list(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
+pub(crate) fn parse_enumerated_list(
+    stream: &mut TokenStream,
+    config: &ParserConfig,
+) -> Result<NodeRef, ParserError> {
     debug_assert_matches!(stream.token_at_cursor().kind, TK::EnumeratedListMarker);
 
     let first_position = stream.position_at_cursor();
@@ -78,7 +82,7 @@ pub(crate) fn parse_enumerated_list(stream: &mut TokenStream) -> Result<NodeRef,
         };
         item.with_attr("number", number);
         next_number = number + 1;
-        item.push_child(parse_item_body(stream, marker.len())?);
+        item.push_child(parse_item_body(stream, marker.len(), config)?);
         list.push_child(item);
         consume_trailing_blank_lines(stream, &list);
     }
