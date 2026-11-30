@@ -3,54 +3,37 @@ children:
 - class: Comment
   attributes:
     indent: 3
-    text: |
-      This is a simple comment.
-      It should be ignored by the parser as visible content.
+    text: " This is a simple comment.\nIt should be ignored by the parser as visible content.\n"
 - class: BlankLine
 - class: Comment
   attributes:
-    text: |
-      This is a comment
+    text: " This is a comment\n"
 - class: Comment
   attributes:
     indent: 3
-    text: |
-
-      _so: is this!
+    text: "\n_so: is this!\n"
 - class: Comment
   attributes:
     indent: 3
-    text: |
-
-      [and] this!
+    text: "\n[and] this!\n"
 - class: Comment
   attributes:
     indent: 3
-    text: |
-
-      this:: too!
+    text: "\nthis:: too!\n"
 - class: Comment
   attributes:
     indent: 3
-    text: |
-
-      |even| this:: !
+    text: "\n|even| this:: !\n"
 - class: BlankLine
   attributes:
     count: 2
 - class: Comment
   attributes:
     indent: 3
-    text: |
-      This comment
-      spans
-
-        multiple
-      lines
+    text: " This comment\nspans\n\n  multiple\nlines\n"
 - class: BlankLine
 - class: Paragraph
   children:
   - class: PlainText
     attributes:
-      text: |
-        Normal text
+      text: "Normal text\n"

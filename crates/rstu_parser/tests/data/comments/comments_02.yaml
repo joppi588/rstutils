@@ -3,8 +3,4 @@ children:
 - class: Comment
   attributes:
     indent: 3
-    text: |
-
-      A comment consisting of multiple lines
-      starting on the line after the
-      explicit markup start.
+    text: "\nA comment consisting of multiple lines\nstarting on the line after the\nexplicit markup start.\n"

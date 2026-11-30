@@ -2,16 +2,12 @@ class: Document
 children:
 - class: Comment
   attributes:
-    text: |
-      A comment.
+    text: " A comment.\n"
 - class: Comment
   attributes:
-    text: |+
-      Another.
-
+    text: " Another.\n\n"
 - class: Paragraph
   children:
   - class: PlainText
     attributes:
-      text: |
-        Paragraph.
+      text: "Paragraph.\n"

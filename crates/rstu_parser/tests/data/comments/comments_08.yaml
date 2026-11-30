@@ -9,6 +9,4 @@ children:
   children:
   - class: PlainText
     attributes:
-      text: |
-        The extra newline before the comment text prevents
-        the parser from recognizing a hyperlink target.
+      text: "The extra newline before the comment text prevents\nthe parser from recognizing a hyperlink target.\n"

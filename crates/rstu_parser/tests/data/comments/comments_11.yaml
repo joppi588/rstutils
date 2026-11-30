@@ -3,9 +3,7 @@ children:
 - class: Comment
   attributes:
     indent: 3
-    text: |
-      Next is an empty comment, which serves to end this comment and
-      prevents the following block quote being swallowed up.
+    text: " Next is an empty comment, which serves to end this comment and\nprevents the following block quote being swallowed up.\n"
 - class: BlankLine
 - class: Comment
 - class: BlockQuote
@@ -19,16 +17,9 @@ children:
       children:
       - class: PlainText
         attributes:
-          text: |
-            A block quote.
+          text: "A block quote.\n"
 - class: BlankLine
 - class: Comment
   attributes:
     indent: 3
-    text: |+
-      As it would happen
-      in
-
-      this
-
-      case
+    text: " As it would happen\nin\n\nthis\n\ncase\n"

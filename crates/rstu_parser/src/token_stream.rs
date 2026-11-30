@@ -110,6 +110,32 @@ impl TokenStream {
         self.consume_text_until(&[TokenKind::NewLine]) + &self.consume().lexeme
     }
 
+    pub(crate) fn consume_indented_text(&mut self) -> String {
+        let mut depth = 0;
+        let mut text = String::new();
+        loop {
+            match self.token_at_cursor().kind {
+                TokenKind::EoF => break,
+                TokenKind::Indent => {
+                    depth += self.consume().len();
+                    text.push_str(&space!(depth));
+                }
+                TokenKind::Dedent => {
+                    let dedent = self.token_at_cursor().len();
+                    if dedent > depth {
+                        self.update_at_cursor(space!(dedent - depth));
+                        break;
+                    }
+                    self.consume();
+                    depth -= dedent;
+                    text.push_str(&space!(depth));
+                }
+                _ => text.push_str(&self.consume().lexeme),
+            }
+        }
+        text
+    }
+
     // TODO: Remove
     /// Panic-free lookahead by absolute index, treating out-of-bounds reads as a synthetic `EoF` token.
     pub fn token_at(&self, index: usize) -> Token {

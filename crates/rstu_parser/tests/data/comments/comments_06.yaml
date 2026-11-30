@@ -2,7 +2,7 @@ class: Document
 children:
 - class: Comment
   attributes:
-    text: "A comment::\n\n"
+    text: " A comment::\n\n"
 - class: Paragraph
   children:
   - class: PlainText
