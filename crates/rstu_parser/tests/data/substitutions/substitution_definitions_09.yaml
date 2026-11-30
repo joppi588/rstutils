@@ -11,9 +11,9 @@ children:
   attributes:
     directive_arguments: symbol.png
     directive_type: image
-    substitution: symbol
+    label: symbol
 - class: Directive
   attributes:
     directive_arguments: symbol.png
     directive_type: image
-    substitution: symbol
+    label: symbol

@@ -11,4 +11,4 @@ children:
   attributes:
     directive_arguments: symbol.png
     directive_type: image
-    substitution: symbol
+    label: symbol

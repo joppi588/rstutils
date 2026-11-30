@@ -4,6 +4,7 @@ children:
   attributes:
     directive_arguments: symbol.png
     directive_type: image
-    substitution: |-
+    label_raw: |-
       very long substitution text,
          split across lines
+    label: very long substitution text, split across lines

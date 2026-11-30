@@ -4,7 +4,7 @@ children:
   attributes:
     directive_arguments: symbol.png
     directive_type: image
-    substitution: symbol 1
+    label: symbol 1
   children:
   - class: BlankLine
 - class: Paragraph
@@ -18,7 +18,7 @@ children:
   attributes:
     directive_arguments: symbol.png
     directive_type: image
-    substitution: symbol 2
+    label: symbol 2
   children:
   - class: BlankLine
 - class: Comment
