@@ -30,7 +30,7 @@ RUN rustup toolchain install 1.97 --profile minimal \
     && rustup component add rustfmt --toolchain 1.97 \
     && rustup component add rust-src --toolchain 1.97 \
     && rustup component add clippy --toolchain 1.97 \
-    && rustup component add llvm-tools-preview \
+    && rustup component add llvm-tools-preview --toolchain 1.97\
     && rustup default 1.97
 
 # Install cargo-nextest for aggregated Rust test execution and summaries.
