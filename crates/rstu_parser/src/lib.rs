@@ -44,10 +44,6 @@ use token_stream::TokenStream;
 /// TODO: read from a configuration file and pass it via `ParserConfig`.
 const DEFAULT_RST_DIRECTIVES: &[&str] = &["figure", "note", "image"];
 
-thread_local! {
-    static RST_DIRECTIVES: RefCell<Vec<String>> = RefCell::new(default_rst_directives());
-}
-
 fn default_rst_directives() -> Vec<String> {
     DEFAULT_RST_DIRECTIVES
         .iter()
@@ -70,8 +66,12 @@ impl Default for ParserConfig {
     }
 }
 
-pub(crate) fn is_rst_directive(name: &str) -> bool {
-    RST_DIRECTIVES.with(|names| names.borrow().iter().any(|candidate| candidate == name))
+impl ParserConfig {
+    pub fn is_rst_directive(&self, name: &str) -> bool {
+        self.rst_directives
+            .iter()
+            .any(|candidate| candidate == name)
+    }
 }
 
 /// Parser implementation:
@@ -81,32 +81,19 @@ pub fn parse(input: &str) -> Result<NodeRef, ParserError> {
 }
 
 pub fn parse_with_config(input: &str, config: &ParserConfig) -> Result<NodeRef, ParserError> {
-    // Restores the previous setting on return, also when parsing fails or panics.
-    struct Restore(Vec<String>);
-    // TODO: Pass the config explicitely, no memory replacement. #501
-    impl Drop for Restore {
-        fn drop(&mut self) {
-            let previous = std::mem::take(&mut self.0);
-            RST_DIRECTIVES.with(|names| *names.borrow_mut() = previous);
-        }
-    }
-    let _restore =
-        Restore(RST_DIRECTIVES.with(|names| {
-            std::mem::replace(&mut *names.borrow_mut(), config.rst_directives.clone())
-        }));
-
     let mut stream = tokenize(input);
     let doc = AstNode::new_ref(NodeClass::Document);
 
-    parse_body_element(&mut stream, &doc.clone())?;
+    parse_body_element(&mut stream, &doc.clone(), config)?;
 
     doc.prune_leading_blankline();
     Ok(doc)
 }
 
-fn parse_body_element(
+pub fn parse_body_element(
     stream: &mut TokenStream,
     current_parent: &Rc<RefCell<AstNode>>,
+    config: &ParserConfig,
 ) -> Result<(), ParserError> {
     let mut current_parent = current_parent.clone();
     loop {
@@ -137,7 +124,7 @@ fn parse_body_element(
                 current_parent = section;
             }
             (TK::BulletListMarker, _) => {
-                let bullet_list = parse_bullet_list(stream)?;
+                let bullet_list = parse_bullet_list(stream, config)?;
                 current_parent.push_child(bullet_list);
             }
             (
@@ -151,7 +138,7 @@ fn parse_body_element(
                 current_parent.push_child(target);
             }
             (TK::Directive, _) => {
-                let directive = parse_directive(stream)?;
+                let directive = parse_directive(stream, config)?;
                 current_parent.push_child(directive);
             }
 
@@ -176,17 +163,17 @@ fn parse_body_element(
             }
 
             (TK::Field, _) => {
-                let field_list = parse_field_list(stream)?;
+                let field_list = parse_field_list(stream, config)?;
                 current_parent.push_child(field_list);
             }
 
             (TK::EnumeratedListMarker, _) => {
-                let enumerated_list = parse_enumerated_list(stream)?;
+                let enumerated_list = parse_enumerated_list(stream, config)?;
                 current_parent.push_child(enumerated_list);
             }
 
             _ if is_definition_list_item(stream) => {
-                let definition_list = parse_definition_list(stream)?;
+                let definition_list = parse_definition_list(stream, config)?;
                 current_parent.push_child(definition_list);
             }
 
@@ -196,7 +183,7 @@ fn parse_body_element(
                     TK::BlankLine | TK::Option | TK::Indent | TK::EoF
                 ) =>
             {
-                let option_list = parse_option_list(stream)?;
+                let option_list = parse_option_list(stream, config)?;
                 current_parent.push_child(option_list);
             }
 
@@ -214,7 +201,7 @@ fn parse_body_element(
             }
 
             (TK::BlankLine, _) if stream.token_at_nextline().kind == TK::Indent => {
-                let block_quote = parse_block_quote(stream)?;
+                let block_quote = parse_block_quote(stream, config)?;
                 current_parent.push_child(block_quote);
             }
             (TK::BlankLine, _) => {

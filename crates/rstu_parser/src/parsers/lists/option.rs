@@ -6,6 +6,7 @@ use super::{consume_trailing_blank_lines, parse_item_body};
 use crate::parser_errors::ParserError;
 use crate::token::{TokenKind as TK, DOS_OPTIONS_MATCH, LONG_OPTIONS_MATCH, SHORT_OPTIONS_MATCH};
 use crate::token_stream::TokenStream;
+use crate::ParserConfig;
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 use std::debug_assert_matches;
 
@@ -16,7 +17,10 @@ struct InvalidOption {
     offset: usize,
 }
 
-pub(crate) fn parse_option_list(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
+pub(crate) fn parse_option_list(
+    stream: &mut TokenStream,
+    config: &ParserConfig,
+) -> Result<NodeRef, ParserError> {
     debug_assert_matches!(stream.token_at_cursor().kind, TK::Option);
 
     let list = AstNode::new_ref(NodeClass::OptionList);
@@ -47,7 +51,7 @@ pub(crate) fn parse_option_list(stream: &mut TokenStream) -> Result<NodeRef, Par
             text: error.text,
         })?;
         option_item.push_child(option_group);
-        option_item.push_child(parse_item_body(stream, dedent_len)?);
+        option_item.push_child(parse_item_body(stream, dedent_len, config)?);
         list.push_child(option_item);
         consume_trailing_blank_lines(stream, &list);
     }

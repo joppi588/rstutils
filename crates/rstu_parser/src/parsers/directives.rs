@@ -4,15 +4,18 @@
 
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 
-use crate::is_rst_directive;
 use crate::parse_body_element;
 use crate::parser_errors::ParserError;
 use crate::parsers::lists::parse_field_list;
 use crate::token::{Token, TokenKind as TK};
 use crate::token_stream::TokenStream;
+use crate::ParserConfig;
 use std::debug_assert_matches;
 
-pub(crate) fn parse_directive(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
+pub(crate) fn parse_directive(
+    stream: &mut TokenStream,
+    config: &ParserConfig,
+) -> Result<NodeRef, ParserError> {
     debug_assert_matches!(stream.token_at_cursor().kind, TK::Directive);
 
     let mut directive = AstNode::new_ref(NodeClass::Directive);
@@ -28,12 +31,13 @@ pub(crate) fn parse_directive(stream: &mut TokenStream) -> Result<NodeRef, Parse
         let indent = stream.consume().len();
         directive.with_attr("indent", indent);
         if stream.token_at_cursor().kind == TK::Field {
-            directive.push_child(parse_field_list(stream)?);
+            directive.push_child(parse_field_list(stream, config)?);
         }
 
         while stream.token_at_cursor().kind != TK::Dedent {
-            if is_rst_directive(directive_type.as_deref().unwrap_or_default()) {
-                parse_body_element(stream, &mut directive)?;
+            let dir_name = directive_type.as_deref().unwrap_or_default();
+            if config.is_rst_directive(dir_name) {
+                parse_body_element(stream, &mut directive, config)?;
             } else {
                 let raw = AstNode::new_ref(NodeClass::RawContent);
                 raw.with_attr("text", stream.consume_indented_text());
@@ -88,13 +92,14 @@ fn parse_directive_header(stream: &mut TokenStream, directive: &NodeRef) {
 mod tests {
     use super::parse_directive;
     use crate::lexer::tokenize;
+    use crate::ParserConfig;
 
     #[test]
     fn parse_substitution_directive_marker() {
         let mut stream = tokenize(".. |name| replace:: target\n");
         stream.consume(); //synthetic blank line
 
-        let directive = parse_directive(&mut stream).unwrap();
+        let directive = parse_directive(&mut stream, &ParserConfig::default()).unwrap();
         let directive = directive.borrow();
 
         assert_eq!(

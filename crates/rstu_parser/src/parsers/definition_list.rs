@@ -7,6 +7,7 @@ use super::inline_markup::parse_inline_markup;
 use crate::parser_errors::ParserError;
 use crate::token::{TokenCategory as TC, TokenKind as TK};
 use crate::token_stream::TokenStream;
+use crate::ParserConfig;
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 
 pub(crate) fn is_definition_list_item(stream: &TokenStream) -> bool {
@@ -14,11 +15,14 @@ pub(crate) fn is_definition_list_item(stream: &TokenStream) -> bool {
         && stream.token_at_nextline().kind == TK::Indent;
 }
 
-pub(crate) fn parse_definition_list(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
+pub(crate) fn parse_definition_list(
+    stream: &mut TokenStream,
+    config: &ParserConfig,
+) -> Result<NodeRef, ParserError> {
     let list = AstNode::new_ref(NodeClass::DefinitionList);
 
     while is_definition_list_item(stream) {
-        let item = parse_definition_list_item(stream)?;
+        let item = parse_definition_list_item(stream, config)?;
         list.push_child(item);
         if stream.token_at_cursor().kind == TK::BlankLine {
             list.push_blank_lines(stream.consume().len());
@@ -36,7 +40,10 @@ pub(crate) fn parse_definition_list(stream: &mut TokenStream) -> Result<NodeRef,
     })
 }
 
-fn parse_definition_list_item(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
+fn parse_definition_list_item(
+    stream: &mut TokenStream,
+    config: &ParserConfig,
+) -> Result<NodeRef, ParserError> {
     let item = AstNode::new_ref(NodeClass::DefinitionListItem);
     let mut node_class = NodeClass::Term;
     loop {
@@ -54,7 +61,7 @@ fn parse_definition_list_item(stream: &mut TokenStream) -> Result<NodeRef, Parse
     }
 
     let definition = AstNode::new_ref(NodeClass::Definition);
-    let block = parse_block(stream)?;
+    let block = parse_block(stream, config)?;
 
     definition.push_child(block);
     item.push_child(definition);

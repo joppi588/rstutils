@@ -16,9 +16,14 @@ use super::block::parse_block;
 use crate::parser_errors::ParserError;
 use crate::token::{Token, TokenKind as TK};
 use crate::token_stream::TokenStream;
+use crate::ParserConfig;
 use rstu_ast::{NodeRef, NodeRefExt};
 
-fn parse_item_body(stream: &mut TokenStream, dedent_len: usize) -> Result<NodeRef, ParserError> {
+fn parse_item_body(
+    stream: &mut TokenStream,
+    dedent_len: usize,
+    config: &ParserConfig,
+) -> Result<NodeRef, ParserError> {
     let mut dedent_len = dedent_len;
 
     if stream.token_at_cursor().kind == TK::Spaces {
@@ -64,7 +69,7 @@ fn parse_item_body(stream: &mut TokenStream, dedent_len: usize) -> Result<NodeRe
             }
         },
     }
-    parse_block(stream)
+    parse_block(stream, config)
 }
 
 fn consume_trailing_blank_lines(stream: &mut TokenStream, list: &NodeRef) {
