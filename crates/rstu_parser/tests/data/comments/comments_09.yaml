@@ -3,14 +3,10 @@ children:
 - class: Comment
   attributes:
     indent: 3
-    text: |
-
-      [comment] Not a citation.
+    text: "\n[comment] Not a citation.\n"
 - class: BlankLine
 - class: Paragraph
   children:
   - class: PlainText
     attributes:
-      text: |
-        The extra newline before the comment text prevents
-        the parser from recognizing a citation.
+      text: "The extra newline before the comment text prevents\nthe parser from recognizing a citation.\n"

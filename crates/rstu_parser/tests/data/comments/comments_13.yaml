@@ -23,7 +23,7 @@ children:
   - class: BlankLine
 - class: Comment
   attributes:
-    text: "a comment\n\n"
+    text: " a comment\n\n"
 - class: DefinitionList
   children:
   - class: DefinitionListItem

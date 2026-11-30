@@ -14,10 +14,8 @@ children:
         children:
         - class: PlainText
           attributes:
-            text: |
-              bullet
+            text: "bullet\n"
       - class: BlankLine
       - class: Comment
         attributes:
-          text: |
-            trailing comment
+          text: " trailing comment\n"

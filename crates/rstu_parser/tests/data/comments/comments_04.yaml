@@ -2,18 +2,15 @@ class: Document
 children:
 - class: Comment
   attributes:
-    text: |
-      A comment
+    text: " A comment\n"
 - class: Paragraph
   children:
   - class: PlainText
     attributes:
-      text: |
-        no blank line
+      text: "no blank line\n"
 - class: BlankLine
 - class: Paragraph
   children:
   - class: PlainText
     attributes:
-      text: |
-        Paragraph.
+      text: "Paragraph.\n"

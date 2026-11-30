@@ -14,24 +14,19 @@ children:
         children:
         - class: PlainText
           attributes:
-            text: |
-              bullet paragraph 1
+            text: "bullet paragraph 1\n"
       - class: BlankLine
       - class: Paragraph
         children:
         - class: PlainText
           attributes:
-            text: |
-              bullet paragraph 2
+            text: "bullet paragraph 2\n"
       - class: BlankLine
       - class: Comment
         attributes:
-          text: |+
-            comment between bullet paragraphs 2 and 3
-
+          text: " comment between bullet paragraphs 2 and 3\n\n"
       - class: Paragraph
         children:
         - class: PlainText
           attributes:
-            text: |
-              bullet paragraph 3
+            text: "bullet paragraph 3\n"

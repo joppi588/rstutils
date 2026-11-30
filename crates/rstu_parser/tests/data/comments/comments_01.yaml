@@ -3,13 +3,10 @@ children:
 - class: Comment
   attributes:
     indent: 3
-    text: |
-      A comment
-      block.
+    text: " A comment\nblock.\n"
 - class: BlankLine
 - class: Paragraph
   children:
   - class: PlainText
     attributes:
-      text: |
-        Paragraph.
+      text: "Paragraph.\n"

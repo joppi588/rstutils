@@ -45,7 +45,7 @@ children:
 - class: BlankLine
 - class: Comment
   attributes:
-    text: "[citation:with:colons] two colons\n\n"
+    text: " [citation:with:colons] two colons\n\n"
 - class: Comment
   attributes:
-    text: "[citation+withplus] one plus\n"
+    text: " [citation+withplus] one plus\n"

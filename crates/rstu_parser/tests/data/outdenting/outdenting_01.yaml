@@ -19,7 +19,7 @@ children:
 - class: Comment
   attributes:
     indent: 2
-    text: "Comments swallow up all indented text following.\n\n(Therefore this is not a) block quote.\n"
+    text: " Comments swallow up all indented text following.\n\n(Therefore this is not a) block quote.\n"
 - class: BlankLine
 - class: BulletList
   children:
