@@ -43,7 +43,13 @@ pub(crate) fn parse_comment(stream: &mut TokenStream) -> Result<NodeRef, ParserE
         let base_indent = stream.consume().len();
         comment.with_attr("indent", base_indent);
         text.push_str(&stream.consume_indented_text());
-        stream.consume(); // Final dedent
+        let dedent = stream.token_at_cursor().len();
+        if dedent > base_indent {
+            stream.update_at_cursor(space!(dedent - base_indent));
+        };
+        if dedent == base_indent {
+            stream.consume(); // all dedent
+        };
     }
     comment.with_attr("text", text);
     Ok(comment)

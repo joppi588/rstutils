@@ -27,6 +27,7 @@ use test_parser::rst_vs_yaml;
 #[case::c15("comments_15")]
 #[case::c16("comments_16")]
 #[case::c17("comments_17")]
+#[case::c18("comments_18")]
 fn ok_comments(#[case] test_case: &str) {
     rst_vs_yaml!("comments", test_case);
 }

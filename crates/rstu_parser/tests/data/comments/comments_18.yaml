@@ -1,0 +1,19 @@
+class: Document
+children:
+- class: BlockQuote
+  children:
+  - class: BlankLine
+  - class: Block
+    attributes:
+      indent: 2
+    children:
+    - class: Comment
+      attributes:
+        indent: 3
+        text: " indented comment (-> inside Block quote)\nFollowed by another indent\n"
+- class: BlankLine
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "normal text\n"
