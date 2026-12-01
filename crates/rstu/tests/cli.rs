@@ -91,6 +91,45 @@ fn convert_prints_ast_as_yaml_when_requested() {
 }
 
 #[test]
+fn convert_rst_writes_exact_output_without_adding_a_newline() {
+    for (name, input) in [
+        ("rst-no-newline", "Hello *world*."),
+        ("rst-newline", "Hello *world*.\n"),
+        ("rst-empty", ""),
+    ] {
+        let file_path = write_rst_fixture(name, input);
+        let output = Command::new(env!("CARGO_BIN_EXE_rstu"))
+            .args(["convert", file_path.to_str().unwrap(), "-o", "rst"])
+            .output()
+            .expect("failed to run rstu binary");
+        std::fs::remove_file(file_path).unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert_eq!(output.stdout, input.as_bytes());
+    }
+}
+
+#[test]
+fn convert_rst_rejects_yaml_only_option() {
+    let output = Command::new(env!("CARGO_BIN_EXE_rstu"))
+        .args([
+            "convert",
+            "missing.rst",
+            "-o",
+            "rst",
+            "--prefer-block-scalars",
+            "true",
+        ])
+        .output()
+        .expect("failed to run rstu binary");
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("requires --output yaml"));
+}
+
+#[test]
 fn convert_rejects_unsupported_output_formats() {
     let output = Command::new(env!("CARGO_BIN_EXE_rstu"))
         .args(["convert", "missing.rst", "-o", "toml"])
