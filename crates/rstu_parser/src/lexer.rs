@@ -192,7 +192,7 @@ mod tests {
             [
                 (TK::BlankLine, 0, 1),
                 (TK::Word, 1, 1),
-                (TK::Spaces, 1, 2),
+                (TK::LiteralChar, 1, 2),
                 (TK::Word, 1, 3),
                 (TK::NewLine, 1, 7),
                 (TK::EoF, 2, 1),

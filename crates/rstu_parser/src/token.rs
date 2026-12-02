@@ -160,22 +160,22 @@ fn email_pattern() -> &'static str {
 // Option parsing, Lexer:
 static OPTION: &str = concat!(
     r"\n(?:",
-    r"[\-\+][a-z](?:[ \t][a-z]+)?", // short and old GNU (+)
+    r"[\-\+][a-z](?: [a-z]+)?", // short and old GNU (+)
     "|",
-    r"\-\-[a-z][a-z0-9]*(?:[\-_][a-z][a-z0-9]*)*(?:[ \t=][a-z][a-z0-9]*)?", // long
+    r"\-\-[a-z][a-z0-9]*(?:[\-_][a-z][a-z0-9]*)*(?:[ =][a-z][a-z0-9]*)?", // long
     "|",
-    r"/[A-Z]+(?:[ \t=][a-z]+)?", // DOS
+    r"/[A-Z]+(?:[ =][a-z]+)?", // DOS
     r")[ ,\n]"
 );
 // Option parsing, Parser:
 // Regexes with match groups are only used in the parser, but not the lexer (performance)
 pub(crate) static SHORT_OPTIONS_MATCH: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^\s?([\-\+][a-z]{1})([ \t=]?)(.*)$").unwrap());
+    LazyLock::new(|| Regex::new(r"^\s?([\-\+][a-z]{1})([ =]?)(.*)$").unwrap());
 pub(crate) static LONG_OPTIONS_MATCH: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^\s?(\-\-[a-z][a-z0-9]*(?:[\-_][a-z][a-z0-9]*)*)([ \t=]?)(.*)$").unwrap()
+    Regex::new(r"^\s?(\-\-[a-z][a-z0-9]*(?:[\-_][a-z][a-z0-9]*)*)([ =]?)(.*)$").unwrap()
 });
 pub(crate) static DOS_OPTIONS_MATCH: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^\s?(/[A-Z]+)([ \t=]?)([a-z]*)$").unwrap());
+    LazyLock::new(|| Regex::new(r"^\s?(/[A-Z]+)([ =]?)([a-z]*)$").unwrap());
 
 macro_rules! compiled_regex {
     ($pattern:expr) => {{
@@ -394,12 +394,12 @@ impl TokenKind {
         (Separator, section_separator_pattern()),
         (Attribution, r" (?:—|--|---) +(?:.|\n)"),
 
-        (Indent, r"\n[ \t]+[^ \t\n]"),
-        (BlankLine, r"\n[ \t]*\n+(?:.|\n)"),
+        (Indent, r"\n +[^ \n]"),
+        (BlankLine, r"\n *\n+(?:.|\n)"),
         (NewLine, r"[^\n]\n(?:.|\n)"),
 
         (HyperlinkTargetQuote,r"(?:.|\n)\.\. _`[^\s]"),
-        (HyperlinkTarget, r"(?:.|\n)\.\. _(?:[^\s_:\n](?:\\.|[^:])*)[ \t]*:(?:.|\n)"),
+        (HyperlinkTarget, r"(?:.|\n)\.\. _(?:[^\s_:\n](?:\\.|[^:])*) *:(?:.|\n)"),
         (HyperlinkTargetAnonymous, r"(?:.|\n)\.\. __:(?:.|\n)"),
         (HyperlinkTargetAnonymousShort, r"(?:.|\n)__ (?:.|\n)"),
         (Directive, format!(r"[\n\s]\.\.\s(?:\|{0}\|\s)?[\p{{L}}\p{{N}}]+(?:[-_+:.][\p{{L}}\p{{N}}]+)*::\s", SUBSTITUTION_NAME)),
@@ -458,12 +458,12 @@ impl TokenKind {
 
         // Lists
         (Field,r"\s:[[:word:] +\-]+:\s"),
-        (EnumeratedListMarker, r"[\n\s](?:(?:#|[0-9]+|[A-Za-z]+|[IVXLCDMivxlcdm]+)(?:\.|\))[ \t]|\([A-Za-z0-9]+\)[ \t])"),
+        (EnumeratedListMarker, r"[\n\s](?:(?:#|[0-9]+|[A-Za-z]+|[IVXLCDMivxlcdm]+)(?:\.|\)) |\([A-Za-z0-9]+\) )"),
         (BulletListMarker, r"(?:\s|\n)[\-\+\*•‣⁃](?:\s|\n)"),
         (Option, OPTION),
 
         // Plain text
-        (Spaces, r"[^ \t\n][ \t]+[^ \t]"),
+        (Spaces, r"[^ \n] +[^ ]"),
         (Word, r"[^\w][\w&&[^_]]\w*[^\w]"),
         (EscapedChar,r"(?:.|\n)\\.(?:.|\n)"),
         (Punctuation, r"(?:.|\n)[[:punct:]](?:.|\n)"),
@@ -549,7 +549,7 @@ mod tests {
 
     #[test]
     fn blank_line_matches_whitespace_only() {
-        assert_eq!(TK::BlankLine.find_lexeme("\n \t\n\n"), Some(" \t\n"));
+        assert_eq!(TK::BlankLine.find_lexeme("\n   \n\n"), Some("   \n"));
     }
 
     #[test]
@@ -1057,7 +1057,7 @@ mod tests {
 
     #[test]
     fn indent_matches() {
-        assert_eq!(TK::Indent.find_lexeme("\n \t  W"), Some(" \t  "));
+        assert_eq!(TK::Indent.find_lexeme("\n    W"), Some("    "));
     }
 
     #[test]
@@ -1144,7 +1144,18 @@ mod tests {
 
     #[test]
     fn spaces_matches() {
-        assert_eq!(TK::Spaces.find_lexeme("x \t x"), Some(" \t "));
+        assert_eq!(TK::Spaces.find_lexeme("x   x"), Some("   "));
+    }
+
+    /// GIVEN raw tabs in positions normally occupied by spaces
+    /// WHEN whitespace-sensitive token patterns are matched directly
+    /// THEN tabs are not recognized as explicit space separators
+    #[test]
+    fn whitespace_tokens_do_not_match_tabs() {
+        assert_eq!(TK::BlankLine.find_lexeme("\n\t\n\n"), None);
+        assert_eq!(TK::Indent.find_lexeme("\n\ttext"), None);
+        assert_eq!(TK::Spaces.find_lexeme("x\tx"), None);
+        assert_eq!(TK::EnumeratedListMarker.find_lexeme("\n1.\titem"), None);
     }
 
     #[test]
