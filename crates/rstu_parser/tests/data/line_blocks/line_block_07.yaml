@@ -9,28 +9,20 @@ children:
       - class: PlainText
         attributes:
           text: "The blank lines in this block\n"
-  - class: LineBlock
-    attributes:
-      indent: 2
+  - class: Line
     children:
-    - class: Line
+    - class: Paragraph
       children:
-      - class: Paragraph
-        children:
-        - class: PlainText
-          attributes:
-            text: "\n"
-  - class: LineBlock
-    attributes:
-      indent: 1
+      - class: PlainText
+        attributes:
+          text: "\n"
+  - class: Line
     children:
-    - class: Line
+    - class: Paragraph
       children:
-      - class: Paragraph
-        children:
-        - class: PlainText
-          attributes:
-            text: "\n"
+      - class: PlainText
+        attributes:
+          text: "\n"
   - class: Line
     children:
     - class: Paragraph

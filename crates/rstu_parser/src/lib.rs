@@ -41,6 +41,41 @@ use crate::token::{TokenCategory as TC, TokenKind as TK};
 use parser_errors::ParserError;
 use token_stream::TokenStream;
 
+const TAB_WIDTH: usize = 8;
+
+fn preprocess_input(input: &str) -> String {
+    let mut output = String::with_capacity(input.len() + 1);
+
+    for line in input.split_inclusive('\n') {
+        let (content, ending) = match line.strip_suffix('\n') {
+            Some(content) => match content.strip_suffix('\r') {
+                Some(content) => (content, "\r\n"),
+                None => (content, "\n"),
+            },
+            None => (line, ""),
+        };
+        let mut expanded = String::with_capacity(content.len());
+        let mut column = 0;
+        for character in content.chars() {
+            if character == '\t' {
+                let width = TAB_WIDTH - column % TAB_WIDTH;
+                expanded.push_str(&space!(width));
+                column += width;
+            } else {
+                expanded.push(character);
+                column += 1;
+            }
+        }
+        output.push_str(expanded.trim_end_matches(' '));
+        output.push_str(ending);
+    }
+
+    if !output.ends_with('\n') {
+        output.push('\n');
+    }
+    output
+}
+
 /// Parser implementation:
 /// Lookahead one line -> Decide on element.
 pub fn parse(input: &str) -> Result<NodeRef, ParserError> {
@@ -48,7 +83,8 @@ pub fn parse(input: &str) -> Result<NodeRef, ParserError> {
 }
 
 pub fn parse_with_config(input: &str, config: &ParserConfig) -> Result<NodeRef, ParserError> {
-    let mut stream = tokenize(input);
+    let input = preprocess_input(input);
+    let mut stream = tokenize(&input);
     let doc = AstNode::new_ref(NodeClass::Document);
 
     parse_body_element(&mut stream, &doc.clone(), config)?;
@@ -195,4 +231,86 @@ pub fn parse_body_element(
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{parse, parse_with_config, preprocess_input, ParserConfig, ParserError};
+    use crate::token_stream::Position;
+    use rstu_ast::AstNode;
+
+    /// GIVEN tabs at different columns, including after a Unicode character
+    /// WHEN the input is preprocessed
+    /// THEN tabs expand to the next eight-column stop
+    #[test]
+    fn preprocess_input_expands_tabs_at_column_stops() {
+        assert_eq!(
+            preprocess_input("\tindent\na\tb\t\u{e9}\tx"),
+            "        indent\na       b       \u{e9}       x\n"
+        );
+    }
+
+    /// GIVEN trailing spaces, tabs, and blank lines with mixed line endings
+    /// WHEN the input is preprocessed
+    /// THEN trailing spaces are removed and line endings are preserved
+    #[test]
+    fn preprocess_input_trims_line_ends() {
+        assert_eq!(
+            preprocess_input("  text  \t\r\n \t\n\nlast  "),
+            "  text\r\n\n\nlast\n"
+        );
+    }
+
+    /// GIVEN empty input and input with existing final newlines
+    /// WHEN the input is preprocessed
+    /// THEN it ends in a newline without adding extra blank lines
+    #[test]
+    fn preprocess_input_ensures_final_newline() {
+        assert_eq!(preprocess_input(""), "\n");
+        assert_eq!(preprocess_input("text\n\n"), "text\n\n");
+        assert_eq!(preprocess_input("text"), "text\n");
+    }
+
+    /// GIVEN a document containing tabs and trailing spaces
+    /// WHEN it is parsed through either entry point
+    /// THEN its AST matches the explicitly normalized document
+    #[test]
+    fn parse_preprocesses_input() {
+        let input = "Paragraph\ttext  \n\n\tIndented text\t";
+        let normalized = "Paragraph       text\n\n        Indented text\n";
+        let expected = AstNode::to_yaml(&parse(normalized).unwrap()).unwrap();
+
+        assert_eq!(AstNode::to_yaml(&parse(input).unwrap()).unwrap(), expected);
+        assert_eq!(
+            AstNode::to_yaml(&parse_with_config(input, &ParserConfig::default()).unwrap()).unwrap(),
+            expected
+        );
+    }
+
+    /// GIVEN a literal block with tabs and trailing spaces
+    /// WHEN it is parsed
+    /// THEN its AST contains the normalized literal content
+    #[test]
+    fn parse_preprocesses_literal_block() {
+        let input = "Example::\n\n\tfoo\tbar  \n";
+        let normalized = "Example::\n\n        foo     bar\n";
+        assert_eq!(
+            AstNode::to_yaml(&parse(input).unwrap()).unwrap(),
+            AstNode::to_yaml(&parse(normalized).unwrap()).unwrap()
+        );
+    }
+
+    /// GIVEN an unclosed inline expression after a tab
+    /// WHEN it is parsed
+    /// THEN the error position uses the normalized column
+    #[test]
+    fn parse_preprocesses_error_positions() {
+        assert!(matches!(
+            parse("a\t`unclosed"),
+            Err(ParserError::InlineMissingClosing {
+                position: Position { line: 1, column: 9 },
+                ..
+            })
+        ));
+    }
 }

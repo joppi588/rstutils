@@ -1,1 +1,3 @@
 class: Document
+children:
+- class: BlankLine
