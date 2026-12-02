@@ -1,0 +1,27 @@
+<document source="test data">
+    <table>
+        <tgroup cols="2">
+            <colspec colwidth="9">
+            <colspec colwidth="69">
+            <tbody>
+                <row>
+                    <entry>
+                        <paragraph>
+                            Inclusion
+                    <entry>
+                        <paragraph>
+                            Here are some paragraphs
+                            that can appear at any level.
+                        <paragraph>
+                            This file (include2.rst) is used by
+                            <literal>
+                                test_include.py
+                            .
+                <row>
+                    <entry>
+                        <paragraph>
+                            Note
+                    <entry>
+                        <paragraph>
+                            The first row of this table may expand
+                            to accommodate long filesystem paths.
