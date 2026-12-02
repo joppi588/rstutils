@@ -12,6 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCUTILS_ROOT = ROOT / "docutils"
+DATA_DIR = { "rst": ROOT / "data", "xml": ROOT / "crates" / "rstu_parser" / "tests" /"data" }
 TESTS_DIR = ROOT / "crates" / "rstu_parser" / "tests"
 
 
@@ -78,7 +79,7 @@ def main() -> int:
             source, expected = case[0], case[1]
             kind = "err" if "<system_message" in expected else "ok"
             case_name = f"{name}_{index:02d}"
-            path = {suffix: TESTS_DIR / "data" / topic / f"{case_name}.{suffix}" for suffix in ["rst","xml"]}
+            path = {suffix: DATA_DIR[suffix] / topic / f"{case_name}.{suffix}" for suffix in ["rst","xml"]}
             cases[kind].append(case_name)
             path["rst"].parent.mkdir(parents=True, exist_ok=True)
             path["rst"].write_text(source, encoding="utf-8")
