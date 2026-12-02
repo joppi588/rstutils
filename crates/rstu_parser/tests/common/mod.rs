@@ -173,7 +173,7 @@ macro_rules! rst_vs_yaml {
     };
     ($directory:expr, $test_case:expr, $config:expr) => {{
         let rst_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("tests/data")
+            .join("../../data")
             .join($directory)
             .join(format!("{}.rst", $test_case));
         let rst_contents = std::fs::read_to_string(&rst_path)
@@ -240,7 +240,7 @@ macro_rules! rst_vs_yaml {
 macro_rules! rst_err {
     ($directory:expr, $test_case:expr, $expected_error:expr) => {{
         let rst_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("tests/data")
+            .join("../../data")
             .join($directory)
             .join(format!("{}.rst", $test_case));
         let rst_contents = std::fs::read_to_string(&rst_path)
