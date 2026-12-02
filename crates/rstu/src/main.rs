@@ -98,9 +98,6 @@ fn main() {
                         }),
                     };
                     print!("{serialized}");
-                    if !serialized.ends_with('\n') {
-                        println!();
-                    }
                 }
                 Err(error) => {
                     eprintln!("error: failed to parse {file}: {error}");
