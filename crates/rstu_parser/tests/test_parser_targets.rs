@@ -19,6 +19,7 @@ use test_parser::rst_vs_yaml;
 #[case::t08("targets_08")]
 #[case::t10("targets_10")]
 #[case::t18("targets_18")]
+#[case::t21("targets_21")]
 #[case::a00("anonymous_targets_00")]
 #[case::a01("anonymous_targets_01")]
 #[case::a02("anonymous_targets_02")]
