@@ -111,24 +111,24 @@ impl TokenStream {
     }
 
     pub(crate) fn consume_indented_text(&mut self) -> String {
-        let mut depth = 0;
+        let mut rel_indent = 0;
         let mut text = String::new();
         loop {
             match self.token_at_cursor().kind {
                 TokenKind::EoF => break,
                 TokenKind::Indent => {
-                    depth += self.consume().len();
-                    text.push_str(&space!(depth));
+                    rel_indent += self.consume().len();
+                    text.push_str(&space!(rel_indent));
                 }
                 TokenKind::Dedent => {
                     let dedent = self.token_at_cursor().len();
-                    if dedent > depth {
-                        self.update_at_cursor(space!(dedent - depth));
+                    if dedent > rel_indent {
+                        self.update_at_cursor(space!(dedent - rel_indent));
                         break;
                     }
                     self.consume();
-                    depth -= dedent;
-                    text.push_str(&space!(depth));
+                    rel_indent -= dedent;
+                    text.push_str(&space!(rel_indent));
                 }
                 _ => text.push_str(&self.consume().lexeme),
             }
