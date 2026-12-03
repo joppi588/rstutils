@@ -42,7 +42,7 @@ pub(crate) fn parse_comment(stream: &mut TokenStream) -> Result<NodeRef, ParserE
     if stream.token_at_cursor().kind == TK::Indent {
         let base_indent = stream.consume().len();
         comment.with_attr("indent", base_indent);
-        text.push_str(&stream.consume_indented_text());
+        text.push_str(&stream.consume_indented_text_until(&[TK::EoF]));
         let dedent = stream.token_at_cursor().len();
         if dedent > base_indent {
             stream.update_at_cursor(space!(dedent - base_indent));

@@ -41,7 +41,7 @@ pub(crate) fn parse_directive(
                 parse_body_element(stream, &mut directive, config)?;
             } else {
                 let raw = AstNode::new_ref(NodeClass::RawContent);
-                raw.with_attr("text", stream.consume_indented_text());
+                raw.with_attr("text", stream.consume_indented_text_until(&[TK::EoF]));
                 directive.push_child(raw);
             }
         }
