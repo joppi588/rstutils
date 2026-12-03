@@ -15,9 +15,9 @@ if [[ $# -gt 0 && $1 != -* ]]; then
     output=$1
     shift
 elif [[ $input == *.* ]]; then
-    output="${input%.*}.yaml"
+    output="crates/rstu_parser/tests/${input%.*}.yaml"
 else
-    output="${input}.yaml"
+    output="crates/rstu_parser/tests/${input}.yaml"
 fi
 
 rstu_options=("$@")

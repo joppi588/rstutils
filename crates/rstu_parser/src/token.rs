@@ -299,6 +299,7 @@ impl TokenCategory {
         TokenKind::BlankLine,
         TokenKind::Citation,
         TokenKind::Dedent,
+        TokenKind::Directive,
         TokenKind::EoF,
         TokenKind::FootNote,
         TokenKind::HyperlinkTarget,

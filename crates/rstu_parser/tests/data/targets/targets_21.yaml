@@ -1,0 +1,16 @@
+class: Document
+children:
+- class: Target
+  attributes:
+    label: target
+    raw: target
+- class: Directive
+  attributes:
+    directive_type: note
+    indent: 4
+  children:
+  - class: Paragraph
+    children:
+    - class: PlainText
+      attributes:
+        text: "the target points to the note.\n"

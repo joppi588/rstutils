@@ -428,7 +428,7 @@ dependencies = [
 
 [[package]]
 name = "rstu"
-version = "0.0.15"
+version = "0.0.16"
 dependencies = [
  "clap",
  "env_logger",
@@ -440,7 +440,7 @@ dependencies = [
 
 [[package]]
 name = "rstu_ast"
-version = "0.0.15"
+version = "0.0.16"
 dependencies = [
  "serde",
  "serde-saphyr",
@@ -449,11 +449,11 @@ dependencies = [
 
 [[package]]
 name = "rstu_config"
-version = "0.0.15"
+version = "0.0.16"
 
 [[package]]
 name = "rstu_doctree"
-version = "0.0.15"
+version = "0.0.16"
 dependencies = [
  "serde",
  "serde_json",
@@ -461,7 +461,7 @@ dependencies = [
 
 [[package]]
 name = "rstu_parser"
-version = "0.0.15"
+version = "0.0.16"
 dependencies = [
  "log",
  "regex",
