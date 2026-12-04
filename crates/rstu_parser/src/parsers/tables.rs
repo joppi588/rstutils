@@ -15,15 +15,15 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
     let mut open_cells: Vec<NodeRef> = Vec::new();
 
     loop {
-        let token = stream.token_at_cursor();
         let position = stream.position_at_cursor();
+        let col_start = position.column;
+        let token = stream.consume();
 
         match token.kind {
             TK::GTColOneHBoundary
             | TK::GTColOneHBoundaryTitle
             | TK::GTCellHBoundary
             | TK::GTCellHBoundaryTitle => {
-                stream.consume(); // boundary
                 if matches!(
                     token.kind,
                     TK::GTColOneHBoundary | TK::GTColOneHBoundaryTitle
@@ -35,7 +35,6 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
                     row = AstNode::new_ref(NodeClass::TableRow);
                     table.push_child(row.clone());
                 }
-                let col_start = position.column;
                 let col_end = col_start + token.len() - 1;
                 let is_title = token
                     .kind
@@ -43,11 +42,9 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
                 close_cells(&mut open_cells, col_start, col_end, position.line, is_title);
             }
             TK::GTVSep | TK::LineBlock => {
-                stream.consume(); // boundary
                 if stream.token_at_cursor().kind == TK::NewLine {
                     continue;
                 };
-                let col_start = position.column;
                 let text = cell_content_line(stream)?;
                 let col_end = col_start + text.len() + 2;
                 if let Some(cell) = find_open_cell(&open_cells, col_start, col_end) {
@@ -66,7 +63,6 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
                 row.push_child(cell);
             }
             TK::NewLine => {
-                stream.consume_newline();
                 if !stream
                     .token_at_cursor()
                     .kind
@@ -77,6 +73,7 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
                 // TODO: Replace active grid_cols by collected.
             }
             _ => {
+                // TODO: Try to parse middle cell (test no 12)
                 return Err(ParserError::GridTableInvalidLine {
                     position: position,
                     lexeme: token.lexeme,
@@ -105,7 +102,7 @@ fn close_cells(
     active_row: &mut Vec<NodeRef>,
     col_start: usize,
     col_end: usize,
-    row_current: usize,
+    line_current: usize,
     is_title: bool,
 ) {
     active_row.retain(|cell| {
@@ -119,7 +116,7 @@ fn close_cells(
             .get_usize("col_end")
             .expect("active table cell must have a col_end");
         if col_start <= cell_end && cell_start <= col_end {
-            cell.attributes.insert("row_end", row_current);
+            cell.attributes.insert("row_end", line_current);
             cell.attributes.insert("is_title", is_title);
             false
         } else {

@@ -21,7 +21,7 @@ use test_parser::rst_vs_yaml;
 #[case::g09("grid_tables_09")]
 #[case::g10("grid_tables_10")]
 #[case::g11("grid_tables_11")]
-// #[case::g12("grid_tables_12")]
+#[case::g12("grid_tables_12")]
 // #[case::g13("grid_tables_13")]
 // #[case::g14("grid_tables_14")]
 // #[case::g15("grid_tables_15")]
