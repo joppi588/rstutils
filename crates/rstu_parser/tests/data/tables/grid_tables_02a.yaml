@@ -12,4 +12,3 @@ children:
         raw: "A misaligned table. "
         row_end: 3
         row_start: 1
-- class: BlankLine

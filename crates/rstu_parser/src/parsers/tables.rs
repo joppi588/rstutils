@@ -27,16 +27,14 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
                 if matches!(
                     token.kind,
                     TK::GTColOneHBoundary | TK::GTColOneHBoundaryTitle
-                ) {
-                    row = AstNode::new_ref(NodeClass::TableRow);
-                }
-                if stream
+                ) && stream
                     .token_at_nextline()
                     .kind
                     .is(TC::GRID_TABLE_BOUNDARY_LEFT)
                 {
+                    row = AstNode::new_ref(NodeClass::TableRow);
                     table.push_child(row.clone());
-                };
+                }
                 let col_start = position.column;
                 let col_end = col_start + token.len() - 1;
                 close_cells(
