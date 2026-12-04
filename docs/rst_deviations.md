@@ -51,6 +51,7 @@ All of these are believed to be non-critical. A few might be considered bug fixe
 - Block quotes, literal blocks, line blocks, and definition lists:
   Final blank line if not required if there is a dedent beyond the block indent.
   Rationale: Dedent clearly marks the end of the block.
+- Grid tables: Misaligned or missing cell boundaries are accepted in obvious cases. (grid_tables_02a,b)
 
 # Interpretations
 Things that would be according to the spec book but not to the python parser implementation:

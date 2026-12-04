@@ -57,6 +57,12 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
                 let col_start = position.column;
                 let text = cell_content_line(stream)?;
                 let col_end = col_start + text.len() + 2;
+                if let Some(cell) = find_open_cell(&open_cells, col_start, col_end) {
+                    let mut cell = cell.borrow_mut();
+                    let raw = cell.attributes.get_str("raw").unwrap_or_default();
+                    cell.attributes.insert("raw", format!("{raw}\n{text}"));
+                    continue;
+                }
                 // TODO: Treat boundary and padding spaces.
                 let cell = AstNode::new_ref(NodeClass::TableCell)
                     .with_attr("col_start", col_start)
@@ -92,6 +98,14 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
     //             return Err(ParserError::GridTableNotFinished { position });
     //         }
     Ok(table)
+}
+
+fn find_open_cell(open_cells: &[NodeRef], col_start: usize, col_end: usize) -> Option<&NodeRef> {
+    open_cells.iter().find(|cell| {
+        let cell = cell.borrow();
+        cell.attributes.get_usize("col_start") == Some(col_start)
+            && cell.attributes.get_usize("col_end") == Some(col_end)
+    })
 }
 
 fn close_cells(
