@@ -13,6 +13,14 @@ pub enum ParserError {
         expected: usize,
         found: usize,
     },
+    GridTableNotFinished {
+        position: Position,
+    },
+    GridTableInvalidLine {
+        position: Position,
+        lexeme: String,
+    },
+
     InlineMissingClosing {
         markup: String,
         position: Position,
@@ -91,6 +99,18 @@ impl std::fmt::Display for ParserError {
                 write!(
                     formatter,
                     "{position}: Expected dedent of {expected}, found {found}."
+                )
+            }
+            Self::GridTableInvalidLine { position , lexeme} => {
+                write!(
+                    formatter,
+                    "{position}: Expected a grid line, found {lexeme}."
+                )
+            }
+            Self::GridTableNotFinished { position } => {
+                write!(
+                    formatter,
+                    "{position}: Grid table is missing a final row boundary."
                 )
             }
             Self::InlineMissingClosing {

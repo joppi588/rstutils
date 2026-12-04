@@ -131,6 +131,38 @@ mod tests {
     }
 
     #[test]
+    fn tokenize_grid_table_boundaries() {
+        let tokens = tokenize("+---+---+\n| a | b |\n+===+===+\n");
+        let boundary_kinds = tokens
+            .tokens()
+            .iter()
+            .map(|token| token.kind)
+            .filter(|kind| {
+                matches!(
+                    kind,
+                    TK::GridTableHorizontalCellBoundaryLeft
+                        | TK::GridTableHorizontalCellBoundaryRight
+                        | TK::GridTableHorizontalTitleBoundaryLeft
+                        | TK::GridTableHorizontalTitleBoundaryRight
+                        | TK::GridTableVerticalSeparator
+                )
+            })
+            .collect::<Vec<_>>();
+
+        assert_eq!(
+            boundary_kinds,
+            [
+                TK::GridTableHorizontalCellBoundaryLeft,
+                TK::GridTableHorizontalCellBoundaryRight,
+                TK::GridTableVerticalSeparator,
+                TK::GridTableVerticalSeparator,
+                TK::GridTableHorizontalTitleBoundaryLeft,
+                TK::GridTableHorizontalTitleBoundaryRight,
+            ]
+        );
+    }
+
+    #[test]
     fn tokenize_converts_indents_to_relative_indents_and_dedents() {
         let input = "line_1\n    nested\n  dedented\n";
         let expected = TokenStream::from_pairs(&[
