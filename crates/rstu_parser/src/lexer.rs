@@ -140,11 +140,11 @@ mod tests {
             .filter(|kind| {
                 matches!(
                     kind,
-                    TK::GridTableHorizontalCellBoundaryLeft
-                        | TK::GridTableHorizontalCellBoundaryRight
-                        | TK::GridTableHorizontalTitleBoundaryLeft
-                        | TK::GridTableHorizontalTitleBoundaryRight
-                        | TK::GridTableVerticalSeparator
+                    TK::GTColOneHBoundary
+                        | TK::GTCellHBoundary
+                        | TK::GTColOneHBoundaryTitle
+                        | TK::GTCellHBoundaryTitle
+                        | TK::GTVSep
                 )
             })
             .collect::<Vec<_>>();
@@ -152,12 +152,12 @@ mod tests {
         assert_eq!(
             boundary_kinds,
             [
-                TK::GridTableHorizontalCellBoundaryLeft,
-                TK::GridTableHorizontalCellBoundaryRight,
-                TK::GridTableVerticalSeparator,
-                TK::GridTableVerticalSeparator,
-                TK::GridTableHorizontalTitleBoundaryLeft,
-                TK::GridTableHorizontalTitleBoundaryRight,
+                TK::GTColOneHBoundary,
+                TK::GTCellHBoundary,
+                TK::GTVSep,
+                TK::GTVSep,
+                TK::GTColOneHBoundaryTitle,
+                TK::GTCellHBoundaryTitle,
             ]
         );
     }

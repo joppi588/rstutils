@@ -113,7 +113,7 @@ pub fn parse_body_element(
                     position: stream.position_at_cursor(),
                 });
             }
-            (TK::GridTableHorizontalCellBoundaryLeft | TK::Punctuation, _) => {
+            (TK::GTColOneHBoundary | TK::Punctuation, _) => {
                 let table = parse_grid_table(stream)?;
                 current_parent.push_child(table);
             }

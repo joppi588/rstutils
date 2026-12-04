@@ -9,10 +9,7 @@ use crate::token::{TokenCategory as TC, TokenKind as TK};
 use crate::token_stream::TokenStream;
 
 pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
-    debug_assert_eq!(
-        stream.token_at_cursor().kind,
-        TK::GridTableHorizontalCellBoundaryLeft
-    );
+    debug_assert_eq!(stream.token_at_cursor().kind, TK::GTColOneHBoundary);
     let table = AstNode::new_ref(NodeClass::Table);
     let mut row = AstNode::new_ref(NodeClass::TableRow);
     let mut active_row: Vec<NodeRef> = Vec::new();
@@ -22,15 +19,14 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
         let position = stream.position_at_cursor();
 
         match token.kind {
-            TK::GridTableHorizontalCellBoundaryLeft
-            | TK::GridTableHorizontalTitleBoundaryLeft
-            | TK::GridTableHorizontalCellBoundaryRight
-            | TK::GridTableHorizontalTitleBoundaryRight => {
+            TK::GTColOneHBoundary
+            | TK::GTColOneHBoundaryTitle
+            | TK::GTCellHBoundary
+            | TK::GTCellHBoundaryTitle => {
                 stream.consume(); // boundary
                 if matches!(
                     token.kind,
-                    TK::GridTableHorizontalCellBoundaryLeft
-                        | TK::GridTableHorizontalTitleBoundaryLeft
+                    TK::GTColOneHBoundary | TK::GTColOneHBoundaryTitle
                 ) {
                     row = AstNode::new_ref(NodeClass::TableRow);
                 }
@@ -48,13 +44,12 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
                     col_start,
                     col_end,
                     position.line,
-                    token.kind.is(&[
-                        TK::GridTableHorizontalTitleBoundaryLeft,
-                        TK::GridTableHorizontalTitleBoundaryRight,
-                    ]),
+                    token
+                        .kind
+                        .is(&[TK::GTColOneHBoundaryTitle, TK::GTCellHBoundaryTitle]),
                 );
             }
-            TK::GridTableVerticalSeparator | TK::LineBlock => {
+            TK::GTVSep | TK::LineBlock => {
                 // TODO: distinguish existing vs new cell
                 stream.consume(); // boundary
                 if stream.token_at_cursor().kind == TK::NewLine {
@@ -93,7 +88,7 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
     }
 
     // finalize table: Ensure all cells are closed
-    // (TK::GridTableVerticalSeparator | TK::LineBlock, _) => {
+    // (TK::GtVerticalSeparator | TK::LineBlock, _) => {
     //             // TODO: Move this out of the loop and check that all cells are closed properly.
     //             return Err(ParserError::GridTableNotFinished { position });
     //         }
@@ -129,7 +124,6 @@ fn close_cells(
 
 fn cell_content_line(stream: &mut TokenStream) -> Result<String, ParserError> {
     // TODO: Loop until a known column border or newline is reached. Error in the latter case.
-    let text =
-        stream.consume_text_until(&[TK::GridTableVerticalSeparator, TK::LineBlock, TK::NewLine]);
+    let text = stream.consume_text_until(&[TK::GTVSep, TK::LineBlock, TK::NewLine]);
     Ok(text)
 }

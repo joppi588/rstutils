@@ -270,9 +270,9 @@ impl TokenCategory {
         TokenKind::NewLine,
     ];
     pub const GRID_TABLE_BOUNDARY_LEFT: &'static [TokenKind] = &[
-        TokenKind::GridTableHorizontalCellBoundaryLeft,
-        TokenKind::GridTableHorizontalTitleBoundaryLeft,
-        TokenKind::GridTableVerticalSeparator,
+        TokenKind::GTColOneHBoundary,
+        TokenKind::GTColOneHBoundaryTitle,
+        TokenKind::GTVSep,
         TokenKind::LineBlock,
     ];
     pub const INLINE_MARKUP: &'static [TokenKind] = &[
@@ -307,7 +307,7 @@ impl TokenCategory {
         TokenKind::Directive,
         TokenKind::EoF,
         TokenKind::FootNote,
-        TokenKind::GridTableHorizontalCellBoundaryLeft,
+        TokenKind::GTColOneHBoundary,
         TokenKind::HyperlinkTarget,
         TokenKind::HyperlinkTargetAnonymous,
         TokenKind::HyperlinkTargetAnonymousShort,
@@ -386,11 +386,11 @@ pub enum TokenKind {
     StrongEnd,
     StrongStart,
     SubstitutionReference,
-    GridTableHorizontalCellBoundaryLeft,
-    GridTableHorizontalCellBoundaryRight,
-    GridTableHorizontalTitleBoundaryLeft,
-    GridTableHorizontalTitleBoundaryRight,
-    GridTableVerticalSeparator,
+    GTColOneHBoundary, // Grid table
+    GTCellHBoundary,
+    GTColOneHBoundaryTitle,
+    GTCellHBoundaryTitle,
+    GTVSep,
     TableHorizontal,
     Uri,
     Word,
@@ -432,11 +432,11 @@ impl TokenKind {
         (LiteralBlock, r"\s::\n"),
 
         // Tables
-        (GridTableHorizontalCellBoundaryLeft, r"\n\+[-]+\+(?:.|\n)"),
-        (GridTableHorizontalCellBoundaryRight, r"\+[-]+\+(?:.|\n)"),
-        (GridTableHorizontalTitleBoundaryLeft, r"\n\+[=]+\+(?:.|\n)"),
-        (GridTableHorizontalTitleBoundaryRight, r"\+[=]+\+(?:.|\n)"),
-        (GridTableVerticalSeparator, r"(?: |\n) ?\| ?(?: |\n)"),
+        (GTColOneHBoundary, r"\n\+[-]+\+(?:.|\n)"),
+        (GTCellHBoundary, r"\+[-]+\+(?:.|\n)"),
+        (GTColOneHBoundaryTitle, r"\n\+[=]+\+(?:.|\n)"),
+        (GTCellHBoundaryTitle, r"\+[=]+\+(?:.|\n)"),
+        (GTVSep, r"(?: |\n) ?\| ?(?: |\n)"),
         (TableHorizontal, r"\n=+(?:\s+=+)+\s*\n"),
 
         // Inline
@@ -537,11 +537,11 @@ mod tests {
     }
 
     #[rstest]
-    #[case("\n+---+---+\n", TK::GridTableHorizontalCellBoundaryLeft, "+---+")]
-    #[case("+---+---+\n", TK::GridTableHorizontalCellBoundaryRight, "---+")]
-    #[case("\n+===+===+\n", TK::GridTableHorizontalTitleBoundaryLeft, "+===+")]
-    #[case("+===+===+\n", TK::GridTableHorizontalTitleBoundaryRight, "===+")]
-    #[case(" | ", TK::GridTableVerticalSeparator, "|")]
+    #[case("\n+---+---+\n", TK::GTColOneHBoundary, "+---+")]
+    #[case("+---+---+\n", TK::GTCellHBoundary, "---+")]
+    #[case("\n+===+===+\n", TK::GTColOneHBoundaryTitle, "+===+")]
+    #[case("+===+===+\n", TK::GTCellHBoundaryTitle, "===+")]
+    #[case(" | ", TK::GTVSep, "|")]
     fn grid_table_boundaries_match(
         #[case] input: &str,
         #[case] expected_kind: TK,
@@ -553,9 +553,9 @@ mod tests {
     }
 
     #[rstest]
-    #[case("\n+---+\n", TK::GridTableHorizontalTitleBoundaryLeft)]
-    #[case("\n+===+\n", TK::GridTableHorizontalCellBoundaryLeft)]
-    #[case("+---\n", TK::GridTableHorizontalCellBoundaryRight)]
+    #[case("\n+---+\n", TK::GTColOneHBoundaryTitle)]
+    #[case("\n+===+\n", TK::GTColOneHBoundary)]
+    #[case("+---\n", TK::GTCellHBoundary)]
     fn grid_table_boundaries_reject_mismatched_styles(#[case] input: &str, #[case] kind: TK) {
         assert_eq!(kind.find_lexeme(input), None);
     }
