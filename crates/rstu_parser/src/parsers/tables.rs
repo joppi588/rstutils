@@ -12,7 +12,7 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
     debug_assert_eq!(stream.token_at_cursor().kind, TK::GTColOneHBoundary);
     let table = AstNode::new_ref(NodeClass::Table);
     let mut row = AstNode::new_ref(NodeClass::TableRow);
-    let mut active_row: Vec<NodeRef> = Vec::new();
+    let mut open_cells: Vec<NodeRef> = Vec::new();
 
     loop {
         let token = stream.token_at_cursor();
@@ -40,7 +40,7 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
                 let col_start = position.column;
                 let col_end = col_start + token.len() - 1;
                 close_cells(
-                    &mut active_row,
+                    &mut open_cells,
                     col_start,
                     col_end,
                     position.line,
@@ -50,21 +50,20 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
                 );
             }
             TK::GTVSep | TK::LineBlock => {
-                // TODO: distinguish existing vs new cell
                 stream.consume(); // boundary
                 if stream.token_at_cursor().kind == TK::NewLine {
                     continue;
                 };
                 let col_start = position.column;
+                let text = cell_content_line(stream)?;
+                let col_end = col_start + text.len() + 2;
+                // TODO: Treat boundary and padding spaces.
                 let cell = AstNode::new_ref(NodeClass::TableCell)
                     .with_attr("col_start", col_start)
-                    .with_attr("row_start", position.line - 1);
-                let text = cell_content_line(stream)?;
-                // TODO: Treat boundary and padding spaces.
-                cell.with_attr("col_end", col_start + text.len() + 2)
-                    .with_attr("raw", text); // TODO: Add, not replace the text.
-
-                active_row.push(cell.clone());
+                    .with_attr("row_start", position.line - 1)
+                    .with_attr("col_end", col_end)
+                    .with_attr("raw", text);
+                open_cells.push(cell.clone());
                 row.push_child(cell);
             }
             TK::NewLine => {
