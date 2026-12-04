@@ -37,15 +37,10 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
                 }
                 let col_start = position.column;
                 let col_end = col_start + token.len() - 1;
-                close_cells(
-                    &mut open_cells,
-                    col_start,
-                    col_end,
-                    position.line,
-                    token
-                        .kind
-                        .is(&[TK::GTColOneHBoundaryTitle, TK::GTCellHBoundaryTitle]),
-                );
+                let is_title = token
+                    .kind
+                    .is(&[TK::GTColOneHBoundaryTitle, TK::GTCellHBoundaryTitle]);
+                close_cells(&mut open_cells, col_start, col_end, position.line, is_title);
             }
             TK::GTVSep | TK::LineBlock => {
                 stream.consume(); // boundary
