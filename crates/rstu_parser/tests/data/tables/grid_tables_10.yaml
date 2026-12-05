@@ -14,10 +14,10 @@ children:
         row_start: 1
     - class: TableCell
       attributes:
-        col_end: 33
+        col_end: 32
         col_start: 16
         is_title: "false"
-        raw: " two columns,  "
+        raw: "two columns,  "
         row_end: 3
         row_start: 1
   - class: TableRow

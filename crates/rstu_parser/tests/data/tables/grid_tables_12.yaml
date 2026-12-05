@@ -1,0 +1,32 @@
+class: Document
+children:
+- class: Table
+  children:
+  - class: TableRow
+    children:
+    - class: TableCell
+      attributes:
+        col_end: 16
+        col_start: 1
+        is_title: "false"
+        raw: "A table with "
+        row_end: 3
+        row_start: 1
+    - class: TableCell
+      attributes:
+        col_end: 32
+        col_start: 16
+        is_title: "false"
+        raw: "two columns, \nand a row    \n span.        "
+        row_end: 5
+        row_start: 1
+  - class: TableRow
+    children:
+    - class: TableCell
+      attributes:
+        col_end: 16
+        col_start: 1
+        is_title: "false"
+        raw: "two rows,    "
+        row_end: 5
+        row_start: 3

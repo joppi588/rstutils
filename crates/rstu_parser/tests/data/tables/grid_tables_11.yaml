@@ -24,10 +24,10 @@ children:
         row_start: 3
     - class: TableCell
       attributes:
-        col_end: 29
+        col_end: 28
         col_start: 14
         is_title: "false"
-        raw: " columns.    "
+        raw: "columns.    "
         row_end: 5
         row_start: 3
   - class: TableRow

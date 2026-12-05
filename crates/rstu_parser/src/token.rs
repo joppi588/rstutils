@@ -433,10 +433,10 @@ impl TokenKind {
 
         // Tables
         (GTColOneHLine, r"\n\+[-]+\+(?:.|\n)"),
-        (GTCellHLine, r"\+[-]+\+(?:.|\n)"),
+        (GTCellHLine, r"\+[-]+\+(?:.|\n)"), // TODO: No adjacent chars necessary here?
         (GTColOneH2Line, r"\n\+[=]+\+(?:.|\n)"),
         (GTCellH2Line, r"\+[=]+\+(?:.|\n)"),
-        (GTVSep, r"(?: |\n) ?\| ?(?: |\n)"),
+        (GTVSep, r"(?: )\| ?(?:.|\n)"), // Left cell boundary at line start is the same as LineBlock
         (TableHorizontal, r"\n=+(?:\s+=+)+\s*\n"),
 
         // Inline

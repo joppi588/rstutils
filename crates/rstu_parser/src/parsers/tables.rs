@@ -16,21 +16,27 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
 
     loop {
         let position = stream.position_at_cursor();
-        let col_start = position.column;
         let token = stream.consume();
 
         match token.kind {
-            TK::GTColOneHLine | TK::GTColOneH2Line | TK::GTCellHLine | TK::GTCellH2Line => {
-                if matches!(token.kind, TK::GTColOneHLine | TK::GTColOneH2Line)
-                    && stream
-                        .token_at_nextline()
-                        .kind
-                        .is(TC::GRID_TABLE_BOUNDARY_LEFT)
+            TK::GTColOneHLine | TK::GTColOneH2Line => {
+                if stream
+                    .token_at_nextline()
+                    .kind
+                    .is(TC::GRID_TABLE_BOUNDARY_LEFT)
                 {
                     row = AstNode::new_ref(NodeClass::TableRow);
                     table.push_child(row.clone());
                 }
+                let col_start = position.column;
                 let col_end = col_start + token.len() - 1;
+                let is_title = token.kind.is(&[TK::GTColOneH2Line, TK::GTCellH2Line]);
+                close_cells(&mut open_cells, col_start, col_end, position.line, is_title);
+            }
+
+            TK::GTCellHLine | TK::GTCellH2Line => {
+                let col_start = position.column - 1;
+                let col_end = col_start + token.len();
                 let is_title = token.kind.is(&[TK::GTColOneH2Line, TK::GTCellH2Line]);
                 close_cells(&mut open_cells, col_start, col_end, position.line, is_title);
             }
@@ -39,6 +45,7 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
                     continue;
                 };
                 let text = cell_content_line(stream)?;
+                let col_start = position.column;
                 let col_end = col_start + text.len() + 2;
                 if let Some(cell) = find_open_cell(&open_cells, col_start, col_end) {
                     let mut cell = cell.borrow_mut();
@@ -63,15 +70,18 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
                 {
                     break;
                 }
-                // TODO: Replace active grid_cols by collected.
             }
-            _ => {
-                // TODO: Try to parse middle cell (test no 12)
-                return Err(ParserError::GridTableInvalidLine {
-                    position: position,
-                    lexeme: token.lexeme,
-                });
+            TK::Spaces => {
+                let text = cell_content_line(stream)?;
+                let col_start = position.column - 1;
+                let col_end = col_start + token.len() + text.len() + 2;
+                if let Some(cell) = find_open_cell(&open_cells, col_start, col_end) {
+                    let mut cell = cell.borrow_mut();
+                    let raw = cell.attributes.get_str("raw").unwrap_or_default();
+                    cell.attributes.insert("raw", format!("{raw}\n{text}"));
+                }
             }
+            _ => return Err(ParserError::GridTableNotFinished { position }), //TODO: rather an Error
         }
     }
 
@@ -108,7 +118,7 @@ fn close_cells(
             .attributes
             .get_usize("col_end")
             .expect("active table cell must have a col_end");
-        if col_start <= cell_end && cell_start <= col_end {
+        if col_start < cell_end && col_end > cell_start {
             cell.attributes.insert("row_end", line_current);
             cell.attributes.insert("is_title", is_title);
             false
@@ -121,5 +131,10 @@ fn close_cells(
 fn cell_content_line(stream: &mut TokenStream) -> Result<String, ParserError> {
     // TODO: Loop until a known column border or newline is reached. Error in the latter case.
     let text = stream.consume_text_until(&[TK::GTVSep, TK::LineBlock, TK::NewLine]);
+    if stream.token_at_cursor().kind == TK::NewLine {
+        return Err(ParserError::GridTableCellNotClosed {
+            position: stream.position_at_cursor(),
+        });
+    }
     Ok(text)
 }
