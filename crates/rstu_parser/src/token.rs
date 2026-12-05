@@ -425,7 +425,7 @@ impl TokenKind {
         // Comments
         (DoubleDot, r"\s\.\. *\s"),
 
-        (LineBlock,r"\n\|(?: +[^ ]|\n)"),
+        (LineBlock,r"\n(?:\| |\|\n)"),
 
         // Literal block
         (LiteralBlockMinimized, r"[^\s]::\n"),
@@ -437,7 +437,7 @@ impl TokenKind {
         (GTCellHLine, r"\+[-]+\+(?:.|\n)"),
         (GTColOneH2Line, r"(?: |\n)\+[=]+\+(?:.|\n)"),
         (GTCellH2Line, r"\+[=]+\+(?:.|\n)"),
-        (GTVertMid, r" \| ."), // Left cell boundary at line start is the same as LineBlock
+        (GTVertMid, r" \| "), // Left cell boundary at line start is the same as LineBlock
         (GTVertRight, r" \|\n"),
         (TableHorizontal, r"\n=+(?:\s+=+)+\s*\n"),
 

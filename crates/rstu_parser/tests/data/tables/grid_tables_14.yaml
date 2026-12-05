@@ -1,0 +1,56 @@
+class: Document
+children:
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "Complex spanning pattern (no edge knows all rows/cols):\n"
+- class: BlankLine
+- class: Table
+  children:
+  - class: TableRow
+    children:
+    - class: TableCell
+      attributes:
+        col_end: 13
+        col_start: 1
+        is_title: "false"
+        raw: "W/NW cell\n         \n         "
+        row_end: 7
+        row_start: 3
+    - class: TableCell
+      attributes:
+        col_end: 39
+        col_start: 13
+        is_title: "false"
+        raw: "N/NE cell              "
+        row_end: 5
+        row_start: 3
+  - class: TableRow
+    children:
+    - class: TableCell
+      attributes:
+        col_end: 27
+        col_start: 13
+        is_title: "false"
+        raw: Middle cell
+        row_end: 7
+        row_start: 5
+    - class: TableCell
+      attributes:
+        col_end: 39
+        col_start: 27
+        is_title: "false"
+        raw: "E/SE cell\n         \n         "
+        row_end: 9
+        row_start: 5
+  - class: TableRow
+    children:
+    - class: TableCell
+      attributes:
+        col_end: 27
+        col_start: 1
+        is_title: "false"
+        raw: "S/SE cell              "
+        row_end: 9
+        row_start: 7

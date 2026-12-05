@@ -9,6 +9,6 @@ children:
         col_end: 23
         col_start: 1
         is_title: "false"
-        raw: "A misaligned table. "
+        raw: "A misaligned table."
         row_end: 3
         row_start: 1

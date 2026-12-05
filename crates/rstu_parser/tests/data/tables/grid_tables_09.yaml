@@ -9,7 +9,7 @@ children:
         col_end: 16
         col_start: 1
         is_title: "false"
-        raw: "A table with "
+        raw: "A table with"
         row_end: 3
         row_start: 1
     - class: TableCell
@@ -17,7 +17,7 @@ children:
         col_end: 30
         col_start: 16
         is_title: "false"
-        raw: "two columns "
+        raw: "two columns"
         row_end: 3
         row_start: 1
   - class: TableRow
@@ -27,7 +27,7 @@ children:
         col_end: 16
         col_start: 1
         is_title: "false"
-        raw: "and          "
+        raw: "and         "
         row_end: 5
         row_start: 3
     - class: TableCell
@@ -35,6 +35,6 @@ children:
         col_end: 30
         col_start: 16
         is_title: "false"
-        raw: "two rows.   "
+        raw: "two rows.  "
         row_end: 5
         row_start: 3
