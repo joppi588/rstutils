@@ -144,7 +144,8 @@ mod tests {
                         | TK::GTCellHLine
                         | TK::GTColOneH2Line
                         | TK::GTCellH2Line
-                        | TK::GTVSep
+                        | TK::GTVertMid
+                        | TK::GTVertRight
                 )
             })
             .collect::<Vec<_>>();
@@ -154,8 +155,8 @@ mod tests {
             [
                 TK::GTColOneHLine,
                 TK::GTCellHLine,
-                TK::GTVSep,
-                TK::GTVSep,
+                TK::GTVertMid,
+                TK::GTVertRight,
                 TK::GTColOneH2Line,
                 TK::GTCellH2Line,
             ]

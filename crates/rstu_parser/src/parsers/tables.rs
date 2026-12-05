@@ -40,7 +40,7 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
                 let is_title = token.kind.is(&[TK::GTColOneH2Line, TK::GTCellH2Line]);
                 close_cells(&mut open_cells, col_start, col_end, position.line, is_title);
             }
-            TK::GTVSep | TK::LineBlock => {
+            TK::LineBlock | TK::GTVertMid => {
                 if stream.token_at_cursor().kind == TK::NewLine {
                     continue;
                 };
@@ -62,6 +62,7 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
                 open_cells.push(cell.clone());
                 row.push_child(cell);
             }
+            TK::GTVertRight => {}
             TK::NewLine => {
                 if !stream
                     .token_at_cursor()
@@ -74,7 +75,7 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
             TK::Spaces => {
                 let text = cell_content_line(stream)?;
                 let col_start = position.column - 1;
-                let col_end = col_start + token.len() + text.len() + 2;
+                let col_end = col_start + token.len() + text.len() + 1;
                 if let Some(cell) = find_open_cell(&open_cells, col_start, col_end) {
                     let mut cell = cell.borrow_mut();
                     let raw = cell.attributes.get_str("raw").unwrap_or_default();
@@ -130,7 +131,7 @@ fn close_cells(
 
 fn cell_content_line(stream: &mut TokenStream) -> Result<String, ParserError> {
     // TODO: Loop until a known column border or newline is reached. Error in the latter case.
-    let text = stream.consume_text_until(&[TK::GTVSep, TK::LineBlock, TK::NewLine]);
+    let text = stream.consume_text_until(&[TK::GTVertMid, TK::GTVertRight, TK::NewLine]);
     if stream.token_at_cursor().kind == TK::NewLine {
         return Err(ParserError::GridTableCellNotClosed {
             position: stream.position_at_cursor(),

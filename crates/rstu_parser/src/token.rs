@@ -272,7 +272,7 @@ impl TokenCategory {
     pub const GRID_TABLE_BOUNDARY_LEFT: &'static [TokenKind] = &[
         TokenKind::GTColOneHLine,
         TokenKind::GTColOneH2Line,
-        TokenKind::GTVSep,
+        TokenKind::GTVertMid,
         TokenKind::LineBlock,
     ];
     pub const INLINE_MARKUP: &'static [TokenKind] = &[
@@ -390,7 +390,8 @@ pub enum TokenKind {
     GTCellHLine,
     GTColOneH2Line,
     GTCellH2Line,
-    GTVSep,
+    GTVertMid,
+    GTVertRight,
     TableHorizontal,
     Uri,
     Word,
@@ -432,11 +433,12 @@ impl TokenKind {
         (LiteralBlock, r"\s::\n"),
 
         // Tables
-        (GTColOneHLine, r"\n\+[-]+\+(?:.|\n)"),
-        (GTCellHLine, r"\+[-]+\+(?:.|\n)"), // TODO: No adjacent chars necessary here?
-        (GTColOneH2Line, r"\n\+[=]+\+(?:.|\n)"),
+        (GTColOneHLine, r"(?: |\n)\+[-]+\+(?:.|\n)"),
+        (GTCellHLine, r"\+[-]+\+(?:.|\n)"),
+        (GTColOneH2Line, r"(?: |\n)\+[=]+\+(?:.|\n)"),
         (GTCellH2Line, r"\+[=]+\+(?:.|\n)"),
-        (GTVSep, r"(?: )\| ?(?:.|\n)"), // Left cell boundary at line start is the same as LineBlock
+        (GTVertMid, r" \| ."), // Left cell boundary at line start is the same as LineBlock
+        (GTVertRight, r" \|\n"),
         (TableHorizontal, r"\n=+(?:\s+=+)+\s*\n"),
 
         // Inline
@@ -541,7 +543,7 @@ mod tests {
     #[case("+---+---+\n", TK::GTCellHLine, "---+")]
     #[case("\n+===+===+\n", TK::GTColOneH2Line, "+===+")]
     #[case("+===+===+\n", TK::GTCellH2Line, "===+")]
-    #[case(" | ", TK::GTVSep, "|")]
+    #[case(" | ", TK::GTVertMid, "|")]
     fn grid_table_boundaries_match(
         #[case] input: &str,
         #[case] expected_kind: TK,
