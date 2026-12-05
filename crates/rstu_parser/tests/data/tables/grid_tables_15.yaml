@@ -1,0 +1,126 @@
+class: Document
+children:
+- class: Table
+  children:
+  - class: TableRow
+    children:
+    - class: TableCell
+      attributes:
+        col_end: 26
+        col_start: 1
+        is_title: "true"
+        raw: "Header row, column 1  "
+        row_end: 3
+        row_start: 1
+    - class: TableCell
+      attributes:
+        col_end: 39
+        col_start: 26
+        is_title: "true"
+        raw: "Header 2  "
+        row_end: 3
+        row_start: 1
+    - class: TableCell
+      attributes:
+        col_end: 50
+        col_start: 39
+        is_title: "true"
+        raw: Header 3
+        row_end: 3
+        row_start: 1
+    - class: TableCell
+      attributes:
+        col_end: 61
+        col_start: 50
+        is_title: "true"
+        raw: Header 4
+        row_end: 3
+        row_start: 1
+  - class: TableRow
+    children:
+    - class: TableCell
+      attributes:
+        col_end: 26
+        col_start: 1
+        is_title: "false"
+        raw: "body row 1, column 1  "
+        row_end: 5
+        row_start: 3
+    - class: TableCell
+      attributes:
+        col_end: 39
+        col_start: 26
+        is_title: "false"
+        raw: "column 2  "
+        row_end: 5
+        row_start: 3
+    - class: TableCell
+      attributes:
+        col_end: 50
+        col_start: 39
+        is_title: "false"
+        raw: column 3
+        row_end: 5
+        row_start: 3
+    - class: TableCell
+      attributes:
+        col_end: 61
+        col_start: 50
+        is_title: "false"
+        raw: column 4
+        row_end: 5
+        row_start: 3
+  - class: TableRow
+    children:
+    - class: TableCell
+      attributes:
+        col_end: 26
+        col_start: 1
+        is_title: "false"
+        raw: "body row 2            "
+        row_end: 7
+        row_start: 5
+    - class: TableCell
+      attributes:
+        col_end: 61
+        col_start: 26
+        is_title: "false"
+        raw: "Cells may span columns.         "
+        row_end: 7
+        row_start: 5
+  - class: TableRow
+    children:
+    - class: TableCell
+      attributes:
+        col_end: 26
+        col_start: 1
+        is_title: "false"
+        raw: "body row 3            "
+        row_end: 9
+        row_start: 7
+    - class: TableCell
+      attributes:
+        col_end: 39
+        col_start: 26
+        is_title: "false"
+        raw: "Cells may \nspan rows.\n          "
+        row_end: 11
+        row_start: 7
+    - class: TableCell
+      attributes:
+        col_end: 61
+        col_start: 39
+        is_title: "false"
+        raw: "- Table cells      \n- contain          \n- body elements.   "
+        row_end: 11
+        row_start: 7
+  - class: TableRow
+    children:
+    - class: TableCell
+      attributes:
+        col_end: 26
+        col_start: 1
+        is_title: "false"
+        raw: "body row 4            "
+        row_end: 11
+        row_start: 9

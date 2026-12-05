@@ -269,7 +269,12 @@ impl TokenCategory {
         TokenKind::LiteralBlockPartiallyMinimized,
         TokenKind::NewLine,
     ];
-
+    pub const GRID_TABLE_CELL_BOUNDARY_LEFT: &'static [TokenKind] = &[
+        TokenKind::GTColOneHLine,
+        TokenKind::GTColOneH2Line,
+        TokenKind::GTVertMid,
+        TokenKind::LineBlock,
+    ];
     pub const INLINE_MARKUP: &'static [TokenKind] = &[
         TokenKind::EmphasisStart,
         TokenKind::InlineLiteralStart,
@@ -302,12 +307,14 @@ impl TokenCategory {
         TokenKind::Directive,
         TokenKind::EoF,
         TokenKind::FootNote,
+        TokenKind::GTColOneHLine,
         TokenKind::HyperlinkTarget,
         TokenKind::HyperlinkTargetAnonymous,
         TokenKind::HyperlinkTargetAnonymousShort,
         TokenKind::HyperlinkTargetQuote,
         TokenKind::Indent,
         TokenKind::LineBlock,
+        TokenKind::LineBlockBlankLine,
         TokenKind::LiteralBlock,
         TokenKind::LiteralBlockMinimized,
         TokenKind::LiteralBlockPartiallyMinimized,
@@ -366,6 +373,7 @@ pub enum TokenKind {
     InlineLiteralEnd,
     InlineLiteralStart,
     LineBlock,
+    LineBlockBlankLine,
     LiteralBlock,
     LiteralBlockMinimized,
     LiteralBlockPartiallyMinimized,
@@ -380,6 +388,12 @@ pub enum TokenKind {
     StrongEnd,
     StrongStart,
     SubstitutionReference,
+    GTColOneHLine, // Grid table
+    GTCellHLine,
+    GTColOneH2Line,
+    GTCellH2Line,
+    GTVertMid,
+    GTVertRight,
     TableHorizontal,
     Uri,
     Word,
@@ -413,13 +427,21 @@ impl TokenKind {
         // Comments
         (DoubleDot, r"\s\.\. *\s"),
 
-        (LineBlock,r"\n\|(?: +[^ ]|\n)"),
+        (LineBlock,r"\n\| "),
+        (LineBlockBlankLine,r"\n\|\n"),
 
         // Literal block
         (LiteralBlockMinimized, r"[^\s]::\n"),
         (LiteralBlockPartiallyMinimized, r". ::\n"),
         (LiteralBlock, r"\s::\n"),
 
+        // Tables
+        (GTColOneHLine, r"(?: |\n)\+[-]+\+(?:.|\n)"),
+        (GTCellHLine, r"\+[-]+\+(?:.|\n)"),
+        (GTColOneH2Line, r"(?: |\n)\+[=]+\+(?:.|\n)"),
+        (GTCellH2Line, r"\+[=]+\+(?:.|\n)"),
+        (GTVertMid, r" \| "), // Left cell boundary at line start is the same as LineBlock
+        (GTVertRight, r" \|\n"),
         (TableHorizontal, r"\n=+(?:\s+=+)+\s*\n"),
 
         // Inline
@@ -452,7 +474,6 @@ impl TokenKind {
 
         (BackquoteStart, format!(r"{0}`[^\s]", INLINE_PRE_CHARS)),
         (BackquoteEnd, format!(r"[^\s]`{0}", INLINE_POST_CHARS)),
-
 
         // Classifiers for definition list (must precede Field: " : x :" would match Field)
         (ClassifierSeparator,r"(?:.|\n)\s+:\s+(?:.|\n)"),
@@ -517,7 +538,32 @@ mod tests {
 
     #[test]
     fn line_block() {
-        assert_eq!(TK::LineBlock.find_lexeme("\n| T"), Some("| "));
+        assert_eq!(TK::LineBlock.find_lexeme("\n| T"), Some("|"));
+        assert_eq!(TK::LineBlockBlankLine.find_lexeme("\n|\n"), Some("|"));
+    }
+
+    #[rstest]
+    #[case("\n+---+---+\n", TK::GTColOneHLine, "+---+")]
+    #[case("+---+---+\n", TK::GTCellHLine, "---+")]
+    #[case("\n+===+===+\n", TK::GTColOneH2Line, "+===+")]
+    #[case("+===+===+\n", TK::GTCellH2Line, "===+")]
+    #[case(" | ", TK::GTVertMid, "|")]
+    fn grid_table_boundaries_match(
+        #[case] input: &str,
+        #[case] expected_kind: TK,
+        #[case] expected_lexeme: &str,
+    ) {
+        let (kind, lexeme) = TK::match_token(input).unwrap();
+        assert_eq!(kind, expected_kind);
+        assert_eq!(lexeme, expected_lexeme);
+    }
+
+    #[rstest]
+    #[case("\n+---+\n", TK::GTColOneH2Line)]
+    #[case("\n+===+\n", TK::GTColOneHLine)]
+    #[case("+---\n", TK::GTCellHLine)]
+    fn grid_table_boundaries_reject_mismatched_styles(#[case] input: &str, #[case] kind: TK) {
+        assert_eq!(kind.find_lexeme(input), None);
     }
 
     #[rstest]

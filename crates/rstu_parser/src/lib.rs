@@ -26,6 +26,7 @@ use parsers::lists::{
 use parsers::literal_block::parse_literal_block;
 use parsers::paragraph::parse_paragraph;
 use parsers::section::parse_section_header;
+use parsers::tables::parse_grid_table;
 use parsers::targets::parse_hyperlink_target;
 use parsers::transition::parse_transition;
 use parsers::with_hanging_indent;
@@ -111,6 +112,10 @@ pub fn parse_body_element(
                 return Err(ParserError::UnexpectedIndentError {
                     position: stream.position_at_cursor(),
                 });
+            }
+            (TK::GTColOneHLine, _) => {
+                let table = parse_grid_table(stream)?;
+                current_parent.push_child(table);
             }
             (TK::BlankLine, TK::Separator) => {
                 current_parent.push_blank_lines(stream.consume().len());
@@ -198,7 +203,7 @@ pub fn parse_body_element(
                 current_parent.push_child(literal_block);
             }
 
-            (TK::LineBlock, _) => {
+            (TK::LineBlock | TK::LineBlockBlankLine, _) => {
                 let line_block = parse_line_block(stream, 0)?;
                 current_parent.push_child(line_block);
             }
