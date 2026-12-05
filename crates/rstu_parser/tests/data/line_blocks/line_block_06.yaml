@@ -11,12 +11,6 @@ children:
           text: |
             This line block contains
   - class: Line
-    children:
-    - class: Paragraph
-      children:
-      - class: PlainText
-        attributes:
-          text: "\n"
   - class: Line
     children:
     - class: Paragraph

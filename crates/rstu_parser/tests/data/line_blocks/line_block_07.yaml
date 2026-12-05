@@ -10,19 +10,7 @@ children:
         attributes:
           text: "The blank lines in this block\n"
   - class: Line
-    children:
-    - class: Paragraph
-      children:
-      - class: PlainText
-        attributes:
-          text: "\n"
   - class: Line
-    children:
-    - class: Paragraph
-      children:
-      - class: PlainText
-        attributes:
-          text: "\n"
   - class: Line
     children:
     - class: Paragraph

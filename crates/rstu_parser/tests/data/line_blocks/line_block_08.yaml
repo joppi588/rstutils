@@ -10,12 +10,6 @@ children:
         attributes:
           text: "Initial indentation is also significant and preserved:\n"
   - class: Line
-    children:
-    - class: Paragraph
-      children:
-      - class: PlainText
-        attributes:
-          text: "\n"
   - class: LineBlock
     attributes:
       indent: 4

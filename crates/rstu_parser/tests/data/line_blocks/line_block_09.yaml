@@ -3,12 +3,6 @@ children:
 - class: LineBlock
   children:
   - class: Line
-    children:
-    - class: Paragraph
-      children:
-      - class: PlainText
-        attributes:
-          text: "\n"
   - class: Line
     children:
     - class: Paragraph
@@ -18,9 +12,3 @@ children:
           text: |
             This block begins and ends with blank lines.
   - class: Line
-    children:
-    - class: Paragraph
-      children:
-      - class: PlainText
-        attributes:
-          text: "\n"
