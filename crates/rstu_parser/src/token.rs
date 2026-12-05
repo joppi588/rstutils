@@ -269,7 +269,7 @@ impl TokenCategory {
         TokenKind::LiteralBlockPartiallyMinimized,
         TokenKind::NewLine,
     ];
-    pub const GRID_TABLE_BOUNDARY_LEFT: &'static [TokenKind] = &[
+    pub const GRID_TABLE_CELL_BOUNDARY_LEFT: &'static [TokenKind] = &[
         TokenKind::GTColOneHLine,
         TokenKind::GTColOneH2Line,
         TokenKind::GTVertMid,

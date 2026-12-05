@@ -23,7 +23,7 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
                 if stream
                     .token_at_nextline()
                     .kind
-                    .is(TC::GRID_TABLE_BOUNDARY_LEFT)
+                    .is(TC::GRID_TABLE_CELL_BOUNDARY_LEFT)
                 {
                     row = AstNode::new_ref(NodeClass::TableRow);
                     table.push_child(row.clone());
@@ -67,7 +67,7 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
                 if !stream
                     .token_at_cursor()
                     .kind
-                    .is(TC::GRID_TABLE_BOUNDARY_LEFT)
+                    .is(TC::GRID_TABLE_CELL_BOUNDARY_LEFT)
                 {
                     break;
                 }
@@ -131,7 +131,13 @@ fn close_cells(
 
 fn cell_content_line(stream: &mut TokenStream) -> Result<String, ParserError> {
     // TODO: Loop until a known column border or newline is reached. Error in the latter case.
-    let text = stream.consume_text_until(&[TK::GTVertMid, TK::GTVertRight, TK::NewLine]);
+    let text = stream.consume_text_until(&[
+        TK::GTVertMid,
+        TK::GTColOneHLine,
+        TK::GTColOneH2Line,
+        TK::GTVertRight,
+        TK::NewLine,
+    ]);
     if stream.token_at_cursor().kind == TK::NewLine {
         return Err(ParserError::GridTableCellNotClosed {
             position: stream.position_at_cursor(),
