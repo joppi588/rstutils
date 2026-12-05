@@ -9,7 +9,7 @@ use crate::token::{TokenCategory as TC, TokenKind as TK};
 use crate::token_stream::TokenStream;
 
 pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
-    debug_assert_eq!(stream.token_at_cursor().kind, TK::GTColOneHBoundary);
+    debug_assert_eq!(stream.token_at_cursor().kind, TK::GTColOneHLine);
     let table = AstNode::new_ref(NodeClass::Table);
     let mut row = AstNode::new_ref(NodeClass::TableRow);
     let mut open_cells: Vec<NodeRef> = Vec::new();
@@ -20,25 +20,18 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
         let token = stream.consume();
 
         match token.kind {
-            TK::GTColOneHBoundary
-            | TK::GTColOneHBoundaryTitle
-            | TK::GTCellHBoundary
-            | TK::GTCellHBoundaryTitle => {
-                if matches!(
-                    token.kind,
-                    TK::GTColOneHBoundary | TK::GTColOneHBoundaryTitle
-                ) && stream
-                    .token_at_nextline()
-                    .kind
-                    .is(TC::GRID_TABLE_BOUNDARY_LEFT)
+            TK::GTColOneHLine | TK::GTColOneH2Line | TK::GTCellHLine | TK::GTCellH2Line => {
+                if matches!(token.kind, TK::GTColOneHLine | TK::GTColOneH2Line)
+                    && stream
+                        .token_at_nextline()
+                        .kind
+                        .is(TC::GRID_TABLE_BOUNDARY_LEFT)
                 {
                     row = AstNode::new_ref(NodeClass::TableRow);
                     table.push_child(row.clone());
                 }
                 let col_end = col_start + token.len() - 1;
-                let is_title = token
-                    .kind
-                    .is(&[TK::GTColOneHBoundaryTitle, TK::GTCellHBoundaryTitle]);
+                let is_title = token.kind.is(&[TK::GTColOneH2Line, TK::GTCellH2Line]);
                 close_cells(&mut open_cells, col_start, col_end, position.line, is_title);
             }
             TK::GTVSep | TK::LineBlock => {

@@ -140,10 +140,10 @@ mod tests {
             .filter(|kind| {
                 matches!(
                     kind,
-                    TK::GTColOneHBoundary
-                        | TK::GTCellHBoundary
-                        | TK::GTColOneHBoundaryTitle
-                        | TK::GTCellHBoundaryTitle
+                    TK::GTColOneHLine
+                        | TK::GTCellHLine
+                        | TK::GTColOneH2Line
+                        | TK::GTCellH2Line
                         | TK::GTVSep
                 )
             })
@@ -152,12 +152,12 @@ mod tests {
         assert_eq!(
             boundary_kinds,
             [
-                TK::GTColOneHBoundary,
-                TK::GTCellHBoundary,
+                TK::GTColOneHLine,
+                TK::GTCellHLine,
                 TK::GTVSep,
                 TK::GTVSep,
-                TK::GTColOneHBoundaryTitle,
-                TK::GTCellHBoundaryTitle,
+                TK::GTColOneH2Line,
+                TK::GTCellH2Line,
             ]
         );
     }
