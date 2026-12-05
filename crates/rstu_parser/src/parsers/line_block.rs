@@ -15,7 +15,10 @@ pub(crate) fn parse_line_block(
     stream: &mut TokenStream,
     indent: usize,
 ) -> Result<NodeRef, ParserError> {
-    debug_assert_matches!(stream.token_at_cursor().kind, TK::LineBlock);
+    debug_assert_matches!(
+        stream.token_at_cursor().kind,
+        TK::LineBlock | TK::LineBlockBlankLine
+    );
 
     let block = AstNode::new_ref(NodeClass::LineBlock);
     let indent = indent;
@@ -27,6 +30,7 @@ pub(crate) fn parse_line_block(
         match stream.token_at_cursor().kind {
             TK::LineBlockBlankLine => {
                 stream.consume(); // LineBlockBlankLine token
+                stream.consume(); // NewLine
                 let line = AstNode::new_ref(NodeClass::Line);
                 block.push_child(line);
             }

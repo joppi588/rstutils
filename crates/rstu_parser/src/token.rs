@@ -538,7 +538,8 @@ mod tests {
 
     #[test]
     fn line_block() {
-        assert_eq!(TK::LineBlock.find_lexeme("\n| T"), Some("| "));
+        assert_eq!(TK::LineBlock.find_lexeme("\n| T"), Some("|"));
+        assert_eq!(TK::LineBlockBlankLine.find_lexeme("\n|\n"), Some("|"));
     }
 
     #[rstest]
