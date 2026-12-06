@@ -1,0 +1,10 @@
+<document source="test data">
+    <line_block>
+        <line>
+            Inline markup in line blocks may also wrap
+            <emphasis>
+                to
+                continuation lines
+            .
+        <line>
+            But not to following lines.

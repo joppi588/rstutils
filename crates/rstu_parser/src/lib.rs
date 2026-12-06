@@ -198,7 +198,7 @@ pub fn parse_body_element(
                 current_parent.push_child(literal_block);
             }
 
-            (TK::LineBlock, _) => {
+            (TK::LineBlock | TK::LineBlockBlankLine, _) => {
                 let line_block = parse_line_block(stream, 0)?;
                 current_parent.push_child(line_block);
             }

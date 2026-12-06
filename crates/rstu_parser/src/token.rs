@@ -308,6 +308,7 @@ impl TokenCategory {
         TokenKind::HyperlinkTargetQuote,
         TokenKind::Indent,
         TokenKind::LineBlock,
+        TokenKind::LineBlockBlankLine,
         TokenKind::LiteralBlock,
         TokenKind::LiteralBlockMinimized,
         TokenKind::LiteralBlockPartiallyMinimized,
@@ -366,6 +367,7 @@ pub enum TokenKind {
     InlineLiteralEnd,
     InlineLiteralStart,
     LineBlock,
+    LineBlockBlankLine,
     LiteralBlock,
     LiteralBlockMinimized,
     LiteralBlockPartiallyMinimized,
@@ -413,7 +415,8 @@ impl TokenKind {
         // Comments
         (DoubleDot, r"\s\.\. *\s"),
 
-        (LineBlock,r"\n\|(?: +[^ ]|\n)"),
+        (LineBlock,r"\n\| (?:.|\n)"),
+        (LineBlockBlankLine,r"\n\|\n(?:.|\n)"),
 
         // Literal block
         (LiteralBlockMinimized, r"[^\s]::\n"),
@@ -464,7 +467,7 @@ impl TokenKind {
         (Option, OPTION),
 
         // Plain text
-        (Spaces, r"[^ \n] +[^ ]"),
+        (Spaces, r"[^\n] +[^ ]"),
         (Word, r"[^\w][\w&&[^_]]\w*[^\w]"),
         (EscapedChar,r"(?:.|\n)\\.(?:.|\n)"),
         (Punctuation, r"(?:.|\n)[[:punct:]](?:.|\n)"),

@@ -1,0 +1,6 @@
+<document source="test data">
+    <line_block>
+        <line>
+            * Block level markup
+        <line>
+            * is not recognized.
