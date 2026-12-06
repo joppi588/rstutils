@@ -308,6 +308,7 @@ impl TokenCategory {
         TokenKind::HyperlinkTargetQuote,
         TokenKind::Indent,
         TokenKind::LineBlock,
+        TokenKind::LineBlockBlankLine,
         TokenKind::LiteralBlock,
         TokenKind::LiteralBlockMinimized,
         TokenKind::LiteralBlockPartiallyMinimized,

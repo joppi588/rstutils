@@ -15,7 +15,10 @@ pub(crate) fn parse_line_block(
     stream: &mut TokenStream,
     indent: usize,
 ) -> Result<NodeRef, ParserError> {
-    debug_assert_matches!(stream.token_at_cursor().kind, TK::LineBlock);
+    debug_assert_matches!(
+        stream.token_at_cursor().kind,
+        TK::LineBlock | TK::LineBlockBlankLine
+    );
 
     let block = AstNode::new_ref(NodeClass::LineBlock);
     let indent = indent;
@@ -23,40 +26,53 @@ pub(crate) fn parse_line_block(
         block.with_attr("indent", indent);
     }
 
-    while stream.token_at_cursor().kind == TK::LineBlock {
-        let line_block_lexeme: &str = &stream.token_at_cursor().lexeme;
+    loop {
+        match stream.token_at_cursor().kind {
+            TK::LineBlock => {
+                let new_indent = {
+                    let token = stream.token_peek_relative(1);
+                    match token.kind {
+                        TK::Spaces => token.len(),
+                        _ => 0,
+                    }
+                };
+                if new_indent > indent {
+                    block.push_child(parse_line_block(stream, new_indent)?);
+                    continue;
+                } else if new_indent < indent {
+                    break;
+                }
 
-        let new_indent = match line_block_lexeme.len() {
-            len if len >= 2 => len - 2,
-            _ => indent, // blank line: lexeme "|" -> len 1 -> dont change indent
-        };
+                stream.consume(); //line block token
+                if indent > 0 {
+                    stream.consume();
+                }; // there is a spaces token
+                let line = AstNode::new_ref(NodeClass::Line);
 
-        if new_indent > indent {
-            block.push_child(parse_line_block(stream, new_indent)?);
-            continue;
-        } else if new_indent < indent {
-            break;
-        }
-
-        stream.consume(); //line block token
-        let line = AstNode::new_ref(NodeClass::Line);
-
-        let index_next_line: usize = stream.find_end_of_line() + 1;
-        let paragraph = match stream.token_at(index_next_line).kind {
-            TK::Indent => with_hanging_indent(stream, parse_paragraph)?,
-            TK::LineBlock | TK::BlankLine | TK::EoF => parse_paragraph(stream)?,
-            kind => {
-                return Err(ParserError::UnexpectedToken {
-                    expected: "Indent, Blankline, LineBlock".to_owned(),
-                    found: format!("{:?}", kind),
-                    position: stream.position_at(index_next_line),
-                });
+                let index_next_line: usize = stream.find_end_of_line() + 1;
+                let paragraph = match stream.token_at(index_next_line).kind {
+                    TK::Indent => with_hanging_indent(stream, parse_paragraph)?,
+                    TK::LineBlock | TK::LineBlockBlankLine | TK::BlankLine | TK::EoF => {
+                        parse_paragraph(stream)?
+                    }
+                    kind => {
+                        return Err(ParserError::UnexpectedToken {
+                            expected: "Indent, Blankline, LineBlock, LineBlockBlankLine".to_owned(),
+                            found: format!("{:?}", kind),
+                            position: stream.position_at(index_next_line),
+                        });
+                    }
+                };
+                line.push_child(paragraph);
+                block.push_child(line);
             }
-        };
-        line.push_child(paragraph);
-        block.push_child(line);
+            TK::LineBlockBlankLine => {
+                stream.consume();
+                block.push_child(AstNode::new_ref(NodeClass::Line));
+            }
+            _ => break,
+        }
     }
-
     // TODO: Ticket 378 and 395, try to make this check more generic on upper level.
     if indent == 0
         && !matches!(
