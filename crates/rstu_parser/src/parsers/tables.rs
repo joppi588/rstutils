@@ -152,16 +152,12 @@ fn cell_content_line(stream: &mut TokenStream, grid_cols: &[usize]) -> Result<St
             TK::GTRight,
             TK::NewLine,
         ]));
-        let kind = stream.kind_at_cursor();
-        if kind == TK::NewLine {
+        if stream.kind_at_cursor() == TK::NewLine {
             return Err(ParserError::GridTableCellNotClosed {
                 position: stream.position_at_cursor(),
             });
         }
-        // A boundary that is not aligned with a grid column is part of the cell text.
-        // A right bar directly before the line end closes the cell even if misaligned.
-        let closes_line = kind == TK::GTRight && stream.token_peek_relative(1).kind == TK::NewLine;
-        if closes_line || grid_cols.contains(&stream.position_at_cursor().column) {
+        if grid_cols.contains(&stream.position_at_cursor().column) {
             break;
         }
         text.push_str(&stream.consume().lexeme);
