@@ -13,6 +13,19 @@ pub enum ParserError {
         expected: usize,
         found: usize,
     },
+    GridTableNotFinished {
+        position: Position,
+    },
+    GridTableInvalidLine {
+        position: Position,
+        lexeme: String,
+    },
+    GridTableCellNotClosed {
+        position: Position,
+    },
+    GridTableCellInconsistentLine {
+        position: Position,
+    },
     InlineMissingClosing {
         markup: String,
         position: Position,
@@ -93,6 +106,27 @@ impl std::fmt::Display for ParserError {
                     "{position}: Expected dedent of {expected}, found {found}."
                 )
             }
+            Self::GridTableInvalidLine { position, lexeme } => {
+                write!(
+                    formatter,
+                    "{position}: Expected a grid line, found {lexeme}."
+                )
+            }
+            Self::GridTableNotFinished { position } => {
+                write!(
+                    formatter,
+                    "{position}: Grid table is missing a final row boundary."
+                )
+            }
+            Self::GridTableCellNotClosed { position } => {
+                write!(
+                    formatter,
+                    "{position}: Grid table cell is missing a closing bar."
+                )
+            }
+            Self::GridTableCellInconsistentLine { position } => {
+                write!(formatter, "{position}: Lower cell boundary mixes - and =.")
+            }
             Self::InlineMissingClosing {
                 markup, position, ..
             } => write!(
@@ -142,9 +176,17 @@ impl std::fmt::Display for ParserError {
             Self::OptionError { text, position } => {
                 write!(formatter, "{position}: Invalid option {text:?}.")
             }
-            Self::RolePrefixAndPostfix { position } =>{write!(formatter,"{position}: Both role pre- and postfix are not allowed.")}
+            Self::RolePrefixAndPostfix { position } => {
+                write!(
+                    formatter,
+                    "{position}: Both role pre- and postfix are not allowed."
+                )
+            }
             Self::RoleReferenceMismatch { position } => {
-                write!(formatter, "{position}: Role cannot be closed by reference suffix")
+                write!(
+                    formatter,
+                    "{position}: Role cannot be closed by reference suffix"
+                )
             }
             Self::SectionTitleMissingClosingAfterOpening { position, .. } => {
                 write!(
@@ -163,10 +205,7 @@ impl std::fmt::Display for ParserError {
             ),
             Self::TargetMissingClosing {
                 markup, position, ..
-            } => write!(
-                formatter,
-                "{position}: Target ({markup}) is not closed."
-            ),
+            } => write!(formatter, "{position}: Target ({markup}) is not closed."),
             Self::TargetHyperlinkMalformed { position } => {
                 write!(formatter, "{position}: Malformed hyperlink target.")
             }

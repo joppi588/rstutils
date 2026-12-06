@@ -269,7 +269,12 @@ impl TokenCategory {
         TokenKind::LiteralBlockPartiallyMinimized,
         TokenKind::NewLine,
     ];
-
+    pub const GRID_TABLE_CELL_BOUNDARY_LEFT: &'static [TokenKind] = &[
+        TokenKind::GTHLine,
+        TokenKind::GTH2Line,
+        TokenKind::GTV,
+        TokenKind::LineBlock,
+    ];
     pub const INLINE_MARKUP: &'static [TokenKind] = &[
         TokenKind::EmphasisStart,
         TokenKind::InlineLiteralStart,
@@ -302,6 +307,7 @@ impl TokenCategory {
         TokenKind::Directive,
         TokenKind::EoF,
         TokenKind::FootNote,
+        TokenKind::GTHLine,
         TokenKind::HyperlinkTarget,
         TokenKind::HyperlinkTargetAnonymous,
         TokenKind::HyperlinkTargetAnonymousShort,
@@ -382,6 +388,10 @@ pub enum TokenKind {
     StrongEnd,
     StrongStart,
     SubstitutionReference,
+    GTHLine,  // Grid table +----
+    GTH2Line, //            +====
+    GTV,      //            -+  =+ |
+    GTRight,
     TableHorizontal,
     Uri,
     Word,
@@ -423,6 +433,11 @@ impl TokenKind {
         (LiteralBlockPartiallyMinimized, r". ::\n"),
         (LiteralBlock, r"\s::\n"),
 
+        // Tables
+        (GTHLine, r"(?:.|\n)\+-+(?:.|\n)"),
+        (GTH2Line, r"(?:.|\n)\+=+(?:.|\n)"),
+        (GTV, r"(?:\n\| .| \| .|-\+ .|=\+ .)"), // Left cell boundary at line start is the same as LineBlock
+        (GTRight, r"(?: \||-\+|=\+)(?: |\n)"),
         (TableHorizontal, r"\n=+(?:\s+=+)+\s*\n"),
 
         // Inline
@@ -455,7 +470,6 @@ impl TokenKind {
 
         (BackquoteStart, format!(r"{0}`[^\s]", INLINE_PRE_CHARS)),
         (BackquoteEnd, format!(r"[^\s]`{0}", INLINE_POST_CHARS)),
-
 
         // Classifiers for definition list (must precede Field: " : x :" would match Field)
         (ClassifierSeparator,r"(?:.|\n)\s+:\s+(?:.|\n)"),
@@ -521,6 +535,33 @@ mod tests {
     #[test]
     fn line_block() {
         assert_eq!(TK::LineBlock.find_lexeme("\n| T"), Some("| "));
+        assert_eq!(TK::LineBlockBlankLine.find_lexeme("\n|\n "), Some("|\n"));
+    }
+
+    #[rstest]
+    #[case("\n+---+---+\n", TK::GTHLine, "+---")]
+    #[case("\n+===+===+\n", TK::GTH2Line, "+===")]
+    #[case(" | x", TK::GTV, "| ")]
+    #[case("\n| x", TK::LineBlock, "| ")]
+    #[case("=+ x", TK::GTV, "+ ")]
+    #[case("-+ x", TK::GTV, "+ ")]
+    #[case("-+\n", TK::GTRight, "+")]
+    fn grid_table_boundaries_match(
+        #[case] input: &str,
+        #[case] expected_kind: TK,
+        #[case] expected_lexeme: &str,
+    ) {
+        let (kind, lexeme) = TK::match_token(input).unwrap();
+        assert_eq!(kind, expected_kind);
+        assert_eq!(lexeme, expected_lexeme);
+    }
+
+    #[rstest]
+    #[case("\n+---+\n", TK::GTH2Line)]
+    #[case("\n+===+\n", TK::GTHLine)]
+    #[case("+---\n", TK::GTRight)]
+    fn grid_table_boundaries_reject_mismatched_styles(#[case] input: &str, #[case] kind: TK) {
+        assert_eq!(kind.find_lexeme(input), None);
     }
 
     #[rstest]
