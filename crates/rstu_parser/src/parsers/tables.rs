@@ -13,7 +13,8 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
     let table = AstNode::new_ref(NodeClass::Table);
     let mut row = AstNode::new_ref(NodeClass::TableRow);
     let mut open_cells: Vec<NodeRef> = Vec::new();
-    let mut rows: Vec<usize> = vec![];
+    let mut grid_rows: Vec<usize> = vec![];
+    let mut grid_cols: Vec<usize> = vec![];
 
     loop {
         let position = stream.position_at_cursor();
@@ -21,17 +22,19 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
         match stream.kind_at_cursor() {
             TK::GTHLine | TK::GTH2Line => {
                 let token = stream.consume();
-                if !rows.contains(&position.line)
+                if !grid_rows.contains(&position.line)
                     && stream
                         .kind_at_nextline()
                         .is(TC::GRID_TABLE_CELL_BOUNDARY_LEFT)
                 {
                     row = AstNode::new_ref(NodeClass::TableRow);
-                    rows.push(position.line);
+                    grid_rows.push(position.line);
                     table.push_child(row.clone());
                 }
                 let col_start = position.column;
                 let col_end = col_start + token.len();
+                grid_cols.push(col_start);
+                grid_cols.push(col_end);
                 let as_title = token.kind == TK::GTH2Line;
                 close_cells(&mut open_cells, col_start, col_end, &position, as_title)?;
             }
@@ -41,7 +44,7 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
                 if stream.kind_at_cursor() == TK::NewLine {
                     continue;
                 };
-                let text = cell_content_line(stream)?;
+                let text = cell_content_line(stream, &grid_cols)?;
                 let col_start = position.column;
                 let col_end = col_start + text.len() + 3;
                 if let Some(cell) = find_open_cell(&open_cells, col_start, col_end) {
@@ -73,7 +76,7 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
                 }
             }
             _ => {
-                let text = cell_content_line(stream)?;
+                let text = cell_content_line(stream, &grid_cols)?;
                 let col_start = position.column - 1;
                 let col_end = col_start + text.len() + 2;
                 if let Some(cell) = find_open_cell(&open_cells, col_start, col_end) {
@@ -139,15 +142,29 @@ fn close_cells(
     result
 }
 
-fn cell_content_line(stream: &mut TokenStream) -> Result<String, ParserError> {
-    // TODO: Loop until a known column border or newline is reached. Error in the latter case.
-    let text =
-        stream.consume_text_until(&[TK::GTV, TK::GTHLine, TK::GTH2Line, TK::GTRight, TK::NewLine]);
-
-    if stream.kind_at_cursor() == TK::NewLine {
-        return Err(ParserError::GridTableCellNotClosed {
-            position: stream.position_at_cursor(),
-        });
+fn cell_content_line(stream: &mut TokenStream, grid_cols: &[usize]) -> Result<String, ParserError> {
+    let mut text = String::new();
+    loop {
+        text.push_str(&stream.consume_text_until(&[
+            TK::GTV,
+            TK::GTHLine,
+            TK::GTH2Line,
+            TK::GTRight,
+            TK::NewLine,
+        ]));
+        let kind = stream.kind_at_cursor();
+        if kind == TK::NewLine {
+            return Err(ParserError::GridTableCellNotClosed {
+                position: stream.position_at_cursor(),
+            });
+        }
+        // A boundary that is not aligned with a grid column is part of the cell text.
+        // A right bar directly before the line end closes the cell even if misaligned.
+        let closes_line = kind == TK::GTRight && stream.token_peek_relative(1).kind == TK::NewLine;
+        if closes_line || grid_cols.contains(&stream.position_at_cursor().column) {
+            break;
+        }
+        text.push_str(&stream.consume().lexeme);
     }
     Ok(text.strip_suffix(" ").unwrap().to_string())
 }
