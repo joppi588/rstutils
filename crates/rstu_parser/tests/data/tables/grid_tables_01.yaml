@@ -1,0 +1,14 @@
+class: Document
+children:
+- class: Table
+  children:
+  - class: TableRow
+    children:
+    - class: TableCell
+      attributes:
+        col_end: 25
+        col_start: 1
+        is_title: "false"
+        raw: "A table with one cell\nand two lines.       "
+        row_end: 4
+        row_start: 1
