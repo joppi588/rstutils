@@ -23,6 +23,9 @@ pub enum ParserError {
     GridTableCellNotClosed {
         position: Position,
     },
+    GridTableCellInconsistentLine {
+        position: Position,
+    },
     InlineMissingClosing {
         markup: String,
         position: Position,
@@ -120,6 +123,9 @@ impl std::fmt::Display for ParserError {
                     formatter,
                     "{position}: Grid table cell is missing a closing bar."
                 )
+            }
+            Self::GridTableCellInconsistentLine { position } => {
+                write!(formatter, "{position}: Lower cell boundary mixes - and =.")
             }
             Self::InlineMissingClosing {
                 markup, position, ..

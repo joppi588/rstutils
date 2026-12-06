@@ -6,7 +6,7 @@ use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 
 use crate::parser_errors::ParserError;
 use crate::token::{TokenCategory as TC, TokenKind as TK};
-use crate::token_stream::TokenStream;
+use crate::token_stream::{Position, TokenStream};
 
 pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
     debug_assert_eq!(stream.token_at_cursor().kind, TK::GTHLine);
@@ -33,7 +33,7 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
                 let col_start = position.column;
                 let col_end = col_start + token.len();
                 let as_title = token.kind == TK::GTH2Line;
-                close_cells(&mut open_cells, col_start, col_end, position.line, as_title);
+                close_cells(&mut open_cells, col_start, col_end, &position, as_title)?;
             }
 
             TK::LineBlock | TK::GTV => {
@@ -104,9 +104,10 @@ fn close_cells(
     open_cells: &mut Vec<NodeRef>,
     col_start: usize,
     col_end: usize,
-    line_current: usize,
+    position: &Position,
     is_title: bool,
-) {
+) -> Result<(), ParserError> {
+    let mut result = Ok(());
     open_cells.retain(|cell| {
         let mut cell = cell.borrow_mut();
         let cell_start = cell
@@ -118,13 +119,24 @@ fn close_cells(
             .get_usize("col_end")
             .expect("active table cell must have a col_end");
         if col_start < cell_end && col_end > cell_start {
-            cell.attributes.insert("row_end", line_current);
-            cell.attributes.insert("is_title", is_title);
+            cell.attributes.insert("row_end", position.line);
+            match cell.attributes.get_str("is_title") {
+                None => {
+                    cell.attributes.insert("is_title", is_title);
+                }
+                Some(existing) if existing != is_title.to_string() => {
+                    result = Err(ParserError::GridTableCellInconsistentLine {
+                        position: *position,
+                    });
+                }
+                Some(_) => {}
+            }
             false
         } else {
             true
         }
     });
+    result
 }
 
 fn cell_content_line(stream: &mut TokenStream) -> Result<String, ParserError> {

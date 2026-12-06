@@ -137,7 +137,12 @@ mod tests {
             .tokens()
             .iter()
             .map(|token| token.kind)
-            .filter(|kind| matches!(kind, |TK::GTHLine| TK::GTH2Line | TK::GTV | TK::GTRight))
+            .filter(|kind| {
+                matches!(kind, |TK::GTHLine| TK::GTH2Line
+                    | TK::GTV
+                    | TK::GTRight
+                    | TK::LineBlock)
+            })
             .collect::<Vec<_>>();
 
         assert_eq!(
@@ -146,7 +151,7 @@ mod tests {
                 TK::GTHLine,
                 TK::GTHLine,
                 TK::GTRight,
-                TK::GTV,
+                TK::LineBlock,
                 TK::GTV,
                 TK::GTRight,
                 TK::GTH2Line,
