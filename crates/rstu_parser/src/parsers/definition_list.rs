@@ -11,8 +11,8 @@ use crate::ParserConfig;
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 
 pub(crate) fn is_definition_list_item(stream: &TokenStream) -> bool {
-    return stream.token_at_cursor().kind.is(TC::DEFINITION_LIST)
-        && stream.token_at_nextline().kind == TK::Indent;
+    return stream.kind_at_cursor().is(TC::DEFINITION_LIST)
+        && stream.kind_at_nextline() == TK::Indent;
 }
 
 pub(crate) fn parse_definition_list(
@@ -24,13 +24,13 @@ pub(crate) fn parse_definition_list(
     while is_definition_list_item(stream) {
         let item = parse_definition_list_item(stream, config)?;
         list.push_child(item);
-        if stream.token_at_cursor().kind == TK::BlankLine {
+        if stream.kind_at_cursor() == TK::BlankLine {
             list.push_blank_lines(stream.consume().len());
         }
     }
-    if stream.token_at_cursor().kind == TK::EoF
+    if stream.kind_at_cursor() == TK::EoF
         || stream.token_peek_relative(-1).kind == TK::BlankLine
-        || stream.token_at_cursor().kind == TK::Dedent
+        || stream.kind_at_cursor() == TK::Dedent
     {
         return Ok(list);
     }
@@ -52,7 +52,7 @@ fn parse_definition_list_item(
         item.push_child(node);
         node_class = NodeClass::Classifier;
 
-        if stream.token_at_cursor().kind == TK::ClassifierSeparator {
+        if stream.kind_at_cursor() == TK::ClassifierSeparator {
             stream.consume();
         } else {
             stream.consume_newline();
@@ -74,7 +74,7 @@ fn is_term_text(kind: TK) -> bool {
 
 fn parse_term_or_classifier(stream: &mut TokenStream, node: &NodeRef) -> Result<(), ParserError> {
     loop {
-        let kind = stream.token_at_cursor().kind;
+        let kind = stream.kind_at_cursor();
         if matches!(kind, TK::NewLine | TK::ClassifierSeparator | TK::EoF) {
             break;
         }
@@ -91,7 +91,7 @@ fn parse_term_or_classifier(stream: &mut TokenStream, node: &NodeRef) -> Result<
         }
         let mut text = String::new();
         while {
-            let kind = stream.token_at_cursor().kind;
+            let kind = stream.kind_at_cursor();
             kind != TK::NewLine && is_term_text(kind)
         } {
             text.push_str(&stream.consume().lexeme);

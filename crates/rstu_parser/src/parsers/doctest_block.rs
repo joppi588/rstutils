@@ -10,7 +10,7 @@ use crate::token_stream::TokenStream;
 use std::debug_assert_matches;
 
 pub(crate) fn parse_doctest_block(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
-    debug_assert_matches!(stream.token_at_cursor().kind, TK::DoctestStart);
+    debug_assert_matches!(stream.kind_at_cursor(), TK::DoctestStart);
 
     let block = AstNode::new_ref(NodeClass::DoctestBlock);
     block.with_attr(

@@ -17,25 +17,25 @@ pub(crate) fn parse_directive(
     stream: &mut TokenStream,
     config: &ParserConfig,
 ) -> Result<NodeRef, ParserError> {
-    debug_assert_matches!(stream.token_at_cursor().kind, TK::Directive);
+    debug_assert_matches!(stream.kind_at_cursor(), TK::Directive);
 
     let mut directive = AstNode::new_ref(NodeClass::Directive);
     parse_directive_header(stream, &directive);
     let directive_type = directive.borrow().attributes.get_str("directive_type");
 
-    if stream.token_at_cursor().kind == TK::BlankLine {
+    if stream.kind_at_cursor() == TK::BlankLine {
         directive.push_blank_lines(stream.consume().len())
     }
 
     // very similar to block parsing, directive can be seen as a special block.
-    if stream.token_at_cursor().kind == TK::Indent {
+    if stream.kind_at_cursor() == TK::Indent {
         let indent = stream.consume().len();
         directive.with_attr("indent", indent);
-        if stream.token_at_cursor().kind == TK::Field {
+        if stream.kind_at_cursor() == TK::Field {
             directive.push_child(parse_field_list(stream, config)?);
         }
 
-        while stream.token_at_cursor().kind != TK::Dedent {
+        while stream.kind_at_cursor() != TK::Dedent {
             let dir_name = directive_type.as_deref().unwrap_or_default();
             if config.is_rst_directive(dir_name) {
                 parse_body_element(stream, &mut directive, config)?;
@@ -84,7 +84,7 @@ fn parse_directive_header(stream: &mut TokenStream, directive: &NodeRef) {
     );
 
     let mut directive_arguments = String::new();
-    while !matches!(stream.token_at_cursor().kind, TK::NewLine | TK::EoF) {
+    while !matches!(stream.kind_at_cursor(), TK::NewLine | TK::EoF) {
         directive_arguments.push_str(&stream.consume().lexeme);
     }
     let directive_arguments = directive_arguments.trim();

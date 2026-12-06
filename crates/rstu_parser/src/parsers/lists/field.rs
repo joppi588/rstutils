@@ -14,11 +14,11 @@ pub(crate) fn parse_field_list(
     stream: &mut TokenStream,
     config: &ParserConfig,
 ) -> Result<NodeRef, ParserError> {
-    debug_assert_matches!(stream.token_at_cursor().kind, TK::Field);
+    debug_assert_matches!(stream.kind_at_cursor(), TK::Field);
 
     let list = AstNode::new_ref(NodeClass::FieldList);
 
-    while stream.token_at_cursor().kind == TK::Field {
+    while stream.kind_at_cursor() == TK::Field {
         let item = AstNode::new_ref(NodeClass::FieldListItem);
         let field_token = stream.consume();
         let field_name = field_token

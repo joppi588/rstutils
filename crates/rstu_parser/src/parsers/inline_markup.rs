@@ -11,7 +11,7 @@ use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 pub(crate) fn parse_inline_markup(
     stream: &mut TokenStream,
 ) -> Result<Option<NodeRef>, ParserError> {
-    let node = match stream.token_at_cursor().kind {
+    let node = match stream.kind_at_cursor() {
         TK::RolePrefix => parse_prefix_role(stream)?,
         TK::StrongStart => parse_strong(stream)?,
         TK::EmphasisStart => parse_emphasis(stream)?,
@@ -25,7 +25,7 @@ pub(crate) fn parse_inline_markup(
 }
 
 pub(crate) fn parse_interpreted_or_ref(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
-    debug_assert!(stream.token_at_cursor().kind == TK::BackquoteStart);
+    debug_assert!(stream.kind_at_cursor() == TK::BackquoteStart);
 
     let position = stream.position_at_cursor();
 
@@ -64,7 +64,7 @@ pub(crate) fn parse_interpreted_or_ref(stream: &mut TokenStream) -> Result<NodeR
 }
 
 pub(crate) fn parse_prefix_role(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
-    debug_assert!(stream.token_at_cursor().kind == TK::RolePrefix);
+    debug_assert!(stream.kind_at_cursor() == TK::RolePrefix);
 
     let position = stream.position_at_cursor();
     let token = stream.consume();
@@ -95,7 +95,7 @@ pub(crate) fn parse_prefix_role(stream: &mut TokenStream) -> Result<NodeRef, Par
 }
 
 pub(crate) fn parse_strong(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
-    debug_assert!(stream.token_at_cursor().kind == TK::StrongStart);
+    debug_assert!(stream.kind_at_cursor() == TK::StrongStart);
 
     let position = stream.position_at_cursor();
     stream.consume();
@@ -112,7 +112,7 @@ pub(crate) fn parse_strong(stream: &mut TokenStream) -> Result<NodeRef, ParserEr
 }
 
 pub(crate) fn parse_emphasis(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
-    debug_assert!(stream.token_at_cursor().kind == TK::EmphasisStart);
+    debug_assert!(stream.kind_at_cursor() == TK::EmphasisStart);
 
     let position = stream.position_at_cursor();
     stream.consume();
@@ -128,7 +128,7 @@ pub(crate) fn parse_emphasis(stream: &mut TokenStream) -> Result<NodeRef, Parser
 }
 
 pub(crate) fn parse_inline_literal(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
-    debug_assert!(stream.token_at_cursor().kind == TK::InlineLiteralStart);
+    debug_assert!(stream.kind_at_cursor() == TK::InlineLiteralStart);
 
     let position = stream.position_at_cursor();
     stream.consume();

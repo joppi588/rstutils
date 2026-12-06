@@ -21,11 +21,11 @@ pub(crate) fn parse_option_list(
     stream: &mut TokenStream,
     config: &ParserConfig,
 ) -> Result<NodeRef, ParserError> {
-    debug_assert_matches!(stream.token_at_cursor().kind, TK::Option);
+    debug_assert_matches!(stream.kind_at_cursor(), TK::Option);
 
     let list = AstNode::new_ref(NodeClass::OptionList);
 
-    while stream.token_at_cursor().kind == TK::Option {
+    while stream.kind_at_cursor() == TK::Option {
         let position = stream.position_at_cursor();
         let option_item = AstNode::new_ref(NodeClass::OptionListItem);
         let mut dedent_len: usize = 0;

@@ -16,7 +16,7 @@ pub(crate) fn parse_line_block(
     indent: usize,
 ) -> Result<NodeRef, ParserError> {
     debug_assert_matches!(
-        stream.token_at_cursor().kind,
+        stream.kind_at_cursor(),
         TK::LineBlock | TK::LineBlockBlankLine
     );
 
@@ -26,7 +26,7 @@ pub(crate) fn parse_line_block(
     }
 
     loop {
-        match stream.token_at_cursor().kind {
+        match stream.kind_at_cursor() {
             TK::LineBlock => {
                 let next_token = stream.token_peek_relative(1);
                 let new_indent = match next_token.kind {
@@ -46,7 +46,7 @@ pub(crate) fn parse_line_block(
                 } // there is a spaces token
                 let line = AstNode::new_ref(NodeClass::Line);
 
-                let paragraph = match stream.token_at_nextline().kind {
+                let paragraph = match stream.kind_at_nextline() {
                     TK::Indent => with_hanging_indent(stream, parse_paragraph)?,
                     TK::LineBlock | TK::LineBlockBlankLine | TK::BlankLine | TK::EoF => {
                         parse_paragraph(stream)?
@@ -72,7 +72,7 @@ pub(crate) fn parse_line_block(
     // TODO: Ticket 378 and 395, try to make this check more generic on upper level.
     if indent == 0
         && !matches!(
-            stream.token_at_cursor().kind,
+            stream.kind_at_cursor(),
             TK::BlankLine | TK::Dedent | TK::EoF
         )
     {

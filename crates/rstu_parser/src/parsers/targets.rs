@@ -14,13 +14,13 @@ use crate::token::TokenKind as TK;
 use crate::token_stream::TokenStream;
 use crate::with_hanging_indent;
 pub(crate) fn parse_inline_target(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
-    debug_assert!(stream.token_at_cursor().kind == TK::InlineInternalTargetStart);
+    debug_assert!(stream.kind_at_cursor() == TK::InlineInternalTargetStart);
 
     let position = stream.position_at_cursor();
     stream.consume(); // inline target marker
 
     let text = stream.consume_text_until(&[&[TK::BackquoteEnd], TC::PARAGRAPH_END].concat());
-    if stream.token_at_cursor().kind != TK::BackquoteEnd {
+    if stream.kind_at_cursor() != TK::BackquoteEnd {
         return Err(ParserError::TargetMissingClosing {
             markup: "inline".to_owned(),
             position,
@@ -88,7 +88,7 @@ pub(crate) fn parse_hyperlink_target(stream: &mut TokenStream) -> Result<NodeRef
         }
         _ => unreachable!(),
     }
-    if stream.token_at_cursor().kind == TK::Spaces {
+    if stream.kind_at_cursor() == TK::Spaces {
         target.push_spaces(stream.consume().len());
     }
 
@@ -100,10 +100,7 @@ pub(crate) fn parse_hyperlink_target(stream: &mut TokenStream) -> Result<NodeRef
     //    b: quoted internal ref, single-line
     //    c: quoted internal ref, multi-line
     //    TODO: d: quoted internal ref, starting on next line -> not implemented yet
-    match (
-        stream.token_at_cursor().kind,
-        stream.token_at_nextline().kind,
-    ) {
+    match (stream.kind_at_cursor(), stream.kind_at_nextline()) {
         (TK::BackquoteStart, TK::Indent) => {
             target.push_child(with_hanging_indent(stream, parse_reference_expression)?);
             // 3c

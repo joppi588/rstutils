@@ -18,7 +18,7 @@ pub enum LiteralBlockType {
 
 pub(crate) fn parse_literal_block(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
     debug_assert_matches!(
-        stream.token_at_cursor().kind,
+        stream.kind_at_cursor(),
         TK::LiteralBlock | TK::LiteralBlockMinimized | TK::LiteralBlockPartiallyMinimized
     );
 
@@ -33,12 +33,12 @@ pub(crate) fn parse_literal_block(stream: &mut TokenStream) -> Result<NodeRef, P
     };
     block.with_attr("type", format!("{literal_block_type:?}"));
     stream.consume_newline();
-    if stream.token_at_cursor().kind == TK::BlankLine {
+    if stream.kind_at_cursor() == TK::BlankLine {
         block.push_blank_lines(stream.consume().len());
     }
-    if stream.token_at_cursor().kind == TK::Indent {
+    if stream.kind_at_cursor() == TK::Indent {
         set_text_indented_content(stream, &block)?;
-    } else if stream.token_at_cursor().kind != TK::EoF {
+    } else if stream.kind_at_cursor() != TK::EoF {
         set_text_quoted_content(stream, &block)?;
     } else {
         return Err(ParserError::LiteralBlockMissingContent {
@@ -55,7 +55,7 @@ fn set_text_indented_content(stream: &mut TokenStream, block: &NodeRef) -> Resul
 
     let mut text = String::new();
     loop {
-        match stream.token_at_cursor().kind {
+        match stream.kind_at_cursor() {
             TK::EoF => {
                 break;
             }
@@ -87,7 +87,7 @@ fn set_text_indented_content(stream: &mut TokenStream, block: &NodeRef) -> Resul
         });
     }
     if !matches!(
-        stream.token_at_cursor().kind,
+        stream.kind_at_cursor(),
         TK::BlankLine | TK::Dedent | TK::EoF
     ) {
         return Err(ParserError::MissingFinalBlankLineError {

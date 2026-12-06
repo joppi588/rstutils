@@ -15,12 +15,12 @@ pub(crate) fn parse_block(
 ) -> Result<NodeRef, ParserError> {
     let mut block = AstNode::new_ref(NodeClass::Block);
     let mut indent: usize = 0;
-    if stream.token_at_cursor().kind == TK::Indent {
+    if stream.kind_at_cursor() == TK::Indent {
         let token = stream.consume();
         indent = token.len();
         block.with_attr("indent", indent);
     }
-    while stream.token_at_cursor().kind != TK::Dedent {
+    while stream.kind_at_cursor() != TK::Dedent {
         parse_body_element(stream, &mut block, config)?;
     }
     let dedent = stream.consume().len();

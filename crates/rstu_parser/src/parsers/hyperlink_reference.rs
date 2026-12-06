@@ -34,7 +34,7 @@ fn normalize_uri(uri: &str) -> String {
 }
 
 pub(crate) fn parse_reference_token(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
-    debug_assert!(stream.token_at_cursor().kind.is(TC::INLINE_REFERENCE));
+    debug_assert!(stream.kind_at_cursor().is(TC::INLINE_REFERENCE));
 
     let node = AstNode::new_ref(NodeClass::Reference);
     let token = stream.consume();
@@ -83,7 +83,7 @@ pub(crate) fn parse_reference_token(stream: &mut TokenStream) -> Result<NodeRef,
 }
 
 pub(crate) fn parse_reference_expression(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
-    debug_assert_eq!(stream.token_at_cursor().kind, TK::BackquoteStart);
+    debug_assert_eq!(stream.kind_at_cursor(), TK::BackquoteStart);
     stream.consume(); // consume backquote
     let text = &stream.consume_text_until(
         &[
@@ -96,7 +96,7 @@ pub(crate) fn parse_reference_expression(stream: &mut TokenStream) -> Result<Nod
         .concat(),
     );
     let node = AstNode::new_ref(NodeClass::Reference);
-    match &stream.token_at_cursor().kind {
+    match stream.kind_at_cursor() {
         TK::HyperlinkReferenceAnonymousEnd => {
             stream.consume();
             node.with_attr("type", "ahref");

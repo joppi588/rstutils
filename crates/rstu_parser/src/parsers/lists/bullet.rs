@@ -14,12 +14,12 @@ pub(crate) fn parse_bullet_list(
     stream: &mut TokenStream,
     config: &ParserConfig,
 ) -> Result<NodeRef, ParserError> {
-    debug_assert_matches!(stream.token_at_cursor().kind, TK::BulletListMarker);
+    debug_assert_matches!(stream.kind_at_cursor(), TK::BulletListMarker);
 
     let list = AstNode::new_ref(NodeClass::BulletList);
     let mut marker: Option<String> = None;
 
-    while stream.token_at_cursor().kind == TK::BulletListMarker {
+    while stream.kind_at_cursor() == TK::BulletListMarker {
         let item = AstNode::new_ref(NodeClass::BulletListItem);
         let position = stream.position_at_cursor();
         let marker_token = stream.consume();

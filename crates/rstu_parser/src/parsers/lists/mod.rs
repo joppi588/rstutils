@@ -26,7 +26,7 @@ fn parse_item_body(
 ) -> Result<NodeRef, ParserError> {
     let mut dedent_len = dedent_len;
 
-    if stream.token_at_cursor().kind == TK::Spaces {
+    if stream.kind_at_cursor() == TK::Spaces {
         dedent_len += stream.consume().len();
     }
 
@@ -40,8 +40,7 @@ fn parse_item_body(
     match indent_ahead_index {
         Some(indent_index) => {
             let indent_token = stream.take_at(indent_index);
-            if (indent_token.len() <= dedent_len) || (stream.token_at_cursor().kind == TK::NewLine)
-            {
+            if (indent_token.len() <= dedent_len) || (stream.kind_at_cursor() == TK::NewLine) {
                 stream.insert_at_cursor(indent_token);
             } else {
                 stream.insert_at_cursor(Token::indent(dedent_len));
@@ -73,7 +72,7 @@ fn parse_item_body(
 }
 
 fn consume_trailing_blank_lines(stream: &mut TokenStream, list: &NodeRef) {
-    if stream.token_at_cursor().kind == TK::BlankLine {
+    if stream.kind_at_cursor() == TK::BlankLine {
         let blank_token = stream.consume();
         list.push_blank_lines(blank_token.len());
     }

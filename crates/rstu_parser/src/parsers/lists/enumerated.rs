@@ -39,7 +39,7 @@ pub(crate) fn parse_enumerated_list(
     stream: &mut TokenStream,
     config: &ParserConfig,
 ) -> Result<NodeRef, ParserError> {
-    debug_assert_matches!(stream.token_at_cursor().kind, TK::EnumeratedListMarker);
+    debug_assert_matches!(stream.kind_at_cursor(), TK::EnumeratedListMarker);
 
     let first_position = stream.position_at_cursor();
     let first_marker = stream.token_at_cursor().lexeme.to_owned();
@@ -56,7 +56,7 @@ pub(crate) fn parse_enumerated_list(
 
     let mut next_number = 1;
     let mut previous_value: Option<String> = None;
-    while stream.token_at_cursor().kind == TK::EnumeratedListMarker {
+    while stream.kind_at_cursor() == TK::EnumeratedListMarker {
         let marker_position = stream.position_at_cursor();
         let marker = stream.token_at_cursor().lexeme.to_owned();
         let (item_prefix, value, item_suffix) = enumerator_parts(&marker);
