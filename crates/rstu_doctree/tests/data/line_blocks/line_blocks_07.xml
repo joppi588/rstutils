@@ -1,0 +1,8 @@
+<document source="test data">
+    <line_block>
+        <line>
+            The blank lines in this block
+        <line>
+        <line>
+        <line>
+            have bogus spaces.
