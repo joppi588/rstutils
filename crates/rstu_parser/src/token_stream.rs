@@ -114,7 +114,7 @@ impl TokenStream {
         let mut rel_indent = 0;
         let mut text = String::new();
         loop {
-            match self.token_at_cursor().kind {
+            match self.kind_at_cursor() {
                 kind if kind.is(stop_kinds) => break,
                 TokenKind::Indent => {
                     rel_indent += self.consume().len();
@@ -149,14 +149,22 @@ impl TokenStream {
         self.token_at(self.cursor)
     }
 
+    pub fn kind_at_cursor(&self) -> TokenKind {
+        self.tokens
+            .get(self.cursor)
+            .map_or(TokenKind::EoF, |(token, _)| token.kind)
+    }
+
     // TODO: Keep this or token_at, but not both
     pub fn token_peek_relative(&self, delta: isize) -> Token {
         let index = self.cursor.checked_add_signed(delta).unwrap_or(usize::MAX);
         self.token_at(index)
     }
 
-    pub fn token_at_nextline(&self) -> Token {
-        self.token_at(self.find_end_of_line() + 1)
+    pub fn kind_at_nextline(&self) -> TokenKind {
+        self.tokens
+            .get(self.find_end_of_line() + 1)
+            .map_or(TokenKind::EoF, |(token, _)| token.kind)
     }
 
     pub fn find_end_of_line(&self) -> usize {
@@ -251,6 +259,17 @@ mod tests {
     }
 
     #[test]
+    fn kind_at_cursor_tracks_consumption_and_returns_eof_past_the_end() {
+        let mut stream = TokenStream::from_pairs(&[(TokenKind::Word, "title")]);
+
+        assert_eq!(stream.kind_at_cursor(), TokenKind::Word);
+        stream.consume();
+        assert_eq!(stream.kind_at_cursor(), TokenKind::EoF);
+        stream.consume();
+        assert_eq!(stream.kind_at_cursor(), TokenKind::EoF);
+    }
+
+    #[test]
     fn find_next_kind_matches_any_requested_kind() {
         let stream = TokenStream::from_pairs(&[
             (TokenKind::Word, "title"),
@@ -280,14 +299,14 @@ mod tests {
             (TokenKind::Indent, "  "),
         ]);
 
-        assert_eq!(stream.token_at_nextline().kind, TokenKind::Indent);
+        assert_eq!(stream.kind_at_nextline(), TokenKind::Indent);
     }
 
     #[test]
     fn kind_at_nextline_returns_eof_when_no_newline_remains() {
         let stream = TokenStream::from_pairs(&[(TokenKind::Word, "title")]);
 
-        assert_eq!(stream.token_at_nextline().kind, TokenKind::EoF);
+        assert_eq!(stream.kind_at_nextline(), TokenKind::EoF);
     }
 
     #[test]

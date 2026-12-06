@@ -12,7 +12,7 @@ pub fn parse_section_header(stream: &mut TokenStream) -> Result<NodeRef, ParserE
     let start_position = stream.position_at_cursor();
     let mut opening_style: Option<String> = None;
 
-    if stream.token_at_cursor().kind == TK::Separator {
+    if stream.kind_at_cursor() == TK::Separator {
         let opening_token = stream.consume();
         opening_style = Some(opening_token.lexeme[..1].to_string());
         section.with_attr("marker_len_opening", opening_token.len());
@@ -20,7 +20,7 @@ pub fn parse_section_header(stream: &mut TokenStream) -> Result<NodeRef, ParserE
     }
     let title = AstNode::new_ref(NodeClass::Title);
     let content;
-    if stream.token_at_cursor().kind == TK::Indent {
+    if stream.kind_at_cursor() == TK::Indent {
         title.with_attr("indent", stream.consume().len());
         content = parse_paragraph(stream)?;
         stream.consume(); // Dedent
@@ -30,7 +30,7 @@ pub fn parse_section_header(stream: &mut TokenStream) -> Result<NodeRef, ParserE
     title.push_child(content);
     section.push_child(title);
 
-    if stream.token_at_cursor().kind != TK::Separator {
+    if stream.kind_at_cursor() != TK::Separator {
         return Err(ParserError::SectionTitleMissingClosingAfterOpening {
             position: start_position,
         });

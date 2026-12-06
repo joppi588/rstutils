@@ -23,7 +23,7 @@ fn parse_note(
     token_kind: TK,
     node_class: NodeClass,
 ) -> Result<NodeRef, ParserError> {
-    debug_assert_eq!(stream.token_at_cursor().kind, token_kind);
+    debug_assert_eq!(stream.kind_at_cursor(), token_kind);
 
     let marker = stream.consume().lexeme;
     let label = marker
@@ -33,7 +33,7 @@ fn parse_note(
     let note = AstNode::new_ref(node_class);
     note.with_attr("label", label);
 
-    if stream.token_at_cursor().kind == TK::Spaces {
+    if stream.kind_at_cursor() == TK::Spaces {
         stream.consume();
     }
     let index_next_line: usize = stream.find_end_of_line() + 1;

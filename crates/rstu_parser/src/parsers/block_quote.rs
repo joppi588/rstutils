@@ -15,12 +15,12 @@ pub(crate) fn parse_block_quote(
     stream: &mut TokenStream,
     config: &ParserConfig,
 ) -> Result<NodeRef, ParserError> {
-    debug_assert_matches!(stream.token_at_cursor().kind, TK::BlankLine);
+    debug_assert_matches!(stream.kind_at_cursor(), TK::BlankLine);
     let block = AstNode::new_ref(NodeClass::BlockQuote);
     block.push_blank_lines(stream.consume().len());
     block.push_child(parse_block(stream, config)?);
     if !matches!(
-        stream.token_at_cursor().kind,
+        stream.kind_at_cursor(),
         TK::BlankLine | TK::Dedent | TK::EoF
     ) {
         return Err(ParserError::MissingFinalBlankLineError {

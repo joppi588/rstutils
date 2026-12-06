@@ -15,11 +15,11 @@ pub(crate) fn parse_paragraph(stream: &mut TokenStream) -> Result<NodeRef, Parse
     loop {
         let node = if let Some(node) = parse_inline_markup(stream)? {
             node
-        } else if stream.token_at_cursor().kind.is(TC::PARAGRAPH_END) {
+        } else if stream.kind_at_cursor().is(TC::PARAGRAPH_END) {
             break;
         } else {
             let plain_text = parse_plain(stream);
-            if stream.token_at_cursor().kind == TK::LiteralBlockMinimized {
+            if stream.kind_at_cursor() == TK::LiteralBlockMinimized {
                 // TODO: Adds a colon, simplify this
                 let text = plain_text
                     .borrow()
@@ -37,7 +37,7 @@ pub(crate) fn parse_paragraph(stream: &mut TokenStream) -> Result<NodeRef, Parse
 }
 
 fn parse_plain(stream: &mut TokenStream) -> NodeRef {
-    let kind = stream.token_at_cursor().kind;
+    let kind = stream.kind_at_cursor();
     debug_assert!(
         !(kind.is(&TC::PARAGRAPH_END)
             || kind.is(&TC::INLINE_MARKUP)
@@ -49,7 +49,7 @@ fn parse_plain(stream: &mut TokenStream) -> NodeRef {
     let mut text = String::new();
 
     loop {
-        match stream.token_at_cursor().kind {
+        match stream.kind_at_cursor() {
             kind if kind.is(&TC::PARAGRAPH_END)
                 || kind.is(&TC::INLINE_MARKUP)
                 || kind.is(&TC::INLINE_REFERENCE)

@@ -10,7 +10,7 @@ use crate::token_stream::TokenStream;
 use std::debug_assert_matches;
 
 pub(crate) fn parse_comment(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
-    debug_assert_matches!(stream.token_at_cursor().kind, TK::DoubleDot);
+    debug_assert_matches!(stream.kind_at_cursor(), TK::DoubleDot);
     let comment = AstNode::new_ref(NodeClass::Comment);
 
     // Empty comment: ".."" followed by blank line
@@ -24,7 +24,7 @@ pub(crate) fn parse_comment(stream: &mut TokenStream) -> Result<NodeRef, ParserE
     stream.consume(); // Comment marker
     let mut text = stream.consume_text_incl_newline();
     if text.trim().is_empty() {
-        let kind = stream.token_at_cursor().kind;
+        let kind = stream.kind_at_cursor();
         if kind == TK::BlankLine {
             return Ok(comment);
         }
@@ -36,10 +36,10 @@ pub(crate) fn parse_comment(stream: &mut TokenStream) -> Result<NodeRef, ParserE
             });
         }
     }
-    if stream.token_at_cursor().kind == TK::BlankLine {
+    if stream.kind_at_cursor() == TK::BlankLine {
         text += &stream.consume().lexeme;
     }
-    if stream.token_at_cursor().kind == TK::Indent {
+    if stream.kind_at_cursor() == TK::Indent {
         let base_indent = stream.consume().len();
         comment.with_attr("indent", base_indent);
         text.push_str(&stream.consume_indented_text_until(&[TK::EoF]));

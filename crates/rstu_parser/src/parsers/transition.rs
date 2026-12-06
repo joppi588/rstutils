@@ -8,7 +8,7 @@ use crate::token_stream::TokenStream;
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 
 pub(crate) fn parse_transition(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
-    debug_assert_eq!(stream.token_at_cursor().kind, TK::Separator);
+    debug_assert_eq!(stream.kind_at_cursor(), TK::Separator);
     let marker = stream.consume();
     let transition = AstNode::new_ref(NodeClass::Transition);
     transition

@@ -100,10 +100,7 @@ pub fn parse_body_element(
 ) -> Result<(), ParserError> {
     let mut current_parent = current_parent.clone();
     loop {
-        match (
-            stream.token_at_cursor().kind,
-            stream.token_at_nextline().kind,
-        ) {
+        match (stream.kind_at_cursor(), stream.kind_at_nextline()) {
             (TK::EoF | TK::Dedent, _) => {
                 break;
             }
@@ -115,7 +112,7 @@ pub fn parse_body_element(
             (TK::BlankLine, TK::Separator) => {
                 current_parent.push_blank_lines(stream.consume().len());
 
-                if matches!(stream.token_at_nextline().kind, TK::BlankLine | TK::EoF) {
+                if matches!(stream.kind_at_nextline(), TK::BlankLine | TK::EoF) {
                     let transition = parse_transition(stream)?;
                     current_parent.push_child(transition);
                 }
@@ -182,7 +179,7 @@ pub fn parse_body_element(
 
             (TK::Option, _)
                 if matches!(
-                    stream.token_at_nextline().kind,
+                    stream.kind_at_nextline(),
                     TK::BlankLine | TK::Option | TK::Indent | TK::EoF
                 ) =>
             {
@@ -203,7 +200,7 @@ pub fn parse_body_element(
                 current_parent.push_child(line_block);
             }
 
-            (TK::BlankLine, _) if stream.token_at_nextline().kind == TK::Indent => {
+            (TK::BlankLine, _) if stream.kind_at_nextline() == TK::Indent => {
                 let block_quote = parse_block_quote(stream, config)?;
                 current_parent.push_child(block_quote);
             }
