@@ -21,7 +21,6 @@ pub(crate) fn parse_line_block(
     );
 
     let block = AstNode::new_ref(NodeClass::LineBlock);
-    let indent = indent;
     if indent > 0 {
         block.with_attr("indent", indent);
     }
