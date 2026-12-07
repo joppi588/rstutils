@@ -14,10 +14,15 @@ pub(crate) fn parse_simple_table(stream: &mut TokenStream) -> Result<NodeRef, Pa
     let col_definition = stream.consume().lexeme;
     let column_boundaries = simple_table_column_boundaries(&col_definition, start_column);
     log::debug!("Simple table column boundaries: {column_boundaries:?}");
-
     stream.consume_newline();
 
     // TODO: Parse rows, column spans, and the bottom border.
+    // loop over token, next line token
+    // (==, blank/eof) -> break
+    // (indent, _) -> amend to cell
+    // (_,-) -> combine cells
+    // (non-indent,_) -> new row
+
     Ok(AstNode::new_ref(NodeClass::SimpleTable))
 }
 
