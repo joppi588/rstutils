@@ -1,0 +1,15 @@
+class: Document
+children:
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "Roles with special characters in text:\n"
+  - class: InterpretedText
+    attributes:
+      pos: prefix
+      role: math
+      text: \Sigma^{0}_{1}
+  - class: PlainText
+    attributes:
+      text: "\n"

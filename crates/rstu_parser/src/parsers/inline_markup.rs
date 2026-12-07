@@ -66,23 +66,28 @@ pub(crate) fn parse_interpreted_or_ref(stream: &mut TokenStream) -> Result<NodeR
 pub(crate) fn parse_prefix_role(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
     debug_assert!(stream.kind_at_cursor() == TK::RolePrefix);
 
-    let position = stream.position_at_cursor();
+    let position_start = stream.position_at_cursor();
     let token = stream.consume();
     let text = stream.consume_text_until(&[TC::BACKQUOTE, &[TK::EoF]].concat());
+    let position_end = stream.position_at_cursor();
     let end_kind = stream.consume().kind;
 
     match end_kind {
         TK::RolePostfix => {
-            return Err(ParserError::RolePrefixAndPostfix { position });
+            return Err(ParserError::RolePrefixAndPostfix {
+                position: position_end,
+            });
         }
         TK::HyperlinkReferenceEnd | TK::HyperlinkReferenceAnonymousEnd => {
-            return Err(ParserError::RoleReferenceMismatch { position });
+            return Err(ParserError::RoleReferenceMismatch {
+                position: position_end,
+            });
         }
         TK::BackquoteEnd => {}
         _ => {
             return Err(ParserError::InlineMissingClosing {
                 markup: format!("{:?}", token.kind),
-                position,
+                position: position_start,
             });
         }
     }
