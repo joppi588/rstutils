@@ -41,6 +41,7 @@ pub enum NodeClass {
     RawContent,
     Reference,
     Section,
+    SimpleTable,
     Spaces,
     Strong,
     Table,

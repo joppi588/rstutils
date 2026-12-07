@@ -8,6 +8,17 @@ use crate::parser_errors::ParserError;
 use crate::token::{TokenCategory as TC, TokenKind as TK};
 use crate::token_stream::{Position, TokenStream};
 
+pub(crate) fn parse_simple_table(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
+    debug_assert_eq!(stream.kind_at_cursor(), TK::SimpleTableLine2);
+    stream.consume();
+    if stream.kind_at_cursor() == TK::NewLine {
+        stream.consume();
+    }
+
+    // TODO: Parse rows, column spans, and the bottom border.
+    Ok(AstNode::new_ref(NodeClass::SimpleTable))
+}
+
 pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
     debug_assert_eq!(stream.token_at_cursor().kind, TK::GTHLine);
     let table = AstNode::new_ref(NodeClass::Table);

@@ -392,7 +392,8 @@ pub enum TokenKind {
     GTH2Line, //            +====
     GTV,      //            -+  =+ |
     GTRight,
-    TableHorizontal,
+    SimpleTableLine2,
+    SimpleTableLine1,
     Uri,
     Word,
 }
@@ -438,7 +439,8 @@ impl TokenKind {
         (GTH2Line, r"(?:.|\n)\+=+(?:.|\n)"),
         (GTV, r"(?:\n\| .| \| .|-\+ .|=\+ .)"), // Left cell boundary at line start is the same as LineBlock
         (GTRight, r"(?: \||-\+|=\+)(?: |\n)"),
-        (TableHorizontal, r"\n=+(?:\s+=+)+\s*\n"),
+        (SimpleTableLine2, r"\n=+(?:\s+=+)+\s*\n"),
+        (SimpleTableLine1, r"\n-+(?:\s+-+)+\s*\n"),
 
         // Inline
         // Keep recognition order aligned with the spec: strong before emphasis,
@@ -1218,14 +1220,14 @@ mod tests {
     #[test]
     fn table_horizontal_matches() {
         assert_eq!(
-            TK::TableHorizontal.find_lexeme("\n==== =====\n"),
+            TK::SimpleTableLine2.find_lexeme("\n==== =====\n"),
             Some("==== =====")
         );
     }
 
     #[test]
     fn table_horizontal_rejects_non_matching_text() {
-        assert_eq!(TK::TableHorizontal.find_lexeme("\n========\n"), None);
+        assert_eq!(TK::SimpleTableLine2.find_lexeme("\n========\n"), None);
     }
 
     /// GIVEN a token with a multibyte lexeme
