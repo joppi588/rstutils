@@ -11,9 +11,7 @@ use crate::token_stream::{Position, TokenStream};
 pub(crate) fn parse_simple_table(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
     debug_assert_eq!(stream.kind_at_cursor(), TK::SimpleTableLine2);
     stream.consume();
-    if stream.kind_at_cursor() == TK::NewLine {
-        stream.consume();
-    }
+    stream.consume_newline();
 
     // TODO: Parse rows, column spans, and the bottom border.
     Ok(AstNode::new_ref(NodeClass::SimpleTable))
