@@ -463,7 +463,7 @@ impl TokenKind {
         (HyperlinkReferenceAnonymousEnd, format!(r"(?:[^\s]`__|[^\s]__){}", INLINE_POST_CHARS)),
         (HyperlinkReferenceEnd, format!(r"[^\s]`_{}", INLINE_POST_CHARS)),
         (HyperLinkReferenceSimpleAnonymous,format!(r"[\W_][\w&&[^_]]+(?:[-_.:+][\w&&[^_]]+)*__{}", INLINE_POST_CHARS)),
-        (HyperlinkReferenceSimple,r"[\W_][\w&&[^_]]+(?:[-_.:+][\w&&[^_]]+)*_\s"),
+        (HyperlinkReferenceSimple,format!(r"[\W_][\w&&[^_]]+(?:[-_.:+][\w&&[^_]]+)*_{}", INLINE_POST_CHARS)),
         (EnclosedInlineStart, enclosed_inline_start_pattern()),
         (Uri, uri_pattern()),
         (Email, email_pattern()),
