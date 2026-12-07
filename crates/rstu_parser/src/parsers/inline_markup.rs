@@ -68,7 +68,7 @@ pub(crate) fn parse_prefix_role(stream: &mut TokenStream) -> Result<NodeRef, Par
 
     let position = stream.position_at_cursor();
     let token = stream.consume();
-    let text = stream.consume_text_until(&[TC::BACKQUOTE, TC::PARAGRAPH_END].concat());
+    let text = stream.consume_text_until(&[TC::BACKQUOTE, &[TK::EoF]].concat());
     let end_kind = stream.consume().kind;
 
     match end_kind {
