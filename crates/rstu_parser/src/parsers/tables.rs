@@ -10,11 +10,29 @@ use crate::token_stream::{Position, TokenStream};
 
 pub(crate) fn parse_simple_table(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
     debug_assert_eq!(stream.kind_at_cursor(), TK::SimpleTableLine2);
-    stream.consume();
+    let start_column = stream.position_at_cursor().column;
+    let col_definition = stream.consume().lexeme;
+    let column_boundaries = simple_table_column_boundaries(&col_definition, start_column);
+    log::debug!("Simple table column boundaries: {column_boundaries:?}");
+
     stream.consume_newline();
 
     // TODO: Parse rows, column spans, and the bottom border.
     Ok(AstNode::new_ref(NodeClass::SimpleTable))
+}
+
+fn simple_table_column_boundaries(definition: &str, start_column: usize) -> Vec<(usize, usize)> {
+    let mut boundaries = Vec::new();
+    let mut column = start_column;
+
+    for part in definition.split_inclusive(char::is_whitespace) {
+        let width = part.trim_end_matches(char::is_whitespace).chars().count();
+        if width > 0 {
+            boundaries.push((column, column + width));
+        }
+        column += part.chars().count();
+    }
+    boundaries
 }
 
 pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
@@ -172,4 +190,25 @@ fn cell_content_line(stream: &mut TokenStream, grid_cols: &[usize]) -> Result<St
         text.push_str(&stream.consume().lexeme);
     }
     Ok(text.strip_suffix(" ").unwrap().to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::simple_table_column_boundaries;
+
+    #[test]
+    fn simple_table_boundaries_follow_column_edges() {
+        assert_eq!(
+            simple_table_column_boundaries("=====  ==   =======", 1),
+            vec![(1, 6), (8, 10), (13, 20)]
+        );
+    }
+
+    #[test]
+    fn simple_table_boundaries_include_indentation() {
+        assert_eq!(
+            simple_table_column_boundaries("= === ", 5),
+            vec![(5, 6), (7, 10)]
+        );
+    }
 }
