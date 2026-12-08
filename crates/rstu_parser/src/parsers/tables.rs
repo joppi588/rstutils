@@ -150,7 +150,7 @@ fn parse_row(
 }
 
 pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
-    debug_assert_eq!(stream.token_at_cursor().kind, TK::GTHLine);
+    debug_assert_eq!(stream.token_at_cursor().kind, TK::GTHLineL);
     let table = AstNode::new_ref(NodeClass::Table);
     let mut row = AstNode::new_ref(NodeClass::TableRow);
     let mut open_cells: Vec<NodeRef> = Vec::new();
@@ -161,7 +161,7 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
         let position = stream.position_at_cursor();
 
         match stream.kind_at_cursor() {
-            TK::GTHLine | TK::GTH2Line => {
+            TK::GTHLineL | TK::GTH2LineL | TK::GTHLine | TK::GTH2Line => {
                 let token = stream.consume();
                 if !grid_rows.contains(&position.line)
                     && stream
@@ -176,7 +176,7 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
                 let col_end = col_start + token.len();
                 grid_cols.push(col_start);
                 grid_cols.push(col_end);
-                let as_title = token.kind == TK::GTH2Line;
+                let as_title = matches!(token.kind, TK::GTH2LineL | TK::GTH2Line);
                 close_cells(&mut open_cells, col_start, col_end, &position, as_title)?;
             }
 
@@ -288,6 +288,8 @@ fn cell_content_line(stream: &mut TokenStream, grid_cols: &[usize]) -> Result<St
     loop {
         text.push_str(&stream.consume_text_until(&[
             TK::GTV,
+            TK::GTHLineL,
+            TK::GTH2LineL,
             TK::GTHLine,
             TK::GTH2Line,
             TK::GTRight,

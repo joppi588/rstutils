@@ -110,7 +110,7 @@ pub fn parse_body_element(
                     position: stream.position_at_cursor(),
                 });
             }
-            (TK::GTHLine, _) => {
+            (TK::GTHLineL, _) => {
                 let table = parse_grid_table(stream)?;
                 current_parent.push_child(table);
             }

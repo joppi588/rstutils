@@ -270,8 +270,8 @@ impl TokenCategory {
         TokenKind::NewLine,
     ];
     pub const GRID_TABLE_CELL_BOUNDARY_LEFT: &'static [TokenKind] = &[
-        TokenKind::GTHLine,
-        TokenKind::GTH2Line,
+        TokenKind::GTHLineL,
+        TokenKind::GTH2LineL,
         TokenKind::GTV,
         TokenKind::LineBlock,
     ];
@@ -388,9 +388,11 @@ pub enum TokenKind {
     StrongEnd,
     StrongStart,
     SubstitutionReference,
-    GTHLine,  // Grid table +----
-    GTH2Line, //            +====
-    GTV,      //            -+  =+ |
+    GTHLineL,  // Grid table +---- left border
+    GTH2LineL, //            +==== left border
+    GTHLine,   // Grid table +----
+    GTH2Line,  //            +====
+    GTV,       //            -+  =+ |
     GTRight,
     SimpleTableLine2,
     SimpleTableLine1,
@@ -435,8 +437,10 @@ impl TokenKind {
         (LiteralBlock, r"\s::\n"),
 
         // Tables
-        (GTHLine, r"(?:.|\n)\+-+(?:.|\n)"),
-        (GTH2Line, r"(?:.|\n)\+=+(?:.|\n)"),
+        (GTHLineL, r"(?: |\n)\+-+\+"),
+        (GTH2LineL, r"(?: |\n)\+=+\+"),
+        (GTHLine, r"[\-=]\+-+\+"),
+        (GTH2Line, r"[\-=]\+=+\+"),
         (GTV, r"(?:\n\| .| \| .|-\+ .|=\+ .)"), // Left cell boundary at line start is the same as LineBlock
         (GTRight, r"(?: \||-\+|=\+)(?: |\n)"),
         (SimpleTableLine2, r"\n=+(?:\s+=+)+\n"),
@@ -541,8 +545,10 @@ mod tests {
     }
 
     #[rstest]
-    #[case("\n+---+---+\n", TK::GTHLine, "+---")]
-    #[case("\n+===+===+\n", TK::GTH2Line, "+===")]
+    #[case("\n+---+--+\n", TK::GTHLineL, "+---")]
+    #[case("\n+===+==+\n", TK::GTH2LineL, "+===")]
+    #[case("-+--+\n", TK::GTHLine, "+--")]
+    #[case("=+==+\n", TK::GTH2Line, "+==")]
     #[case(" | x", TK::GTV, "| ")]
     #[case("\n| x", TK::LineBlock, "| ")]
     #[case("=+ x", TK::GTV, "+ ")]

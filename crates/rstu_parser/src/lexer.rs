@@ -137,26 +137,29 @@ mod tests {
             .tokens()
             .iter()
             .map(|token| token.kind)
-            .filter(|kind| {
-                matches!(kind, |TK::GTHLine| TK::GTH2Line
-                    | TK::GTV
-                    | TK::GTRight
-                    | TK::LineBlock)
-            })
             .collect::<Vec<_>>();
 
         assert_eq!(
             boundary_kinds,
             [
-                TK::GTHLine,
+                TK::BlankLine,
+                TK::GTHLineL,
                 TK::GTHLine,
                 TK::GTRight,
+                TK::NewLine,
                 TK::LineBlock,
+                TK::Word,
+                TK::Spaces,
                 TK::GTV,
+                TK::Word,
+                TK::Spaces,
                 TK::GTRight,
-                TK::GTH2Line,
+                TK::NewLine,
+                TK::GTH2LineL,
                 TK::GTH2Line,
                 TK::GTRight,
+                TK::NewLine,
+                TK::EoF,
             ]
         );
     }
