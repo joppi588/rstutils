@@ -225,7 +225,8 @@ pub fn parse_body_element(
             }
             (kind, _) if kind.is(TC::PARAGRAPH_END) => {
                 return Err(ParserError::UnexpectedToken {
-                    expected: "Some content.".to_owned(),
+                    source: "Dispatcher".to_string(),
+                    expected: "Some content.".to_string(),
                     found: format!("{:?}", kind),
                     position: stream.position_at_cursor(),
                 });

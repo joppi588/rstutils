@@ -69,7 +69,11 @@ fn parse_definition_list_item(
 }
 
 fn is_term_text(kind: TK) -> bool {
-    kind.is(TC::PLAIN) || matches!(kind, TK::BulletListMarker | TK::Field)
+    kind.is(TC::PLAIN)
+        || matches!(
+            kind,
+            TK::BulletListMarker | TK::Field | TK::EnumeratedListMarker
+        )
 }
 
 fn parse_term_or_classifier(stream: &mut TokenStream, node: &NodeRef) -> Result<(), ParserError> {
@@ -84,7 +88,9 @@ fn parse_term_or_classifier(stream: &mut TokenStream, node: &NodeRef) -> Result<
         }
         if !is_term_text(kind) {
             return Err(ParserError::UnexpectedToken {
-                expected: "Plain text, bullet list marker or field".to_owned(),
+                source: "Definition list".to_string(),
+                expected: "Plain text, bullet list marker, unumerated list marker or field"
+                    .to_owned(),
                 found: format!("{kind:?}"),
                 position: stream.position_at_cursor(),
             });

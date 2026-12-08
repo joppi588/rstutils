@@ -55,6 +55,7 @@ where
         let dedent = stream.token_at_cursor();
         if dedent.kind != TK::Dedent {
             return Err(ParserError::UnexpectedToken {
+                source: "Hanging Indent".to_string(),
                 expected: "Dedent".to_string(),
                 found: format!("{:?}", dedent.kind),
                 position: stream.position_at_cursor(),

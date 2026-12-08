@@ -30,6 +30,7 @@ pub(crate) fn parse_comment(stream: &mut TokenStream) -> Result<NodeRef, ParserE
         }
         if kind != TK::Indent {
             return Err(ParserError::UnexpectedToken {
+                source: "Comment".to_string(),
                 expected: "Blankline or indent".to_owned(),
                 found: format!("{:?}", kind),
                 position: stream.position_at_cursor(),

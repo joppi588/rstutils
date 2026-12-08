@@ -93,6 +93,7 @@ pub enum ParserError {
         position: Position,
     },
     UnexpectedToken {
+        source: String,
         expected: String,
         found: String,
         position: Position,
@@ -227,11 +228,12 @@ impl std::fmt::Display for ParserError {
                 write!(formatter, "{position}: Unexpected indentation")
             }
             Self::UnexpectedToken {
+                source,
                 expected,
                 found,
                 position,
                 ..
-            } => write!(formatter, "{position}: Expected {expected}, found {found}"),
+            } => write!(formatter, "{position}: {source}: Expected {expected}, found {found}"),
         }
     }
 }

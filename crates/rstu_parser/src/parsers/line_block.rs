@@ -53,6 +53,7 @@ pub(crate) fn parse_line_block(
                     }
                     kind => {
                         return Err(ParserError::UnexpectedToken {
+                            source: "Line block".to_string(),
                             expected: "Indent, Blankline, LineBlock, LineBlockBlankLine".to_owned(),
                             found: format!("{:?}", kind),
                             position: stream.position_at(stream.find_end_of_line() + 1),

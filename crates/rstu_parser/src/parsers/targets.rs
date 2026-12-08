@@ -77,6 +77,7 @@ pub(crate) fn parse_hyperlink_target(stream: &mut TokenStream) -> Result<NodeRef
             let colon_expected = stream.consume().lexeme;
             if colon_expected != ":" {
                 return Err(ParserError::UnexpectedToken {
+                    source: "Target".to_string(),
                     expected: ":".to_owned(),
                     found: colon_expected,
                     position: stream.position_at_cursor(),
@@ -125,6 +126,7 @@ pub(crate) fn parse_hyperlink_target(stream: &mut TokenStream) -> Result<NodeRef
         }
         (_, kind2) if !kind2.is(TC::PARAGRAPH_END) => {
             return Err(ParserError::UnexpectedToken {
+                source: "Target".to_string(),
                 expected: "Paragraph end".to_owned(),
                 found: format!("{kind2:?}"),
                 position: stream.position_at(stream.find_end_of_line() + 1),
