@@ -25,6 +25,7 @@ use test_parser::rst_vs_yaml;
 #[case::b12("basics_12")]
 #[case::b14("basics_14")]
 #[case::b15("basics_15")]
+#[case::b15("basics_16")]
 #[case::c00("code_00")]
 #[case::c00("code_parsing_00")]
 #[case::c01("code_parsing_01")]

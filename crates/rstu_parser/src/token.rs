@@ -461,8 +461,8 @@ impl TokenKind {
         (FootnoteReference, format!(r"{0}\[{1}\]_{2}", INLINE_PRE_CHARS, FOOTNOTE_LABEL, INLINE_POST_CHARS)),
         (CitationReference, format!(r"{0}\[{1}\]_{2}", INLINE_PRE_CHARS, CITATION_LABEL, INLINE_POST_CHARS)),
         (HyperlinkReferenceAnonymousEnd, format!(r"(?:[^\s]`__|[^\s]__){}", INLINE_POST_CHARS)),
-        (HyperlinkReferenceEnd, format!(r"(?:[^\s]`_|[^\s]_){}", INLINE_POST_CHARS)),
-        (HyperLinkReferenceSimpleAnonymous,r"[\W_][\w&&[^_]]+(?:[-_.:+][\w&&[^_]]+)*__\s"),
+        (HyperlinkReferenceEnd, format!(r"[^\s]`_{}", INLINE_POST_CHARS)),
+        (HyperLinkReferenceSimpleAnonymous,format!(r"[\W_][\w&&[^_]]+(?:[-_.:+][\w&&[^_]]+)*__{}", INLINE_POST_CHARS)),
         (HyperlinkReferenceSimple,r"[\W_][\w&&[^_]]+(?:[-_.:+][\w&&[^_]]+)*_\s"),
         (EnclosedInlineStart, enclosed_inline_start_pattern()),
         (Uri, uri_pattern()),
@@ -895,7 +895,6 @@ mod tests {
     #[test]
     fn other_inline_references_match() {
         assert_eq!(TK::SubstitutionReference.find_lexeme(" |x| "), Some("|x|"));
-        assert_eq!(TK::HyperlinkReferenceEnd.find_lexeme("x_ "), Some("_"));
         assert_eq!(TK::HyperlinkReferenceEnd.find_lexeme("x`_ "), Some("`_"));
         assert_eq!(TK::FootnoteReference.find_lexeme(" [citation]_ "), None);
         assert_eq!(
