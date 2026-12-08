@@ -76,6 +76,12 @@ pub enum ParserError {
         closing_style: String,
         position: Position,
     },
+    SimpleTableTooManySeparators {
+        position: Position,
+    },
+    SimpleTableColumnMismatch {
+        position: Position,
+    },
     TargetMissingClosing {
         markup: String,
         position: Position,
@@ -203,6 +209,14 @@ impl std::fmt::Display for ParserError {
                 formatter,
                 "{position}: Section underline {closing_style:?} does not match overline {opening_style:?}"
             ),
+
+            Self::SimpleTableTooManySeparators { position, .. } => write!(
+                formatter,
+                "{position}: Simple table cannot have more than three === horizontal lines."
+            ),
+            Self::SimpleTableColumnMismatch { position, .. } => {
+                write!(formatter, "{position}: Simple table column mismatch.")
+            }
             Self::TargetMissingClosing {
                 markup, position, ..
             } => write!(formatter, "{position}: Target ({markup}) is not closed."),

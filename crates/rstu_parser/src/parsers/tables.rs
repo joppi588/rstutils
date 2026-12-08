@@ -10,30 +10,51 @@ use crate::token_stream::{Position, TokenStream};
 
 pub(crate) fn parse_simple_table(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
     debug_assert_eq!(stream.kind_at_cursor(), TK::SimpleTableLine2);
+    let mut has_title: bool = false;
+    let simple_table = AstNode::new_ref(NodeClass::SimpleTable);
     let start_column = stream.position_at_cursor().column;
     let col_definition = stream.consume().lexeme;
-    let column_boundaries = simple_table_column_boundaries(&col_definition, start_column);
-    log::debug!("Simple table column boundaries: {column_boundaries:?}");
+    let grid = simple_table_column_boundaries(&col_definition, start_column);
+    log::debug!("Simple table column boundaries: {grid:?}");
     stream.consume_newline();
 
     loop {
+        let position = stream.position_at_cursor();
         let token = stream.consume();
         let kind_next_line = stream.kind_at_nextline();
+        let mut row_text = String::new();
         match (token.kind, kind_next_line) {
-            (TK::SimpleTableLine2, kind) if matches!(kind, TK::BlankLine | TK::EoF) => break,
-            _ => break,
+            (TK::SimpleTableLine2, _) if !has_title => {
+                has_title = true;
+                let column_boundaries = simple_table_column_boundaries(&token.lexeme, start_column);
+                let cells = parse_line(&row_text, &grid, column_boundaries, &position)?;
+                for cell in cells {
+                    simple_table.push_child(cell.with_attr("title", true));
+                }
+            }
+            (TK::SimpleTableLine2, kind) if matches!(kind, TK::BlankLine | TK::EoF) => {
+                // close line,
+                break;
+            }
+            (TK::SimpleTableLine2, _) => {
+                return Err(ParserError::SimpleTableTooManySeparators { position: position });
+            }
+            (TK::Indent | TK::BlankLine, _) => {
+                row_text.push_str(&stream.consume_text_incl_newline())
+            }
+            (_, TK::SimpleTableLine1) => {}
+            _ => row_text = stream.consume_text_incl_newline(),
         }
     }
 
     // TODO: Parse rows, column spans, and the bottom border.
     // loop over token, next line token
-    // (==, blank/eof) -> break
-    // (==, _) -> increase double line count, error if >2
+
     // (indent, _) -> amend to cell
     // (_,-) -> close cells
     // (non-indent,_) -> new row
 
-    Ok(AstNode::new_ref(NodeClass::SimpleTable))
+    Ok(simple_table)
 }
 
 fn simple_table_column_boundaries(definition: &str, start_column: usize) -> Vec<(usize, usize)> {
@@ -50,6 +71,16 @@ fn simple_table_column_boundaries(definition: &str, start_column: usize) -> Vec<
     boundaries
 }
 
+fn parse_line(
+    content: &str,
+    grid: &Vec<(usize, usize)>,
+    column_boundaries: Vec<(usize, usize)>,
+    position: &Position,
+) -> Result<Vec<NodeRef>, ParserError> {
+    return Err(ParserError::SimpleTableColumnMismatch {
+        position: *position, // TODO : Return a generic error and add the position upstream.
+    });
+}
 pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
     debug_assert_eq!(stream.token_at_cursor().kind, TK::GTHLine);
     let table = AstNode::new_ref(NodeClass::Table);
