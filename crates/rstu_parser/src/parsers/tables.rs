@@ -16,11 +16,21 @@ pub(crate) fn parse_simple_table(stream: &mut TokenStream) -> Result<NodeRef, Pa
     log::debug!("Simple table column boundaries: {column_boundaries:?}");
     stream.consume_newline();
 
+    loop {
+        let token = stream.consume();
+        let kind_next_line = stream.kind_at_nextline();
+        match (token.kind, kind_next_line) {
+            (TK::SimpleTableLine2, kind) if matches!(kind, TK::BlankLine | TK::EoF) => break,
+            _ => break,
+        }
+    }
+
     // TODO: Parse rows, column spans, and the bottom border.
     // loop over token, next line token
     // (==, blank/eof) -> break
+    // (==, _) -> increase double line count, error if >2
     // (indent, _) -> amend to cell
-    // (_,-) -> combine cells
+    // (_,-) -> close cells
     // (non-indent,_) -> new row
 
     Ok(AstNode::new_ref(NodeClass::SimpleTable))
