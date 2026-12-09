@@ -85,9 +85,45 @@ fn parse_line(
     column_boundaries: &Vec<(usize, usize)>,
     position: &Position,
 ) -> Result<Vec<NodeRef>, ParserError> {
-    return Err(ParserError::SimpleTableColumnMismatch {
+    let Some(&(base, _)) = column_boundaries.first() else {
+        return Ok(Vec::new());
+    };
+    let last = column_boundaries.len() - 1;
+    let mismatch = || ParserError::SimpleTableColumnMismatch {
         position: *position, // TODO : Return a generic error/None and add the position upstream.
-    });
+    };
+    let mut texts: Vec<Vec<String>> = vec![Vec::new(); column_boundaries.len()];
+
+    for line in content.lines() {
+        let chars: Vec<char> = line.chars().collect();
+        let slice = |from: usize, to: usize| -> String {
+            let from = from.min(chars.len());
+            let to = to.min(chars.len());
+            chars[from..to].iter().collect()
+        };
+        let mut cursor = 0;
+        for (i, &(start, end)) in column_boundaries.iter().enumerate() {
+            let (start, end) = (start - base, end - base);
+            // Text between the previous column and this one belongs to no cell.
+            if !slice(cursor, start).trim().is_empty() {
+                return Err(mismatch());
+            }
+            let cell_end = if i == last { chars.len() } else { end };
+            texts[i].push(slice(start, cell_end).trim().to_string());
+            cursor = cell_end;
+        }
+    }
+
+    if texts.iter().all(|lines| lines.iter().all(String::is_empty)) {
+        return Ok(Vec::new());
+    }
+    Ok(texts
+        .into_iter()
+        .map(|lines| {
+            AstNode::new_ref(NodeClass::TableCell)
+                .with_attr("raw", lines.join("\n").trim_matches('\n').to_string())
+        })
+        .collect())
 }
 
 pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
@@ -249,7 +285,46 @@ fn cell_content_line(stream: &mut TokenStream, grid_cols: &[usize]) -> Result<St
 
 #[cfg(test)]
 mod tests {
-    use super::simple_table_column_boundaries;
+    use super::{parse_line, simple_table_column_boundaries};
+    use crate::token_stream::Position;
+
+    fn raws(content: &str) -> Option<Vec<String>> {
+        let bounds = simple_table_column_boundaries("=====  =====  ======", 1);
+        let pos = Position::default();
+        parse_line(content, &bounds, &pos).ok().map(|cells| {
+            cells
+                .iter()
+                .map(|c| {
+                    c.borrow()
+                        .attributes
+                        .get_str("raw")
+                        .unwrap_or_default()
+                        .to_string()
+                })
+                .collect()
+        })
+    }
+
+    #[test]
+    fn parse_line_splits_cells_and_last_column_is_unbounded() {
+        assert_eq!(
+            raws("a      b      c longer than col").unwrap(),
+            ["a", "b", "c longer than col"]
+        );
+    }
+
+    #[test]
+    fn parse_line_joins_multiline_cells() {
+        assert_eq!(
+            raws("a      b      c\n       b2     c2").unwrap(),
+            ["a", "b\nb2", "c\nc2"]
+        );
+    }
+
+    #[test]
+    fn parse_line_rejects_overflow_in_inner_column() {
+        assert!(raws("a      too long b").is_none());
+    }
 
     #[test]
     fn simple_table_boundaries_follow_column_edges() {
