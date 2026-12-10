@@ -1,0 +1,26 @@
+class: Document
+children:
+- class: Directive
+  attributes:
+    directive_type: note
+    indent: 3
+  children:
+  - class: LineBlock
+    children:
+    - class: Line
+      children:
+      - class: Paragraph
+        attributes:
+          hanging_indent: 2
+        children:
+        - class: PlainText
+          attributes:
+            text: "nested\nline blocks\n"
+    - class: Line
+    - class: Line
+      children:
+      - class: Paragraph
+        children:
+        - class: PlainText
+          attributes:
+            text: "are recognized as well.\n"

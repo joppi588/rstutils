@@ -25,6 +25,7 @@ use test_parser::rst_vs_yaml;
 #[case::l12("line_block_12")]
 #[case::l15("line_block_15")]
 #[case::l16("line_block_16")]
+#[case::l17("line_block_17")]
 fn ok_line_block(#[case] test_case: &str) {
     rst_vs_yaml!("line_blocks", test_case);
 }

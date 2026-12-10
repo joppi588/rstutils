@@ -445,8 +445,8 @@ token_kinds!(
         // Comments
         (DoubleDot, r"\s\.\. *\s", bol_only),
 
-        (LineBlock,r"\n\| (?:.|\n)"),
-        (LineBlockBlankLine,r"\n\|\n(?:.|\n)"),
+        (LineBlock,r"(?: |\n)\| (?:.|\n)"),
+        (LineBlockBlankLine,r"(?: |\n)\|\n"),
 
         // Literal block
         (LiteralBlockMinimized, r"[^\s]::\n"),
