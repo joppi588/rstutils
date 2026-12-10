@@ -1,0 +1,42 @@
+class: Document
+children:
+- class: SimpleTable
+  children:
+  - class: TableRow
+    children:
+    - class: TableCell
+      attributes:
+        raw: "1"
+    - class: TableCell
+      attributes:
+        raw: A table with three rows,
+  - class: TableRow
+    children:
+    - class: TableCell
+      attributes:
+        raw: "2"
+    - class: TableCell
+      attributes:
+        raw: and three
+    - class: TableCell
+      attributes:
+        raw: columns.
+  - class: TableRow
+    children:
+    - class: TableCell
+      attributes:
+        raw: "3"
+    - class: TableCell
+      attributes:
+        raw: "First and third rows\ncontain column spans.        This row is a multi-line row, and overflows to the right."
+  - class: TableRow
+    children:
+    - class: TableCell
+      attributes:
+        raw: "4"
+    - class: TableCell
+      attributes:
+        raw: One last
+    - class: TableCell
+      attributes:
+        raw: row.

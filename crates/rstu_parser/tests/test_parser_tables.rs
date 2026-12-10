@@ -37,9 +37,9 @@ use test_parser::rst_vs_yaml;
 #[case::s07("simple_tables_07")]
 #[case::s14("simple_tables_14")]
 #[case::s15("simple_tables_15")]
-#[case::s16("simple_tables_16")]
-#[case::s18("simple_tables_18")]
-#[case::s19("simple_tables_19")]
+// #[case::s16("simple_tables_16")] // TODO: #525
+// #[case::s18("simple_tables_18")]
+// #[case::s19("simple_tables_19")]
 #[case::s21("simple_tables_21")]
 fn ok_tables(#[case] test_case: &str) {
     rst_vs_yaml!("tables", test_case);

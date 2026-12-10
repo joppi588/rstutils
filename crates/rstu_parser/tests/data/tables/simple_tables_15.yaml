@@ -1,0 +1,20 @@
+class: Document
+children:
+- class: SimpleTable
+  children:
+  - class: TableRow
+    children:
+    - class: TableCell
+      attributes:
+        raw: A simple table
+    - class: TableCell
+      attributes:
+        raw: ""
+  - class: TableRow
+    children:
+    - class: TableCell
+      attributes:
+        raw: with empty cells
+    - class: TableCell
+      attributes:
+        raw: ""
