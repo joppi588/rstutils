@@ -44,6 +44,7 @@ fn parse_note(
         }
         kind => {
             return Err(ParserError::UnexpectedToken {
+                source: "Footnote".to_string(),
                 expected: format!("Indent, Blankline or {:?}", token_kind).to_owned(),
                 found: format!("{:?}", kind),
                 position: stream.position_at(index_next_line),
