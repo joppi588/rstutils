@@ -1,0 +1,12 @@
+class: Document
+children:
+- class: SimpleTable
+  children:
+  - class: TableRow
+    children:
+    - class: TableCell
+      attributes:
+        raw: The ERROR should point to line 2.
+    - class: TableCell
+      attributes:
+        raw: ".. tip::"

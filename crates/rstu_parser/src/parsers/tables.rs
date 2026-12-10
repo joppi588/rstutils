@@ -17,35 +17,37 @@ pub(crate) fn parse_simple_table(stream: &mut TokenStream) -> Result<NodeRef, Pa
     let grid = simple_table_column_boundaries(&col_definition, start_column);
     log::debug!("Simple table column boundaries: {grid:?}");
     stream.consume_newline();
+    let mut row_text = String::new();
 
     loop {
         let position = stream.position_at_cursor();
-        let token = stream.consume();
         let kind_next_line = stream.kind_at_nextline();
-        let mut row_text = String::new();
-        match (token.kind, kind_next_line) {
-            (TK::SimpleTableLine2, _) if !has_title => {
-                has_title = true;
-                let column_boundaries = simple_table_column_boundaries(&token.lexeme, start_column);
-                let cells = parse_line(&row_text, &column_boundaries, &position)?;
-                for cell in cells {
-                    simple_table.push_child(cell.with_attr("title", true));
-                }
-            }
+        match (stream.kind_at_cursor(), kind_next_line) {
             (TK::SimpleTableLine2, kind) if matches!(kind, TK::BlankLine | TK::EoF) => {
-                let column_boundaries = simple_table_column_boundaries(&token.lexeme, start_column);
-                let cells = parse_line(&row_text, &column_boundaries, &position)?;
-                for cell in cells {
-                    simple_table.push_child(cell);
+                let column_boundaries =
+                    simple_table_column_boundaries(&stream.consume().lexeme, start_column);
+                if let Some(row) = parse_line(&row_text, &column_boundaries, &position, false)? {
+                    simple_table.push_child(row);
                 }
+                stream.consume_newline();
                 break;
             }
-            (TK::SimpleTableLine1, _) => {
-                let column_boundaries = simple_table_column_boundaries(&token.lexeme, start_column);
-                let cells = parse_line(&row_text, &column_boundaries, &position)?;
-                for cell in cells {
-                    simple_table.push_child(cell);
+            (TK::SimpleTableLine2, _) if !has_title => {
+                has_title = true;
+                let column_boundaries =
+                    simple_table_column_boundaries(&stream.consume().lexeme, start_column);
+                if let Some(row) = parse_line(&row_text, &column_boundaries, &position, true)? {
+                    simple_table.push_child(row);
                 }
+                stream.consume_newline();
+            }
+            (TK::SimpleTableLine1, _) => {
+                let column_boundaries =
+                    simple_table_column_boundaries(&stream.consume().lexeme, start_column);
+                if let Some(row) = parse_line(&row_text, &column_boundaries, &position, false)? {
+                    simple_table.push_child(row);
+                }
+                stream.consume_newline();
             }
             (TK::SimpleTableLine2, _) => {
                 return Err(ParserError::SimpleTableTooManySeparators { position: position });
@@ -54,9 +56,10 @@ pub(crate) fn parse_simple_table(stream: &mut TokenStream) -> Result<NodeRef, Pa
                 row_text.push_str(&stream.consume_text_incl_newline())
             }
             _ => {
-                let cells = parse_line(&row_text, &grid, &position)?;
-                for cell in cells {
-                    simple_table.push_child(cell);
+                if !row_text.is_empty() {
+                    if let Some(row) = parse_line(&row_text, &grid, &position, false)? {
+                        simple_table.push_child(row);
+                    }
                 }
                 row_text = stream.consume_text_incl_newline();
             }
@@ -82,11 +85,12 @@ fn simple_table_column_boundaries(definition: &str, start_column: usize) -> Vec<
 
 fn parse_line(
     content: &str,
-    column_boundaries: &Vec<(usize, usize)>,
+    column_boundaries: &[(usize, usize)],
     position: &Position,
-) -> Result<Vec<NodeRef>, ParserError> {
+    is_title: bool,
+) -> Result<Option<NodeRef>, ParserError> {
     let Some(&(base, _)) = column_boundaries.first() else {
-        return Ok(Vec::new());
+        return Ok(None);
     };
     let last = column_boundaries.len() - 1;
     let mismatch = || ParserError::SimpleTableColumnMismatch {
@@ -115,15 +119,18 @@ fn parse_line(
     }
 
     if texts.iter().all(|lines| lines.iter().all(String::is_empty)) {
-        return Ok(Vec::new());
+        return Ok(None);
     }
-    Ok(texts
-        .into_iter()
-        .map(|lines| {
-            AstNode::new_ref(NodeClass::TableCell)
-                .with_attr("raw", lines.join("\n").trim_matches('\n').to_string())
-        })
-        .collect())
+    let row = AstNode::new_ref(NodeClass::TableRow);
+    for lines in texts {
+        let cell = AstNode::new_ref(NodeClass::TableCell)
+            .with_attr("raw", lines.join("\n").trim_matches('\n').to_string());
+        if is_title {
+            cell.with_attr("title", true);
+        }
+        row.push_child(cell);
+    }
+    Ok(Some(row))
 }
 
 pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
@@ -287,22 +294,27 @@ fn cell_content_line(stream: &mut TokenStream, grid_cols: &[usize]) -> Result<St
 mod tests {
     use super::{parse_line, simple_table_column_boundaries};
     use crate::token_stream::Position;
+    use rstu_ast::NodeClass;
 
     fn raws(content: &str) -> Option<Vec<String>> {
         let bounds = simple_table_column_boundaries("=====  =====  ======", 1);
         let pos = Position::default();
-        parse_line(content, &bounds, &pos).ok().map(|cells| {
-            cells
-                .iter()
-                .map(|c| {
-                    c.borrow()
-                        .attributes
-                        .get_str("raw")
-                        .unwrap_or_default()
-                        .to_string()
-                })
-                .collect()
-        })
+        parse_line(content, &bounds, &pos, false)
+            .ok()
+            .flatten()
+            .map(|row| {
+                row.borrow()
+                    .children
+                    .iter()
+                    .map(|c| {
+                        c.borrow()
+                            .attributes
+                            .get_str("raw")
+                            .unwrap_or_default()
+                            .to_string()
+                    })
+                    .collect()
+            })
     }
 
     #[test]
@@ -324,6 +336,33 @@ mod tests {
     #[test]
     fn parse_line_rejects_overflow_in_inner_column() {
         assert!(raws("a      too long b").is_none());
+    }
+
+    #[test]
+    fn parse_line_builds_row_with_title_cells() {
+        let bounds = simple_table_column_boundaries("=====  =====", 1);
+        let row = parse_line("a      b", &bounds, &Position::default(), true)
+            .unwrap()
+            .unwrap();
+        let row = row.borrow();
+        assert_eq!(row.class, NodeClass::TableRow);
+        assert_eq!(row.children.len(), 2);
+        for cell in &row.children {
+            let cell = cell.borrow();
+            assert_eq!(cell.class, NodeClass::TableCell);
+            assert_eq!(cell.attributes.get_str("title").as_deref(), Some("true"));
+        }
+    }
+
+    #[test]
+    fn parse_line_skips_empty_rows() {
+        let bounds = simple_table_column_boundaries("=====  =====", 1);
+        assert!(parse_line("       ", &bounds, &Position::default(), false)
+            .unwrap()
+            .is_none());
+        assert!(parse_line("a", &[], &Position::default(), false)
+            .unwrap()
+            .is_none());
     }
 
     #[test]
