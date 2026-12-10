@@ -1,0 +1,7 @@
+class: Document
+children:
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "The phrase \"C++-header\" does not start a table.\n"
