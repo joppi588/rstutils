@@ -1,0 +1,12 @@
+class: Document
+children:
+- class: SimpleTable
+  children:
+  - class: TableRow
+    children:
+    - class: TableCell
+      attributes:
+        raw: A simple table
+    - class: TableCell
+      attributes:
+        raw: "this text extends to the right\ncontinuation of cell 2"

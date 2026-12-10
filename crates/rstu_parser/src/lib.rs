@@ -26,7 +26,7 @@ use parsers::lists::{
 use parsers::literal_block::parse_literal_block;
 use parsers::paragraph::parse_paragraph;
 use parsers::section::parse_section_header;
-use parsers::tables::parse_grid_table;
+use parsers::tables::{parse_grid_table, parse_simple_table};
 use parsers::targets::parse_hyperlink_target;
 use parsers::transition::parse_transition;
 use parsers::with_hanging_indent;
@@ -112,6 +112,10 @@ pub fn parse_body_element(
             }
             (TK::GTHLine, _) => {
                 let table = parse_grid_table(stream)?;
+                current_parent.push_child(table);
+            }
+            (TK::SimpleTableLine2, _) => {
+                let table = parse_simple_table(stream)?;
                 current_parent.push_child(table);
             }
             (TK::BlankLine, TK::Separator) => {

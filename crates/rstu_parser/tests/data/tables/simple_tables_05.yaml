@@ -1,0 +1,12 @@
+class: Document
+children:
+- class: SimpleTable
+  children:
+  - class: TableRow
+    children:
+    - class: TableCell
+      attributes:
+        raw: A table with three
+    - class: TableCell
+      attributes:
+        raw: columns.
