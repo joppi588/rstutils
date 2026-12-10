@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
+use rstu_config::ParserConfig;
 use rstu_parser::lexer::tokenize;
 use rstu_parser::token::TokenKind as TK;
 use rstu_parser::token_stream::TokenStream;
@@ -86,7 +87,10 @@ fn tokenize_ok_mixed_lorem_ipsum_file() {
         (TK::EoF, ""),
     ]);
 
-    assert_eq!(tokenize(&contents).tokens(), expected.tokens());
+    assert_eq!(
+        tokenize(&contents, &ParserConfig::default()).tokens(),
+        expected.tokens()
+    );
 }
 
 #[test]
@@ -123,7 +127,10 @@ fn tokenize_ok_indentation() {
         (TK::EoF, ""),
     ]);
 
-    assert_eq!(tokenize(&contents).tokens(), expected.tokens());
+    assert_eq!(
+        tokenize(&contents, &ParserConfig::default()).tokens(),
+        expected.tokens()
+    );
 }
 
 #[test]
@@ -150,7 +157,10 @@ fn tokenize_ok_indentation_2blanklines() {
         (TK::EoF, ""),
     ]);
 
-    assert_eq!(tokenize(&contents).tokens(), expected.tokens());
+    assert_eq!(
+        tokenize(&contents, &ParserConfig::default()).tokens(),
+        expected.tokens()
+    );
 }
 
 #[test]
@@ -168,7 +178,10 @@ fn tokenize_punctuation_bullet_list() {
         (TK::EoF, ""),
     ]);
 
-    assert_eq!(tokenize(contents).tokens(), expected.tokens());
+    assert_eq!(
+        tokenize(contents, &ParserConfig::default()).tokens(),
+        expected.tokens()
+    );
 }
 
 #[test]
@@ -192,5 +205,8 @@ fn tokenize_block_quote_attribution_marker() {
         (TK::EoF, ""),
     ]);
 
-    assert_eq!(tokenize(contents).tokens(), expected.tokens());
+    assert_eq!(
+        tokenize(contents, &ParserConfig::default()).tokens(),
+        expected.tokens()
+    );
 }

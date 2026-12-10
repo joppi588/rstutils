@@ -69,6 +69,8 @@ fn parse_plain(stream: &mut TokenStream) -> NodeRef {
 }
 #[cfg(test)]
 mod tests {
+    use rstu_config::ParserConfig;
+
     use super::*;
     use crate::lexer::tokenize;
     use crate::parsers::with_hanging_indent;
@@ -79,7 +81,7 @@ mod tests {
     #[test]
     fn parse_paragraph_with_hanging_indent_two_lines() {
         let input = "First line\n   second line\n";
-        let mut stream = tokenize(input);
+        let mut stream = tokenize(input, &ParserConfig::default());
         stream.consume(); //synthetic blank line
 
         let paragraph = with_hanging_indent(&mut stream, parse_paragraph)
@@ -104,7 +106,7 @@ mod tests {
     #[test]
     fn parse_paragraph_with_two_hanging_indent_lines() {
         let input = "First line\n   second line\n   third line\n";
-        let mut stream = tokenize(input);
+        let mut stream = tokenize(input, &ParserConfig::default());
         stream.consume(); //synthetic blank line
 
         let paragraph = with_hanging_indent(&mut stream, parse_paragraph)

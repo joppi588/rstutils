@@ -8,7 +8,7 @@ children:
   children:
   - class: Title
     attributes:
-      indent: 1
+      indent: 2
     children:
     - class: Paragraph
       children:
