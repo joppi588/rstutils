@@ -36,20 +36,7 @@ pub fn tokenize(input: &str, config: &ParserConfig) -> TokenStream {
             (TK::BlankLine, _) => tokens.push(new_token, position),
             (TK::Indent, _) => {
                 let new_indent = lexeme.len();
-                if config.indent_grace > 0 && new_indent == current_indent + config.indent_grace {
-                    log::warn!(
-                        "{}: Ignoring relative indent of {}",
-                        position,
-                        config.indent_grace
-                    );
-                }
-                if config.indent_grace > 0 && new_indent + config.indent_grace == current_indent {
-                    log::warn!(
-                        "{}: Ignoring relative dedent of {}",
-                        position,
-                        config.indent_grace
-                    );
-                }
+
                 if new_indent > current_indent + config.indent_grace {
                     let indent_token = Token::indent(new_indent - current_indent);
                     tokens.push(indent_token, position);
@@ -61,7 +48,23 @@ pub fn tokenize(input: &str, config: &ParserConfig) -> TokenStream {
                         tokens.push(dedent_token, position);
                     }
                 }
-                current_indent = new_indent;
+                if config.indent_grace > 0 && new_indent == current_indent + config.indent_grace {
+                    log::warn!(
+                        "{}: Ignoring relative indent of {}",
+                        position,
+                        config.indent_grace
+                    );
+                } else if config.indent_grace > 0
+                    && new_indent + config.indent_grace == current_indent
+                {
+                    log::warn!(
+                        "{}: Ignoring relative dedent of {}",
+                        position,
+                        config.indent_grace
+                    );
+                } else {
+                    current_indent = new_indent;
+                };
             }
             (_, TK::NewLine) => {
                 // Not indented

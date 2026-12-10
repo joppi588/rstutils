@@ -1,0 +1,80 @@
+class: Document
+children:
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "First line\n"
+- class: BlankLine
+- class: DefinitionList
+  children:
+  - class: DefinitionListItem
+    children:
+    - class: Term
+      children:
+      - class: PlainText
+        attributes:
+          text: Indent ignored
+    - class: Definition
+      children:
+      - class: Block
+        attributes:
+          indent: 2
+        children:
+        - class: Paragraph
+          children:
+          - class: PlainText
+            attributes:
+              text: "Now it is indented\n"
+  - class: BlankLine
+  - class: DefinitionListItem
+    children:
+    - class: Term
+      children:
+      - class: PlainText
+        attributes:
+          text: Dedented1.
+    - class: Definition
+      children:
+      - class: Block
+        attributes:
+          indent: 2
+        children:
+        - class: Paragraph
+          children:
+          - class: PlainText
+            attributes:
+              text: "Indented2\nStill indent 2 chars.\n"
+  - class: BlankLine
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "Finally dedented.\n"
+- class: BlankLine
+- class: Directive
+  attributes:
+    directive_type: figure
+    indent: 2
+  children:
+  - class: FieldList
+    children:
+    - class: FieldListItem
+      attributes:
+        fieldname: width
+      children:
+      - class: Block
+        attributes:
+          indent: 8
+        children:
+        - class: Paragraph
+          children:
+          - class: PlainText
+            attributes:
+              text: "3px\n"
+    - class: BlankLine
+  - class: Paragraph
+    children:
+    - class: PlainText
+      attributes:
+        text: "The field above has a wrong indent, but it is ok.\n"
