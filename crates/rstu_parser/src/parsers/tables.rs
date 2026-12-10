@@ -23,7 +23,10 @@ pub(crate) fn parse_simple_table(stream: &mut TokenStream) -> Result<NodeRef, Pa
         let position = stream.position_at_cursor();
         let kind_next_line = stream.kind_at_nextline();
         match (stream.kind_at_cursor(), kind_next_line) {
-            (TK::SimpleTableLine2, kind) if matches!(kind, TK::BlankLine | TK::EoF) => {
+            (TK::SimpleTableLine2 | TK::Separator, kind)
+                if matches!(kind, TK::BlankLine | TK::EoF)
+                    && stream.token_at_cursor().lexeme.starts_with('=') =>
+            {
                 let column_boundaries =
                     simple_table_column_boundaries(&stream.consume().lexeme, start_column);
                 if let Some(row) = parse_line(&row_text, &column_boundaries, &position, false)? {
@@ -32,7 +35,9 @@ pub(crate) fn parse_simple_table(stream: &mut TokenStream) -> Result<NodeRef, Pa
                 stream.consume_newline();
                 break;
             }
-            (TK::SimpleTableLine2, _) if !has_title => {
+            (TK::SimpleTableLine2 | TK::Separator, _)
+                if !has_title && stream.token_at_cursor().lexeme.starts_with('=') =>
+            {
                 has_title = true;
                 let column_boundaries =
                     simple_table_column_boundaries(&stream.consume().lexeme, start_column);
@@ -41,7 +46,7 @@ pub(crate) fn parse_simple_table(stream: &mut TokenStream) -> Result<NodeRef, Pa
                 }
                 stream.consume_newline();
             }
-            (TK::SimpleTableLine1, _) => {
+            (TK::SimpleTableLine1, _) if stream.token_at_cursor().lexeme.starts_with('-') => {
                 let column_boundaries =
                     simple_table_column_boundaries(&stream.consume().lexeme, start_column);
                 if let Some(row) = parse_line(&row_text, &column_boundaries, &position, false)? {
@@ -49,7 +54,9 @@ pub(crate) fn parse_simple_table(stream: &mut TokenStream) -> Result<NodeRef, Pa
                 }
                 stream.consume_newline();
             }
-            (TK::SimpleTableLine2, _) => {
+            (TK::SimpleTableLine2 | TK::Separator, _)
+                if stream.token_at_cursor().lexeme.starts_with('=') =>
+            {
                 return Err(ParserError::SimpleTableTooManySeparators { position: position });
             }
             (TK::Indent | TK::BlankLine, _) => {

@@ -1,0 +1,17 @@
+class: Document
+children:
+- class: SimpleTable
+  children:
+  - class: TableRow
+    children:
+    - class: TableCell
+      attributes:
+        raw: A table with
+    - class: TableCell
+      attributes:
+        raw: two columns,
+  - class: TableRow
+    children:
+    - class: TableCell
+      attributes:
+        raw: two rows, and a column span.
