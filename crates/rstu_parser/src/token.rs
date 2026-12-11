@@ -518,8 +518,8 @@ impl TokenKind {
         kinds.contains(&self)
     }
 
-    pub fn match_token(input: &str) -> Option<(Self, &str)> {
-        Self::ALL
+    pub fn match_token<'a>(input: &'a str, category: &[TokenKind]) -> Option<(Self, &'a str)> {
+        category
             .iter()
             .find_map(|&kind| kind.find_lexeme(input).map(|lexeme| (kind, lexeme)))
     }
@@ -576,7 +576,7 @@ mod tests {
         #[case] expected_kind: TK,
         #[case] expected_lexeme: &str,
     ) {
-        let (kind, lexeme) = TK::match_token(input).unwrap();
+        let (kind, lexeme) = TK::match_token(input, &TK::ALL).unwrap();
         assert_eq!(kind, expected_kind);
         assert_eq!(lexeme, expected_lexeme);
     }
@@ -730,7 +730,7 @@ mod tests {
                 "__ ",
             ),
         ] {
-            let (kind, lexeme) = TK::match_token(input).unwrap();
+            let (kind, lexeme) = TK::match_token(input, &TK::ALL).unwrap();
             assert_eq!(kind, expected_kind, "{input:?}");
             assert_eq!(lexeme, expected_lexeme, "{input:?}");
         }
@@ -785,7 +785,7 @@ mod tests {
             ("x`:custom_role: ", TK::RolePostfix, "`:custom_role:"),
             (" :é+role.v2:`value", TK::RolePrefix, ":é+role.v2:`"),
         ] {
-            let (kind, lexeme) = TK::match_token(input).unwrap();
+            let (kind, lexeme) = TK::match_token(input, &TK::ALL).unwrap();
 
             assert_eq!(kind, expected_kind, "{input:?}");
             assert_eq!(lexeme, expected_lexeme, "{input:?}");
@@ -908,7 +908,7 @@ mod tests {
             (" [#label]_ ", TK::FootnoteReference, "[#label]_"),
             (" [*]_ ", TK::FootnoteReference, "[*]_"),
         ] {
-            let (kind, lexeme) = TK::match_token(input).unwrap();
+            let (kind, lexeme) = TK::match_token(input, &TK::ALL).unwrap();
 
             assert_eq!(kind, expected_kind);
             assert_eq!(lexeme, expected_lexeme);
@@ -1003,7 +1003,7 @@ mod tests {
             Some("https://example.com")
         );
         assert_eq!(
-            TK::match_token(" https://example.com ").map(|(kind, _)| kind),
+            TK::match_token(" https://example.com ", &TK::ALL).map(|(kind, _)| kind),
             Some(TK::Uri)
         );
     }
@@ -1032,7 +1032,7 @@ mod tests {
         );
         assert_eq!(TK::Email.find_lexeme(" not-an-email "), None);
         assert_eq!(
-            TK::match_token(" someone@somewhere.com ").map(|(kind, _)| kind),
+            TK::match_token(" someone@somewhere.com ", &TK::ALL).map(|(kind, _)| kind),
             Some(TK::Email)
         );
     }
@@ -1154,7 +1154,7 @@ mod tests {
 
     #[test]
     fn match_token_uses_centralized_token_list() {
-        let (kind, lexeme) = TK::match_token("\nHello\n").unwrap();
+        let (kind, lexeme) = TK::match_token("\nHello\n", &TK::ALL).unwrap();
 
         assert_eq!(kind, TK::Word);
         assert_eq!(lexeme, "Hello");
