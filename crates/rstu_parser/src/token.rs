@@ -452,7 +452,7 @@ token_kinds!(
 
         // Tables
         (GTHLineL, r"\s\+-+\+"),
-        (GTH2LineL, r"\s\+=+\+", bol_only),
+        (GTH2LineL, r"\s\+=+\+"),
         (GTHLine, r"[\-=]\+-+\+"),
         (GTH2Line, r"[\-=]\+=+\+"),
         (GTV, r"(?:\n\| .| \| .|-\+ .|=\+ .)"), // Left cell boundary at line start is the same as LineBlock
@@ -496,7 +496,7 @@ token_kinds!(
 
         // Lists
         (Field,r"\s:[[:word:] +\-]+:\s"),
-        (EnumeratedListMarker, r"\s(?:(?:#|[0-9]+|[A-Za-z]+|[IVXLCDMivxlcdm]+)(?:\.|\)) |\([A-Za-z0-9]+\) )", bol_only),
+        (EnumeratedListMarker, r"\s(?:(?:#|[0-9]+|[A-Za-z]+|[IVXLCDMivxlcdm]+)(?:\.|\)) |\([A-Za-z0-9]+\) )"),
         (BulletListMarker, r"\s[\-\+\*•‣⁃](?:\s|\n)"),
         (Option, OPTION, bol_only),
 
