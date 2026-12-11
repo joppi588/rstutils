@@ -1,0 +1,8 @@
+[package]
+name = "rstu_diagnostics"
+version.workspace = true
+description = "Shared diagnostics types for rstu."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true

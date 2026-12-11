@@ -452,6 +452,10 @@ name = "rstu_config"
 version = "0.0.20"
 
 [[package]]
+name = "rstu_diagnostics"
+version = "0.0.20"
+
+[[package]]
 name = "rstu_doctree"
 version = "0.0.20"
 dependencies = [
@@ -468,6 +472,7 @@ dependencies = [
  "rstest",
  "rstu_ast",
  "rstu_config",
+ "rstu_diagnostics",
  "serde-saphyr",
  "serde_json",
  "strum",
