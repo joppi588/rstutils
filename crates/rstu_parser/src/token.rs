@@ -4,7 +4,6 @@
 
 use regex::Regex;
 use std::sync::LazyLock;
-use strum::EnumCount;
 
 static RECOMMENDED_SECTION_CHARS: &str = r##"=-`:.'"~^_*+#"##;
 static FOOTNOTE_LABEL: &str = r"(?:[0-9]+|#(?:[\p{L}\p{N}]+(?:[-_.][\p{L}\p{N}]+)*)?|\*)";
@@ -185,14 +184,30 @@ macro_rules! compiled_regex {
     }};
 }
 macro_rules! token_kinds {
-    ($(($kind:ident, $pattern:expr)),+ $(,)?) => {
-        pub const ALL: [TokenKind; <TokenKind as strum::EnumCount>::COUNT] = [
-            $(TokenKind::$kind),+
-        ];
+    // The marker on a token entry determines which side of the BOL split it belongs to.
+    (@except_bol_only [$($included:ident,)*];) => {
+        &[ $(TokenKind::$included),* ]
+    };
+    (@except_bol_only [$($included:ident,)*]; ($kind:ident, $pattern:expr, bol_only) $(, $rest:tt)*) => {
+        token_kinds!(@except_bol_only [$($included,)*]; $($rest),*)
+    };
+    (@except_bol_only [$($included:ident,)*]; ($kind:ident, $pattern:expr) $(, $rest:tt)*) => {
+        token_kinds!(@except_bol_only [$($included,)* $kind,]; $($rest),*)
+    };
+    ($(($kind:ident, $pattern:expr $(, $category:ident)?)),+ $(,)?) => {
+        impl TokenCategory {
+            pub const ALL: &'static [TokenKind] = &[
+                $(TokenKind::$kind),+
+            ];
+            pub const EXCEPT_BOL_ONLY: &'static [TokenKind] =
+                token_kinds!(@except_bol_only []; $(($kind, $pattern $(, $category)?)),+);
+        }
 
-        pub fn regex(self) -> &'static Regex {
-            match self {
-                $(TokenKind::$kind => compiled_regex!(format!(r"^{}",$pattern)),)+
+        impl TokenKind {
+            pub fn regex(self) -> &'static Regex {
+                match self {
+                    $(TokenKind::$kind => compiled_regex!(format!(r"^{}",$pattern)),)+
+                }
             }
         }
     };
@@ -333,7 +348,7 @@ impl TokenCategory {
     ];
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, EnumCount)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TokenKind {
     Attribution,
     BackquoteEnd,
@@ -400,14 +415,13 @@ pub enum TokenKind {
     Word,
 }
 
-impl TokenKind {
-    #[rustfmt::skip]
-    token_kinds!(
+#[rustfmt::skip]
+token_kinds!(
         // IMPORTANT:
         // The order of the enum matters, as the first matching token will be picked.
         // Format (name, token regex)
         (Continuation,r"[ \w]\.\.\.(?:.|\n)"),
-        (Separator, section_separator_pattern()),
+        (Separator, section_separator_pattern(), bol_only),
         (Attribution, r" (?:—|--|---) +(?:.|\n)"),
 
         (Indent, r"\n +[^ \n]"),
@@ -418,15 +432,15 @@ impl TokenKind {
         (HyperlinkTarget, r"(?:.|\n)\.\. _(?:[^\s_:\n](?:\\.|[^:])*) *:(?:.|\n)"),
         (HyperlinkTargetAnonymous, r"(?:.|\n)\.\. __:(?:.|\n)"),
         (HyperlinkTargetAnonymousShort, r"(?:.|\n)__ (?:.|\n)"),
-        (Directive, format!(r"[\n\s]\.\.\s(?:\|{0}\|\s)?[\p{{L}}\p{{N}}]+(?:[-_+:.][\p{{L}}\p{{N}}]+)*::\s", SUBSTITUTION_NAME)),
+        (Directive, format!(r"\s\.\.\s(?:\|{0}\|\s)?[\p{{L}}\p{{N}}]+(?:[-_+:.][\p{{L}}\p{{N}}]+)*::\s", SUBSTITUTION_NAME), bol_only),
 
-        (DoctestStart, r"\s>>>\s"),
+        (DoctestStart, r"\s>>>\s", bol_only),
 
         (FootNote, format!(r"(?:.|\n)(?:\.\. \[{0}\])(?:.|\n)", FOOTNOTE_LABEL)),
         (Citation, format!(r"(?:.|\n)(?:\.\. \[{0}\])(?:.|\n)", CITATION_LABEL)),
 
         // Comments
-        (DoubleDot, r"\s\.\. *\s"),
+        (DoubleDot, r"\s\.\. *\s", bol_only),
 
         (LineBlock,r"\n\| (?:.|\n)"),
         (LineBlockBlankLine,r"\n\|\n(?:.|\n)"),
@@ -434,17 +448,17 @@ impl TokenKind {
         // Literal block
         (LiteralBlockMinimized, r"[^\s]::\n"),
         (LiteralBlockPartiallyMinimized, r". ::\n"),
-        (LiteralBlock, r"\s::\n"),
+        (LiteralBlock, r"\s::\n", bol_only),
 
         // Tables
-        (GTHLineL, r"(?: |\n)\+-+\+"),
-        (GTH2LineL, r"(?: |\n)\+=+\+"),
+        (GTHLineL, r"\s\+-+\+"),
+        (GTH2LineL, r"\s\+=+\+"),
         (GTHLine, r"[\-=]\+-+\+"),
         (GTH2Line, r"[\-=]\+=+\+"),
         (GTV, r"(?:\n\| .| \| .|-\+ .|=\+ .)"), // Left cell boundary at line start is the same as LineBlock
         (GTRight, r"(?: \||-\+|=\+)(?: |\n)"),
-        (SimpleTableLine2, r"\n=+(?:\s+=+)+\n"),
-        (SimpleTableLine1, r"\n-+(?:\s+-+)+\n"),
+        (SimpleTableLine2, r"\n=+(?:\s+=+)+\n", bol_only),
+        (SimpleTableLine1, r"\n-+(?:\s+-+)+\n", bol_only),
 
         // Inline
         // Keep recognition order aligned with the spec: strong before emphasis,
@@ -482,9 +496,9 @@ impl TokenKind {
 
         // Lists
         (Field,r"\s:[[:word:] +\-]+:\s"),
-        (EnumeratedListMarker, r"[\n\s](?:(?:#|[0-9]+|[A-Za-z]+|[IVXLCDMivxlcdm]+)(?:\.|\)) |\([A-Za-z0-9]+\) )"),
-        (BulletListMarker, r"(?:\s|\n)[\-\+\*•‣⁃](?:\s|\n)"),
-        (Option, OPTION),
+        (EnumeratedListMarker, r"\s(?:(?:#|[0-9]+|[A-Za-z]+|[IVXLCDMivxlcdm]+)(?:\.|\)) |\([A-Za-z0-9]+\) )"),
+        (BulletListMarker, r"\s[\-\+\*•‣⁃](?:\s|\n)"),
+        (Option, OPTION, bol_only),
 
         // Plain text
         (Spaces, r"[^\n] +[^ ]"),
@@ -497,12 +511,13 @@ impl TokenKind {
         (LiteralChar, r"(?:.|\n).(?:.|\n)"),
     );
 
+impl TokenKind {
     pub fn is(self, kinds: &[TokenKind]) -> bool {
         kinds.contains(&self)
     }
 
-    pub fn match_token(input: &str) -> Option<(Self, &str)> {
-        Self::ALL
+    pub fn match_token<'a>(input: &'a str, category: &[TokenKind]) -> Option<(Self, &'a str)> {
+        category
             .iter()
             .find_map(|&kind| kind.find_lexeme(input).map(|lexeme| (kind, lexeme)))
     }
@@ -519,7 +534,7 @@ impl TokenKind {
 
 #[cfg(test)]
 mod tests {
-    use super::{Token, TokenCategory, TokenKind as TK, IANA_URI_SCHEMES};
+    use super::{Token, TokenCategory as TC, TokenKind as TK, IANA_URI_SCHEMES};
     use rstest::rstest;
 
     #[rstest]
@@ -559,7 +574,7 @@ mod tests {
         #[case] expected_kind: TK,
         #[case] expected_lexeme: &str,
     ) {
-        let (kind, lexeme) = TK::match_token(input).unwrap();
+        let (kind, lexeme) = TK::match_token(input, TC::ALL).unwrap();
         assert_eq!(kind, expected_kind);
         assert_eq!(lexeme, expected_lexeme);
     }
@@ -713,7 +728,7 @@ mod tests {
                 "__ ",
             ),
         ] {
-            let (kind, lexeme) = TK::match_token(input).unwrap();
+            let (kind, lexeme) = TK::match_token(input, TC::ALL).unwrap();
             assert_eq!(kind, expected_kind, "{input:?}");
             assert_eq!(lexeme, expected_lexeme, "{input:?}");
         }
@@ -768,7 +783,7 @@ mod tests {
             ("x`:custom_role: ", TK::RolePostfix, "`:custom_role:"),
             (" :é+role.v2:`value", TK::RolePrefix, ":é+role.v2:`"),
         ] {
-            let (kind, lexeme) = TK::match_token(input).unwrap();
+            let (kind, lexeme) = TK::match_token(input, TC::ALL).unwrap();
 
             assert_eq!(kind, expected_kind, "{input:?}");
             assert_eq!(lexeme, expected_lexeme, "{input:?}");
@@ -891,12 +906,12 @@ mod tests {
             (" [#label]_ ", TK::FootnoteReference, "[#label]_"),
             (" [*]_ ", TK::FootnoteReference, "[*]_"),
         ] {
-            let (kind, lexeme) = TK::match_token(input).unwrap();
+            let (kind, lexeme) = TK::match_token(input, TC::ALL).unwrap();
 
             assert_eq!(kind, expected_kind);
             assert_eq!(lexeme, expected_lexeme);
-            assert!(kind.is(TokenCategory::INLINE_REFERENCE));
-            assert!(kind.is(TokenCategory::DEFINITION_LIST));
+            assert!(kind.is(TC::INLINE_REFERENCE));
+            assert!(kind.is(TC::DEFINITION_LIST));
         }
     }
 
@@ -986,7 +1001,7 @@ mod tests {
             Some("https://example.com")
         );
         assert_eq!(
-            TK::match_token(" https://example.com ").map(|(kind, _)| kind),
+            TK::match_token(" https://example.com ", TC::ALL).map(|(kind, _)| kind),
             Some(TK::Uri)
         );
     }
@@ -1015,7 +1030,7 @@ mod tests {
         );
         assert_eq!(TK::Email.find_lexeme(" not-an-email "), None);
         assert_eq!(
-            TK::match_token(" someone@somewhere.com ").map(|(kind, _)| kind),
+            TK::match_token(" someone@somewhere.com ", TC::ALL).map(|(kind, _)| kind),
             Some(TK::Email)
         );
     }
@@ -1119,10 +1134,10 @@ mod tests {
 
     #[test]
     fn kind_is_matches_category_membership() {
-        assert!(TK::StrongStart.is(TokenCategory::INLINE_MARKUP));
-        assert!(TK::Word.is(TokenCategory::PLAIN));
-        assert!(TK::Punctuation.is(TokenCategory::PLAIN));
-        assert!(!TK::Separator.is(TokenCategory::PLAIN));
+        assert!(TK::StrongStart.is(TC::INLINE_MARKUP));
+        assert!(TK::Word.is(TC::PLAIN));
+        assert!(TK::Punctuation.is(TC::PLAIN));
+        assert!(!TK::Separator.is(TC::PLAIN));
     }
 
     #[test]
@@ -1137,7 +1152,7 @@ mod tests {
 
     #[test]
     fn match_token_uses_centralized_token_list() {
-        let (kind, lexeme) = TK::match_token("\nHello\n").unwrap();
+        let (kind, lexeme) = TK::match_token("\nHello\n", TC::ALL).unwrap();
 
         assert_eq!(kind, TK::Word);
         assert_eq!(lexeme, "Hello");
