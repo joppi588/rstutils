@@ -243,6 +243,9 @@ impl TokenCategory {
         TokenKind::RolePostfix,
     ];
 
+    // Only recognized after a newline or indent
+    pub const BOL: &'static [TokenKind] = &[];
+
     pub const DEFINITION_LIST: &'static [TokenKind] = &[
         TokenKind::BackquoteStart,
         TokenKind::CitationReference,
