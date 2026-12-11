@@ -68,6 +68,7 @@ pub(crate) fn parse_line_block(
             }
             TK::LineBlockBlankLine => {
                 stream.consume();
+                stream.consume_newline();
                 block.push_child(AstNode::new_ref(NodeClass::Line));
             }
             _ => break,
