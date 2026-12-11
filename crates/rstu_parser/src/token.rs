@@ -244,7 +244,21 @@ impl TokenCategory {
     ];
 
     // Only recognized after a newline or indent
-    pub const BOL: &'static [TokenKind] = &[];
+    pub const BOL_ONLY: &'static [TokenKind] = &[
+        TokenKind::Separator,
+        TokenKind::Directive,
+        TokenKind::DoctestStart,
+        TokenKind::DoubleDot,
+        TokenKind::LiteralBlock,
+        TokenKind::GTHLine,
+        TokenKind::GTH2LineL,
+        TokenKind::SimpleTableLine1,
+        TokenKind::SimpleTableLine2,
+        TokenKind::Field,
+        TokenKind::EnumeratedListMarker,
+        TokenKind::BulletListMarker,
+        TokenKind::Option,
+    ];
 
     pub const DEFINITION_LIST: &'static [TokenKind] = &[
         TokenKind::BackquoteStart,
@@ -421,7 +435,7 @@ impl TokenKind {
         (HyperlinkTarget, r"(?:.|\n)\.\. _(?:[^\s_:\n](?:\\.|[^:])*) *:(?:.|\n)"),
         (HyperlinkTargetAnonymous, r"(?:.|\n)\.\. __:(?:.|\n)"),
         (HyperlinkTargetAnonymousShort, r"(?:.|\n)__ (?:.|\n)"),
-        (Directive, format!(r"[\n\s]\.\.\s(?:\|{0}\|\s)?[\p{{L}}\p{{N}}]+(?:[-_+:.][\p{{L}}\p{{N}}]+)*::\s", SUBSTITUTION_NAME)),
+        (Directive, format!(r"\s\.\.\s(?:\|{0}\|\s)?[\p{{L}}\p{{N}}]+(?:[-_+:.][\p{{L}}\p{{N}}]+)*::\s", SUBSTITUTION_NAME)),
 
         (DoctestStart, r"\s>>>\s"),
 
@@ -440,8 +454,8 @@ impl TokenKind {
         (LiteralBlock, r"\s::\n"),
 
         // Tables
-        (GTHLineL, r"(?: |\n)\+-+\+"),
-        (GTH2LineL, r"(?: |\n)\+=+\+"),
+        (GTHLineL, r"\s\+-+\+"),
+        (GTH2LineL, r"\s\+=+\+"),
         (GTHLine, r"[\-=]\+-+\+"),
         (GTH2Line, r"[\-=]\+=+\+"),
         (GTV, r"(?:\n\| .| \| .|-\+ .|=\+ .)"), // Left cell boundary at line start is the same as LineBlock
@@ -485,8 +499,8 @@ impl TokenKind {
 
         // Lists
         (Field,r"\s:[[:word:] +\-]+:\s"),
-        (EnumeratedListMarker, r"[\n\s](?:(?:#|[0-9]+|[A-Za-z]+|[IVXLCDMivxlcdm]+)(?:\.|\)) |\([A-Za-z0-9]+\) )"),
-        (BulletListMarker, r"(?:\s|\n)[\-\+\*•‣⁃](?:\s|\n)"),
+        (EnumeratedListMarker, r"\s(?:(?:#|[0-9]+|[A-Za-z]+|[IVXLCDMivxlcdm]+)(?:\.|\)) |\([A-Za-z0-9]+\) )"),
+        (BulletListMarker, r"\s[\-\+\*•‣⁃](?:\s|\n)"),
         (Option, OPTION),
 
         // Plain text
