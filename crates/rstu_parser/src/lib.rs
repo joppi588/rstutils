@@ -85,7 +85,7 @@ pub fn parse(input: &str) -> Result<NodeRef, ParserError> {
 
 pub fn parse_with_config(input: &str, config: &ParserConfig) -> Result<NodeRef, ParserError> {
     let input = preprocess_input(input);
-    let mut stream = tokenize(&input);
+    let mut stream = tokenize(&input, &config);
     let doc = AstNode::new_ref(NodeClass::Document);
 
     parse_body_element(&mut stream, &doc.clone(), config)?;

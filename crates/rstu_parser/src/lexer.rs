@@ -2,10 +2,12 @@
 //
 // SPDX-License-Identifier: MIT
 
+use rstu_config::ParserConfig;
+
 use crate::token::{Token, TokenCategory as TC, TokenKind as TK};
 use crate::token_stream::{Position, TokenStream};
 
-pub fn tokenize(input: &str) -> TokenStream {
+pub fn tokenize(input: &str, config: &ParserConfig) -> TokenStream {
     let input = format!("\n\n{input}\n"); // leading blank line
     let mut tokens = TokenStream::new(Vec::new());
     let mut last_token_kind = TK::BlankLine;
@@ -34,10 +36,11 @@ pub fn tokenize(input: &str) -> TokenStream {
             (TK::BlankLine, _) => tokens.push(new_token, position),
             (TK::Indent, _) => {
                 let new_indent = lexeme.len();
-                if new_indent > current_indent {
+
+                if new_indent > current_indent + config.indent_grace {
                     let indent_token = Token::indent(new_indent - current_indent);
                     tokens.push(indent_token, position);
-                } else if new_indent < current_indent {
+                } else if new_indent + config.indent_grace < current_indent {
                     let dedent_token = Token::dedent(current_indent - new_indent);
                     if last_token_kind == TK::BlankLine {
                         tokens.insert_at(tokens.len() - 1, dedent_token);
@@ -45,11 +48,27 @@ pub fn tokenize(input: &str) -> TokenStream {
                         tokens.push(dedent_token, position);
                     }
                 }
-                current_indent = new_indent;
+                if config.indent_grace > 0 && new_indent == current_indent + config.indent_grace {
+                    log::warn!(
+                        "{}: Ignoring relative indent of {}",
+                        position,
+                        config.indent_grace
+                    );
+                } else if config.indent_grace > 0
+                    && new_indent + config.indent_grace == current_indent
+                {
+                    log::warn!(
+                        "{}: Ignoring relative dedent of {}",
+                        position,
+                        config.indent_grace
+                    );
+                } else {
+                    current_indent = new_indent;
+                };
             }
             (_, TK::NewLine) => {
                 // Not indented
-                if current_indent > 0 {
+                if current_indent > config.indent_grace {
                     let dedent_token = Token::dedent(current_indent);
                     tokens.push(dedent_token, position);
                 }
@@ -58,7 +77,7 @@ pub fn tokenize(input: &str) -> TokenStream {
             }
             (_, TK::BlankLine) => {
                 // Not indented, insert dedent before blankline
-                if current_indent > 0 {
+                if current_indent > config.indent_grace {
                     let dedent_token = Token::dedent(current_indent);
                     tokens.insert_at(tokens.len() - 1, dedent_token);
                 }
@@ -97,7 +116,10 @@ mod tests {
             (TK::EoF, ""),
         ]);
 
-        assert_eq!(tokenize(input).tokens(), expected.tokens());
+        assert_eq!(
+            tokenize(input, &ParserConfig::default()).tokens(),
+            expected.tokens()
+        );
     }
 
     #[test]
@@ -117,7 +139,10 @@ mod tests {
             (TK::EoF, ""),
         ]);
 
-        assert_eq!(tokenize(input).tokens(), expected.tokens());
+        assert_eq!(
+            tokenize(input, &ParserConfig::default()).tokens(),
+            expected.tokens()
+        );
     }
 
     #[test]
@@ -132,12 +157,18 @@ mod tests {
             (TK::EoF, ""),
         ]);
 
-        assert_eq!(tokenize(input).tokens(), expected.tokens());
+        assert_eq!(
+            tokenize(input, &ParserConfig::default()).tokens(),
+            expected.tokens()
+        );
     }
 
     #[test]
     fn tokenize_grid_table_boundaries() {
-        let tokens = tokenize("+---+---+\n| a | b |\n+===+===+\n");
+        let tokens = tokenize(
+            "+---+---+\n| a | b |\n+===+===+\n",
+            &ParserConfig::default(),
+        );
         let boundary_kinds = tokens
             .tokens()
             .iter()
@@ -186,7 +217,10 @@ mod tests {
             (TK::EoF, ""),
         ]);
 
-        assert_eq!(tokenize(input).tokens(), expected.tokens());
+        assert_eq!(
+            tokenize(input, &ParserConfig::default()).tokens(),
+            expected.tokens()
+        );
     }
 
     #[test]
@@ -205,11 +239,14 @@ mod tests {
             (TK::EoF, ""),
         ]);
 
-        assert_eq!(tokenize(input).tokens(), expected.tokens());
+        assert_eq!(
+            tokenize(input, &ParserConfig::default()).tokens(),
+            expected.tokens()
+        );
     }
 
     fn located(input: &str) -> Vec<(TK, usize, usize)> {
-        let stream = tokenize(input);
+        let stream = tokenize(input, &ParserConfig::default());
         stream
             .tokens()
             .iter()
