@@ -442,8 +442,8 @@ token_kinds!(
         // Comments
         (DoubleDot, r"\s\.\. *\s", bol_only),
 
-        (LineBlock,r"\n\| (?:.|\n)"),
-        (LineBlockBlankLine,r"\n\|\n(?:.|\n)"),
+        (LineBlock,r"\s\| (?:.|\n)",bol_only),
+        (LineBlockBlankLine,r"\s\|\n",bol_only),
 
         // Literal block
         (LiteralBlockMinimized, r"[^\s]::\n"),
@@ -556,7 +556,7 @@ mod tests {
     #[test]
     fn line_block() {
         assert_eq!(TK::LineBlock.find_lexeme("\n| T"), Some("| "));
-        assert_eq!(TK::LineBlockBlankLine.find_lexeme("\n|\n "), Some("|\n"));
+        assert_eq!(TK::LineBlockBlankLine.find_lexeme("\n|\n "), Some("|"));
     }
 
     #[rstest]
@@ -564,17 +564,27 @@ mod tests {
     #[case("\n+===+==+\n", TK::GTH2LineL, "+===")]
     #[case("-+--+\n", TK::GTHLine, "+--")]
     #[case("=+==+\n", TK::GTH2Line, "+==")]
-    #[case(" | x", TK::GTV, "| ")]
     #[case("\n| x", TK::LineBlock, "| ")]
     #[case("=+ x", TK::GTV, "+ ")]
     #[case("-+ x", TK::GTV, "+ ")]
     #[case("-+\n", TK::GTRight, "+")]
-    fn grid_table_boundaries_match(
+    fn grid_table_boundaries_match1(
         #[case] input: &str,
         #[case] expected_kind: TK,
         #[case] expected_lexeme: &str,
     ) {
         let (kind, lexeme) = TK::match_token(input, TC::ALL).unwrap();
+        assert_eq!(kind, expected_kind);
+        assert_eq!(lexeme, expected_lexeme);
+    }
+    #[rstest]
+    #[case(" | x", TK::GTV, "| ")]
+    fn grid_table_boundaries_match2(
+        #[case] input: &str,
+        #[case] expected_kind: TK,
+        #[case] expected_lexeme: &str,
+    ) {
+        let (kind, lexeme) = TK::match_token(input, TC::EXCEPT_BOL_ONLY).unwrap();
         assert_eq!(kind, expected_kind);
         assert_eq!(lexeme, expected_lexeme);
     }

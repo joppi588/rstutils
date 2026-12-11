@@ -48,13 +48,16 @@ pub(crate) fn parse_line_block(
 
                 let paragraph = match stream.kind_at_nextline() {
                     TK::Indent => with_hanging_indent(stream, parse_paragraph)?,
-                    TK::LineBlock | TK::LineBlockBlankLine | TK::BlankLine | TK::EoF => {
-                        parse_paragraph(stream)?
-                    }
+                    TK::LineBlock
+                    | TK::LineBlockBlankLine
+                    | TK::BlankLine
+                    | TK::Dedent
+                    | TK::EoF => parse_paragraph(stream)?,
                     kind => {
                         return Err(ParserError::UnexpectedToken {
                             source: "Line block".to_string(),
-                            expected: "Indent, Blankline, LineBlock, LineBlockBlankLine".to_owned(),
+                            expected: "Indent, Dedent, Blankline, LineBlock, LineBlockBlankLine"
+                                .to_owned(),
                             found: format!("{:?}", kind),
                             position: stream.position_at(stream.find_end_of_line() + 1),
                         });
@@ -65,6 +68,7 @@ pub(crate) fn parse_line_block(
             }
             TK::LineBlockBlankLine => {
                 stream.consume();
+                stream.consume_newline();
                 block.push_child(AstNode::new_ref(NodeClass::Line));
             }
             _ => break,
