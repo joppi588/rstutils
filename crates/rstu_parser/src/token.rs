@@ -4,7 +4,6 @@
 
 use regex::Regex;
 use std::sync::LazyLock;
-use strum::EnumCount;
 
 static RECOMMENDED_SECTION_CHARS: &str = r##"=-`:.'"~^_*+#"##;
 static FOOTNOTE_LABEL: &str = r"(?:[0-9]+|#(?:[\p{L}\p{N}]+(?:[-_.][\p{L}\p{N}]+)*)?|\*)";
@@ -186,13 +185,17 @@ macro_rules! compiled_regex {
 }
 macro_rules! token_kinds {
     ($(($kind:ident, $pattern:expr)),+ $(,)?) => {
-        pub const ALL: [TokenKind; <TokenKind as strum::EnumCount>::COUNT] = [
-            $(TokenKind::$kind),+
-        ];
+        impl TokenCategory {
+            pub const ALL: &'static [TokenKind] = &[
+                $(TokenKind::$kind),+
+            ];
+        }
 
-        pub fn regex(self) -> &'static Regex {
-            match self {
-                $(TokenKind::$kind => compiled_regex!(format!(r"^{}",$pattern)),)+
+        impl TokenKind {
+            pub fn regex(self) -> &'static Regex {
+                match self {
+                    $(TokenKind::$kind => compiled_regex!(format!(r"^{}",$pattern)),)+
+                }
             }
         }
     };
@@ -350,7 +353,7 @@ impl TokenCategory {
     ];
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, EnumCount)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TokenKind {
     Attribution,
     BackquoteEnd,
@@ -417,9 +420,8 @@ pub enum TokenKind {
     Word,
 }
 
-impl TokenKind {
-    #[rustfmt::skip]
-    token_kinds!(
+#[rustfmt::skip]
+token_kinds!(
         // IMPORTANT:
         // The order of the enum matters, as the first matching token will be picked.
         // Format (name, token regex)
@@ -514,6 +516,7 @@ impl TokenKind {
         (LiteralChar, r"(?:.|\n).(?:.|\n)"),
     );
 
+impl TokenKind {
     pub fn is(self, kinds: &[TokenKind]) -> bool {
         kinds.contains(&self)
     }
@@ -536,7 +539,7 @@ impl TokenKind {
 
 #[cfg(test)]
 mod tests {
-    use super::{Token, TokenCategory, TokenKind as TK, IANA_URI_SCHEMES};
+    use super::{Token, TokenCategory as TC, TokenKind as TK, IANA_URI_SCHEMES};
     use rstest::rstest;
 
     #[rstest]
@@ -576,7 +579,7 @@ mod tests {
         #[case] expected_kind: TK,
         #[case] expected_lexeme: &str,
     ) {
-        let (kind, lexeme) = TK::match_token(input, &TK::ALL).unwrap();
+        let (kind, lexeme) = TK::match_token(input, TC::ALL).unwrap();
         assert_eq!(kind, expected_kind);
         assert_eq!(lexeme, expected_lexeme);
     }
@@ -730,7 +733,7 @@ mod tests {
                 "__ ",
             ),
         ] {
-            let (kind, lexeme) = TK::match_token(input, &TK::ALL).unwrap();
+            let (kind, lexeme) = TK::match_token(input, TC::ALL).unwrap();
             assert_eq!(kind, expected_kind, "{input:?}");
             assert_eq!(lexeme, expected_lexeme, "{input:?}");
         }
@@ -785,7 +788,7 @@ mod tests {
             ("x`:custom_role: ", TK::RolePostfix, "`:custom_role:"),
             (" :é+role.v2:`value", TK::RolePrefix, ":é+role.v2:`"),
         ] {
-            let (kind, lexeme) = TK::match_token(input, &TK::ALL).unwrap();
+            let (kind, lexeme) = TK::match_token(input, TC::ALL).unwrap();
 
             assert_eq!(kind, expected_kind, "{input:?}");
             assert_eq!(lexeme, expected_lexeme, "{input:?}");
@@ -908,12 +911,12 @@ mod tests {
             (" [#label]_ ", TK::FootnoteReference, "[#label]_"),
             (" [*]_ ", TK::FootnoteReference, "[*]_"),
         ] {
-            let (kind, lexeme) = TK::match_token(input, &TK::ALL).unwrap();
+            let (kind, lexeme) = TK::match_token(input, TC::ALL).unwrap();
 
             assert_eq!(kind, expected_kind);
             assert_eq!(lexeme, expected_lexeme);
-            assert!(kind.is(TokenCategory::INLINE_REFERENCE));
-            assert!(kind.is(TokenCategory::DEFINITION_LIST));
+            assert!(kind.is(TC::INLINE_REFERENCE));
+            assert!(kind.is(TC::DEFINITION_LIST));
         }
     }
 
@@ -1003,7 +1006,7 @@ mod tests {
             Some("https://example.com")
         );
         assert_eq!(
-            TK::match_token(" https://example.com ", &TK::ALL).map(|(kind, _)| kind),
+            TK::match_token(" https://example.com ", TC::ALL).map(|(kind, _)| kind),
             Some(TK::Uri)
         );
     }
@@ -1032,7 +1035,7 @@ mod tests {
         );
         assert_eq!(TK::Email.find_lexeme(" not-an-email "), None);
         assert_eq!(
-            TK::match_token(" someone@somewhere.com ", &TK::ALL).map(|(kind, _)| kind),
+            TK::match_token(" someone@somewhere.com ", TC::ALL).map(|(kind, _)| kind),
             Some(TK::Email)
         );
     }
@@ -1136,10 +1139,10 @@ mod tests {
 
     #[test]
     fn kind_is_matches_category_membership() {
-        assert!(TK::StrongStart.is(TokenCategory::INLINE_MARKUP));
-        assert!(TK::Word.is(TokenCategory::PLAIN));
-        assert!(TK::Punctuation.is(TokenCategory::PLAIN));
-        assert!(!TK::Separator.is(TokenCategory::PLAIN));
+        assert!(TK::StrongStart.is(TC::INLINE_MARKUP));
+        assert!(TK::Word.is(TC::PLAIN));
+        assert!(TK::Punctuation.is(TC::PLAIN));
+        assert!(!TK::Separator.is(TC::PLAIN));
     }
 
     #[test]
@@ -1154,7 +1157,7 @@ mod tests {
 
     #[test]
     fn match_token_uses_centralized_token_list() {
-        let (kind, lexeme) = TK::match_token("\nHello\n", &TK::ALL).unwrap();
+        let (kind, lexeme) = TK::match_token("\nHello\n", TC::ALL).unwrap();
 
         assert_eq!(kind, TK::Word);
         assert_eq!(lexeme, "Hello");

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-use crate::token::{Token, TokenKind as TK};
+use crate::token::{Token, TokenCategory as TC, TokenKind as TK};
 use crate::token_stream::{Position, TokenStream};
 
 pub fn tokenize(input: &str) -> TokenStream {
@@ -16,7 +16,7 @@ pub fn tokenize(input: &str) -> TokenStream {
 
     while index < input.len() - 1 {
         let sub_str = &input[index - last_char_bytes..];
-        let (token_kind, lexeme) = TK::match_token(sub_str, &TK::ALL)
+        let (token_kind, lexeme) = TK::match_token(sub_str, TC::ALL)
             .unwrap_or_else(|| panic!("No token matched input: {sub_str:?}"));
         last_char_bytes = lexeme
             .chars()
