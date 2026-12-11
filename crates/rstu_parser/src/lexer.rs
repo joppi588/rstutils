@@ -16,8 +16,13 @@ pub fn tokenize(input: &str) -> TokenStream {
 
     while index < input.len() - 1 {
         let sub_str = &input[index - last_char_bytes..];
-        let (token_kind, lexeme) = TK::match_token(sub_str, TC::ALL)
-            .unwrap_or_else(|| panic!("No token matched input: {sub_str:?}"));
+
+        let (token_kind, lexeme) = (match last_token_kind {
+            TK::BlankLine | TK::NewLine | TK::Indent => TK::match_token(sub_str, TC::ALL),
+            _ => TK::match_token(sub_str, TC::EXCEPT_BOL_ONLY),
+        })
+        .unwrap_or_else(|| panic!("No token matched input: {sub_str:?}"));
+
         last_char_bytes = lexeme
             .chars()
             .next_back()

@@ -184,11 +184,23 @@ macro_rules! compiled_regex {
     }};
 }
 macro_rules! token_kinds {
-    ($(($kind:ident, $pattern:expr)),+ $(,)?) => {
+    // The marker on a token entry determines which side of the BOL split it belongs to.
+    (@except_bol_only [$($included:ident,)*];) => {
+        &[ $(TokenKind::$included),* ]
+    };
+    (@except_bol_only [$($included:ident,)*]; ($kind:ident, $pattern:expr, bol_only) $(, $rest:tt)*) => {
+        token_kinds!(@except_bol_only [$($included,)*]; $($rest),*)
+    };
+    (@except_bol_only [$($included:ident,)*]; ($kind:ident, $pattern:expr) $(, $rest:tt)*) => {
+        token_kinds!(@except_bol_only [$($included,)* $kind,]; $($rest),*)
+    };
+    ($(($kind:ident, $pattern:expr $(, $category:ident)?)),+ $(,)?) => {
         impl TokenCategory {
             pub const ALL: &'static [TokenKind] = &[
                 $(TokenKind::$kind),+
             ];
+            pub const EXCEPT_BOL_ONLY: &'static [TokenKind] =
+                token_kinds!(@except_bol_only []; $(($kind, $pattern $(, $category)?)),+);
         }
 
         impl TokenKind {
@@ -244,23 +256,6 @@ impl TokenCategory {
         TokenKind::BackquoteEnd,
         TokenKind::HyperlinkReferenceEnd,
         TokenKind::RolePostfix,
-    ];
-
-    // Only recognized after a newline or indent
-    pub const BOL_ONLY: &'static [TokenKind] = &[
-        TokenKind::Separator,
-        TokenKind::Directive,
-        TokenKind::DoctestStart,
-        TokenKind::DoubleDot,
-        TokenKind::LiteralBlock,
-        TokenKind::GTHLine,
-        TokenKind::GTH2LineL,
-        TokenKind::SimpleTableLine1,
-        TokenKind::SimpleTableLine2,
-        TokenKind::Field,
-        TokenKind::EnumeratedListMarker,
-        TokenKind::BulletListMarker,
-        TokenKind::Option,
     ];
 
     pub const DEFINITION_LIST: &'static [TokenKind] = &[
@@ -426,7 +421,7 @@ token_kinds!(
         // The order of the enum matters, as the first matching token will be picked.
         // Format (name, token regex)
         (Continuation,r"[ \w]\.\.\.(?:.|\n)"),
-        (Separator, section_separator_pattern()),
+        (Separator, section_separator_pattern(), bol_only),
         (Attribution, r" (?:—|--|---) +(?:.|\n)"),
 
         (Indent, r"\n +[^ \n]"),
@@ -437,15 +432,15 @@ token_kinds!(
         (HyperlinkTarget, r"(?:.|\n)\.\. _(?:[^\s_:\n](?:\\.|[^:])*) *:(?:.|\n)"),
         (HyperlinkTargetAnonymous, r"(?:.|\n)\.\. __:(?:.|\n)"),
         (HyperlinkTargetAnonymousShort, r"(?:.|\n)__ (?:.|\n)"),
-        (Directive, format!(r"\s\.\.\s(?:\|{0}\|\s)?[\p{{L}}\p{{N}}]+(?:[-_+:.][\p{{L}}\p{{N}}]+)*::\s", SUBSTITUTION_NAME)),
+        (Directive, format!(r"\s\.\.\s(?:\|{0}\|\s)?[\p{{L}}\p{{N}}]+(?:[-_+:.][\p{{L}}\p{{N}}]+)*::\s", SUBSTITUTION_NAME), bol_only),
 
-        (DoctestStart, r"\s>>>\s"),
+        (DoctestStart, r"\s>>>\s", bol_only),
 
         (FootNote, format!(r"(?:.|\n)(?:\.\. \[{0}\])(?:.|\n)", FOOTNOTE_LABEL)),
         (Citation, format!(r"(?:.|\n)(?:\.\. \[{0}\])(?:.|\n)", CITATION_LABEL)),
 
         // Comments
-        (DoubleDot, r"\s\.\. *\s"),
+        (DoubleDot, r"\s\.\. *\s", bol_only),
 
         (LineBlock,r"\n\| (?:.|\n)"),
         (LineBlockBlankLine,r"\n\|\n(?:.|\n)"),
@@ -453,17 +448,17 @@ token_kinds!(
         // Literal block
         (LiteralBlockMinimized, r"[^\s]::\n"),
         (LiteralBlockPartiallyMinimized, r". ::\n"),
-        (LiteralBlock, r"\s::\n"),
+        (LiteralBlock, r"\s::\n", bol_only),
 
         // Tables
         (GTHLineL, r"\s\+-+\+"),
-        (GTH2LineL, r"\s\+=+\+"),
+        (GTH2LineL, r"\s\+=+\+", bol_only),
         (GTHLine, r"[\-=]\+-+\+"),
         (GTH2Line, r"[\-=]\+=+\+"),
         (GTV, r"(?:\n\| .| \| .|-\+ .|=\+ .)"), // Left cell boundary at line start is the same as LineBlock
         (GTRight, r"(?: \||-\+|=\+)(?: |\n)"),
-        (SimpleTableLine2, r"\n=+(?:\s+=+)+\n"),
-        (SimpleTableLine1, r"\n-+(?:\s+-+)+\n"),
+        (SimpleTableLine2, r"\n=+(?:\s+=+)+\n", bol_only),
+        (SimpleTableLine1, r"\n-+(?:\s+-+)+\n", bol_only),
 
         // Inline
         // Keep recognition order aligned with the spec: strong before emphasis,
@@ -501,9 +496,9 @@ token_kinds!(
 
         // Lists
         (Field,r"\s:[[:word:] +\-]+:\s"),
-        (EnumeratedListMarker, r"\s(?:(?:#|[0-9]+|[A-Za-z]+|[IVXLCDMivxlcdm]+)(?:\.|\)) |\([A-Za-z0-9]+\) )"),
+        (EnumeratedListMarker, r"\s(?:(?:#|[0-9]+|[A-Za-z]+|[IVXLCDMivxlcdm]+)(?:\.|\)) |\([A-Za-z0-9]+\) )", bol_only),
         (BulletListMarker, r"\s[\-\+\*•‣⁃](?:\s|\n)"),
-        (Option, OPTION),
+        (Option, OPTION, bol_only),
 
         // Plain text
         (Spaces, r"[^\n] +[^ ]"),
