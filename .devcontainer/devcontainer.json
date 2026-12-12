@@ -23,8 +23,11 @@
       ]
     }
   },
-    "features": {
-    "ghcr.io/devcontainers/features/github-cli:1": {}
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22"
+    }
   },
   "postCreateCommand": "pre-commit install --install-hooks",
   "remoteUser": "vscode"
