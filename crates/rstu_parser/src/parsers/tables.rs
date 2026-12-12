@@ -113,7 +113,7 @@ fn parse_row(
         return Ok(None);
     };
     let last = column_boundaries.len() - 1;
-    let mismatch = || Diagnostic::new(Code::SimpleTableColumnMismatch, *position, &[]);
+    let mismatch = || Diagnostic::new(Code::SimpleTableColumnMismatch, *position, &[]); // TODO : Return None and map to error, add the position upstream.
     let mut texts: Vec<Vec<String>> = vec![Vec::new(); column_boundaries.len()];
 
     for line in content.lines() {
