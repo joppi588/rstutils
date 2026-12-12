@@ -3,11 +3,11 @@
 // SPDX-License-Identifier: MIT
 
 use super::{consume_trailing_blank_lines, parse_item_body};
-use crate::parser_errors::ParserError;
 use crate::token::{TokenKind as TK, DOS_OPTIONS_MATCH, LONG_OPTIONS_MATCH, SHORT_OPTIONS_MATCH};
 use crate::token_stream::TokenStream;
 use crate::ParserConfig;
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
+use rstu_diagnostics::{Code, Diagnostic};
 use std::debug_assert_matches;
 
 #[derive(Debug, PartialEq)]
@@ -20,7 +20,7 @@ struct InvalidOption {
 pub(crate) fn parse_option_list(
     stream: &mut TokenStream,
     config: &ParserConfig,
-) -> Result<NodeRef, ParserError> {
+) -> Result<NodeRef, Diagnostic> {
     debug_assert_matches!(stream.kind_at_cursor(), TK::Option);
 
     let list = AstNode::new_ref(NodeClass::OptionList);
@@ -46,9 +46,12 @@ pub(crate) fn parse_option_list(
             text.push_str(&token.lexeme);
             stream.consume();
         }
-        let option_group = parse_option_group(&text).map_err(|error| ParserError::Option {
-            position: position.advance(&text[..error.offset]),
-            text: error.text,
+        let option_group = parse_option_group(&text).map_err(|error| {
+            Diagnostic::new(
+                Code::InvalidOption,
+                position.advance(&text[..error.offset]),
+                &[format!("{:?}", error.text)],
+            )
         })?;
         option_item.push_child(option_group);
         option_item.push_child(parse_item_body(stream, dedent_len, config)?);

@@ -3,16 +3,16 @@
 // SPDX-License-Identifier: MIT
 
 use crate::parse_body_element;
-use crate::parser_errors::ParserError;
 use crate::token::{Token, TokenKind as TK};
 use crate::token_stream::TokenStream;
 use crate::ParserConfig;
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
+use rstu_diagnostics::Diagnostic;
 
 pub(crate) fn parse_block(
     stream: &mut TokenStream,
     config: &ParserConfig,
-) -> Result<NodeRef, ParserError> {
+) -> Result<NodeRef, Diagnostic> {
     let mut block = AstNode::new_ref(NodeClass::Block);
     let mut indent: usize = 0;
     if stream.kind_at_cursor() == TK::Indent {

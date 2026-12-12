@@ -3,9 +3,10 @@
 // SPDX-License-Identifier: MIT
 use rstu_ast::NodeRefExt;
 
-use crate::parser_errors::ParserError;
+use crate::parser_errors::UnexpectedTokenContext;
 use crate::token::TokenKind as TK;
 use crate::token_stream::TokenStream;
+use rstu_diagnostics::{Code, Diagnostic};
 
 pub(crate) mod block;
 pub(crate) mod block_quote;
@@ -32,9 +33,9 @@ static REFERENCE_ESCAPE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\\(?s:(
 pub(crate) fn with_hanging_indent<F>(
     stream: &mut TokenStream,
     parser: F,
-) -> Result<rstu_ast::NodeRef, ParserError>
+) -> Result<rstu_ast::NodeRef, Diagnostic>
 where
-    F: Fn(&mut TokenStream) -> Result<rstu_ast::NodeRef, ParserError>,
+    F: Fn(&mut TokenStream) -> Result<rstu_ast::NodeRef, Diagnostic>,
 {
     let index_next_line: usize = stream.find_end_of_line() + 1;
     let indent = match stream.token_at(index_next_line).kind {
@@ -54,20 +55,23 @@ where
 
         let dedent = stream.token_at_cursor();
         if dedent.kind != TK::Dedent {
-            return Err(ParserError::UnexpectedToken {
-                source: "Hanging Indent".to_string(),
-                expected: "Dedent".to_string(),
-                found: format!("{:?}", dedent.kind),
-                position: stream.position_at_cursor(),
-            });
+            return Err(Diagnostic::new(
+                Code::UnexpectedToken,
+                stream.position_at_cursor(),
+                &[
+                    UnexpectedTokenContext::HangingIndent.to_string(),
+                    "Dedent".to_string(),
+                    format!("{:?}", dedent.kind),
+                ],
+            ));
         } else if dedent.len() > indent {
             stream.update_at_cursor(" ".repeat(dedent.len() - indent));
         } else if dedent.len() < indent {
-            return Err(ParserError::DedentToSmall {
-                expected: dedent.len(),
-                found: indent,
-                position: stream.position_at_cursor(),
-            });
+            return Err(Diagnostic::new(
+                Code::DedentTooSmall,
+                stream.position_at_cursor(),
+                &[dedent.len().to_string(), indent.to_string()],
+            ));
         } else {
             stream.consume();
         }

@@ -4,9 +4,9 @@
 
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 
-use crate::parser_errors::ParserError;
 use crate::token::TokenKind as TK;
 use crate::token_stream::{Position, TokenStream};
+use rstu_diagnostics::{Code, Diagnostic};
 use std::debug_assert_matches;
 
 #[derive(Debug)]
@@ -16,7 +16,7 @@ pub enum LiteralBlockType {
     FullyMinimized,
 }
 
-pub(crate) fn parse_literal_block(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
+pub(crate) fn parse_literal_block(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     debug_assert_matches!(
         stream.kind_at_cursor(),
         TK::LiteralBlock | TK::LiteralBlockMinimized | TK::LiteralBlockPartiallyMinimized
@@ -41,15 +41,17 @@ pub(crate) fn parse_literal_block(stream: &mut TokenStream) -> Result<NodeRef, P
     } else if stream.kind_at_cursor() != TK::EoF {
         set_text_quoted_content(stream, &block)?;
     } else {
-        return Err(ParserError::LiteralBlockMissingContent {
-            position: stream.position_at_cursor(),
-        });
+        return Err(Diagnostic::new(
+            Code::LiteralBlockMissingContent,
+            stream.position_at_cursor(),
+            &[],
+        ));
     }
 
     Ok(block)
 }
 
-fn set_text_indented_content(stream: &mut TokenStream, block: &NodeRef) -> Result<(), ParserError> {
+fn set_text_indented_content(stream: &mut TokenStream, block: &NodeRef) -> Result<(), Diagnostic> {
     let mut rel_indent = stream.consume().len();
     block.with_attr("indent", rel_indent);
 
@@ -82,24 +84,27 @@ fn set_text_indented_content(stream: &mut TokenStream, block: &NodeRef) -> Resul
     }
 
     if text.is_empty() {
-        return Err(ParserError::LiteralBlockMissingContent {
-            position: stream.position_at_cursor(),
-        });
+        return Err(Diagnostic::new(
+            Code::LiteralBlockMissingContent,
+            stream.position_at_cursor(),
+            &[],
+        ));
     }
     if !matches!(
         stream.kind_at_cursor(),
         TK::BlankLine | TK::Dedent | TK::EoF
     ) {
-        return Err(ParserError::MissingFinalBlankLine {
-            entity: "Literal block".to_owned(),
-            position: stream.position_at_cursor(),
-        });
+        return Err(Diagnostic::new(
+            Code::MissingFinalBlankLine,
+            stream.position_at_cursor(),
+            &["Literal block".to_owned()],
+        ));
     }
     block.with_attr("text", text);
     Ok(())
 }
 
-fn set_text_quoted_content(stream: &mut TokenStream, block: &NodeRef) -> Result<(), ParserError> {
+fn set_text_quoted_content(stream: &mut TokenStream, block: &NodeRef) -> Result<(), Diagnostic> {
     let mut text = String::new();
     let mut at_line_start = true;
     let mut marker = None;
@@ -125,9 +130,11 @@ fn set_text_quoted_content(stream: &mut TokenStream, block: &NodeRef) -> Result<
         }
     }
     if text.is_empty() {
-        return Err(ParserError::LiteralBlockMissingContent {
-            position: stream.position_at_cursor(),
-        });
+        return Err(Diagnostic::new(
+            Code::LiteralBlockMissingContent,
+            stream.position_at_cursor(),
+            &[],
+        ));
     }
 
     block.with_attr("text", text);
@@ -138,22 +145,23 @@ fn check_quoted_marker(
     marker: &mut Option<char>,
     candidate: char,
     position: Position,
-) -> Result<(), ParserError> {
+) -> Result<(), Diagnostic> {
     const ALLOWED_MARKERS: &str = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~";
 
     if !ALLOWED_MARKERS.contains(candidate) {
-        return Err(ParserError::LiteralBlockInvalidQuoteMarker {
-            marker: candidate,
+        return Err(Diagnostic::new(
+            Code::LiteralBlockInvalidQuoteMarker,
             position,
-        });
+            &[format!("{:?}", candidate)],
+        ));
     }
 
     if let Some(expected) = marker.filter(|marker| *marker != candidate) {
-        return Err(ParserError::LiteralBlockInconsistentQuoteMarker {
-            expected,
-            found: candidate,
+        return Err(Diagnostic::new(
+            Code::LiteralBlockInconsistentQuoteMarker,
             position,
-        });
+            &[format!("{:?}", expected), format!("{:?}", candidate)],
+        ));
     }
 
     *marker = Some(candidate);

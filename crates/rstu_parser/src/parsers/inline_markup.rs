@@ -1,16 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Jochen Schmaehling <tostmann1@web.de>
 //
 // SPDX-License-Identifier: MIT
-use crate::parser_errors::ParserError;
 use crate::parsers::hyperlink_reference::{parse_reference_expression, parse_reference_token};
 use crate::parsers::targets::parse_inline_target;
 use crate::token::{TokenCategory as TC, TokenKind as TK};
 use crate::token_stream::TokenStream;
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
+use rstu_diagnostics::{Code, Diagnostic};
 
-pub(crate) fn parse_inline_markup(
-    stream: &mut TokenStream,
-) -> Result<Option<NodeRef>, ParserError> {
+pub(crate) fn parse_inline_markup(stream: &mut TokenStream) -> Result<Option<NodeRef>, Diagnostic> {
     let node = match stream.kind_at_cursor() {
         TK::RolePrefix => parse_prefix_role(stream)?,
         TK::StrongStart => parse_strong(stream)?,
@@ -24,7 +22,7 @@ pub(crate) fn parse_inline_markup(
     Ok(Some(node))
 }
 
-pub(crate) fn parse_interpreted_or_ref(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
+pub(crate) fn parse_interpreted_or_ref(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     debug_assert!(stream.kind_at_cursor() == TK::BackquoteStart);
 
     let position = stream.position_at_cursor();
@@ -54,16 +52,17 @@ pub(crate) fn parse_interpreted_or_ref(stream: &mut TokenStream) -> Result<NodeR
                 .with_attr("pos", "postfix".to_owned())
         }
         _ => {
-            return Err(ParserError::InlineMissingClosing {
-                markup: "interpreted text or reference".to_owned(),
+            return Err(Diagnostic::new(
+                Code::InlineMissingClosing,
                 position,
-            });
+                &["interpreted text or reference".to_owned()],
+            ));
         }
     };
     Ok(node)
 }
 
-pub(crate) fn parse_prefix_role(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
+pub(crate) fn parse_prefix_role(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     debug_assert!(stream.kind_at_cursor() == TK::RolePrefix);
 
     let position_start = stream.position_at_cursor();
@@ -74,21 +73,26 @@ pub(crate) fn parse_prefix_role(stream: &mut TokenStream) -> Result<NodeRef, Par
 
     match end_kind {
         TK::RolePostfix => {
-            return Err(ParserError::RolePrefixAndPostfix {
-                position: position_end,
-            });
+            return Err(Diagnostic::new(
+                Code::RolePrefixAndPostfix,
+                position_end,
+                &[],
+            ));
         }
         TK::HyperlinkReferenceEnd | TK::HyperlinkReferenceAnonymousEnd => {
-            return Err(ParserError::RoleReferenceMismatch {
-                position: position_end,
-            });
+            return Err(Diagnostic::new(
+                Code::RoleReferenceMismatch,
+                position_end,
+                &[],
+            ));
         }
         TK::BackquoteEnd => {}
         _ => {
-            return Err(ParserError::InlineMissingClosing {
-                markup: format!("{:?}", token.kind),
-                position: position_start,
-            });
+            return Err(Diagnostic::new(
+                Code::InlineMissingClosing,
+                position_start,
+                &[format!("{:?}", token.kind)],
+            ));
         }
     }
 
@@ -99,7 +103,7 @@ pub(crate) fn parse_prefix_role(stream: &mut TokenStream) -> Result<NodeRef, Par
         .with_attr("text", text))
 }
 
-pub(crate) fn parse_strong(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
+pub(crate) fn parse_strong(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     debug_assert!(stream.kind_at_cursor() == TK::StrongStart);
 
     let position = stream.position_at_cursor();
@@ -108,15 +112,16 @@ pub(crate) fn parse_strong(stream: &mut TokenStream) -> Result<NodeRef, ParserEr
         // In some cases, both StrongStart and StrongEnd tokens match, and the lexer selects StrongStart then.
         stream.consume_text_until(&[&[TK::StrongEnd, TK::StrongStart], TC::PARAGRAPH_END].concat());
     if !matches!(stream.consume().kind, TK::StrongEnd | TK::StrongStart) {
-        return Err(ParserError::InlineMissingClosing {
-            markup: format!("{:?}", TK::StrongStart),
+        return Err(Diagnostic::new(
+            Code::InlineMissingClosing,
             position,
-        });
+            &[format!("{:?}", TK::StrongStart)],
+        ));
     }
     Ok(AstNode::new_ref(NodeClass::Strong).with_attr("text", text))
 }
 
-pub(crate) fn parse_emphasis(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
+pub(crate) fn parse_emphasis(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     debug_assert!(stream.kind_at_cursor() == TK::EmphasisStart);
 
     let position = stream.position_at_cursor();
@@ -124,15 +129,16 @@ pub(crate) fn parse_emphasis(stream: &mut TokenStream) -> Result<NodeRef, Parser
     let text = stream
         .consume_text_until(&[&[TK::EmphasisEnd, TK::EmphasisStart], TC::PARAGRAPH_END].concat());
     if !matches!(stream.consume().kind, TK::EmphasisEnd | TK::EmphasisStart) {
-        return Err(ParserError::InlineMissingClosing {
-            markup: format!("{:?}", TK::EmphasisStart),
+        return Err(Diagnostic::new(
+            Code::InlineMissingClosing,
             position,
-        });
+            &[format!("{:?}", TK::EmphasisStart)],
+        ));
     }
     Ok(AstNode::new_ref(NodeClass::Emphasis).with_attr("text", text))
 }
 
-pub(crate) fn parse_inline_literal(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
+pub(crate) fn parse_inline_literal(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     debug_assert!(stream.kind_at_cursor() == TK::InlineLiteralStart);
 
     let position = stream.position_at_cursor();
@@ -148,10 +154,11 @@ pub(crate) fn parse_inline_literal(stream: &mut TokenStream) -> Result<NodeRef, 
         stream.consume().kind,
         TK::InlineLiteralEnd | TK::InlineLiteralStart
     ) {
-        return Err(ParserError::InlineMissingClosing {
-            markup: format!("{:?}", TK::InlineLiteralStart),
+        return Err(Diagnostic::new(
+            Code::InlineMissingClosing,
             position,
-        });
+            &[format!("{:?}", TK::InlineLiteralStart)],
+        ));
     }
     Ok(AstNode::new_ref(NodeClass::Literal).with_attr("text", text))
 }

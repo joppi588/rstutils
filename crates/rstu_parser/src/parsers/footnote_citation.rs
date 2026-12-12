@@ -6,15 +6,16 @@ use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 
 use super::paragraph::parse_paragraph;
 use super::with_hanging_indent;
-use crate::parser_errors::ParserError;
+use crate::parser_errors::UnexpectedTokenContext;
 use crate::token::TokenKind as TK;
 use crate::token_stream::TokenStream;
+use rstu_diagnostics::{Code, Diagnostic};
 
-pub(crate) fn parse_footnote(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
+pub(crate) fn parse_footnote(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     parse_note(stream, TK::FootNote, NodeClass::Footnote)
 }
 
-pub(crate) fn parse_citation(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
+pub(crate) fn parse_citation(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     parse_note(stream, TK::Citation, NodeClass::Citation)
 }
 
@@ -22,7 +23,7 @@ fn parse_note(
     stream: &mut TokenStream,
     token_kind: TK,
     node_class: NodeClass,
-) -> Result<NodeRef, ParserError> {
+) -> Result<NodeRef, Diagnostic> {
     debug_assert_eq!(stream.kind_at_cursor(), token_kind);
 
     let marker = stream.consume().lexeme;
@@ -43,12 +44,15 @@ fn parse_note(
             parse_paragraph(stream)?
         }
         kind => {
-            return Err(ParserError::UnexpectedToken {
-                source: "Footnote".to_string(),
-                expected: format!("Indent, Blankline or {:?}", token_kind).to_owned(),
-                found: format!("{:?}", kind),
-                position: stream.position_at(index_next_line),
-            });
+            return Err(Diagnostic::new(
+                Code::UnexpectedToken,
+                stream.position_at(index_next_line),
+                &[
+                    UnexpectedTokenContext::Footnote.to_string(),
+                    format!("Indent, Blankline or {:?}", token_kind),
+                    format!("{:?}", kind),
+                ],
+            ));
         }
     };
     note.push_child(paragraph);

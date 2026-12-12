@@ -5,7 +5,7 @@
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 
 use super::normalize_name;
-use crate::parser_errors::ParserError;
+use crate::parser_errors::UnexpectedTokenContext;
 use crate::parsers::hyperlink_reference::{
     parse_reference_expression, parse_reference_plain, parse_reference_token,
 };
@@ -13,7 +13,8 @@ use crate::token::TokenCategory as TC;
 use crate::token::TokenKind as TK;
 use crate::token_stream::TokenStream;
 use crate::with_hanging_indent;
-pub(crate) fn parse_inline_target(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
+use rstu_diagnostics::{Code, Diagnostic};
+pub(crate) fn parse_inline_target(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     debug_assert!(stream.kind_at_cursor() == TK::InlineInternalTargetStart);
 
     let position = stream.position_at_cursor();
@@ -21,10 +22,11 @@ pub(crate) fn parse_inline_target(stream: &mut TokenStream) -> Result<NodeRef, P
 
     let text = stream.consume_text_until(&[&[TK::BackquoteEnd], TC::PARAGRAPH_END].concat());
     if stream.kind_at_cursor() != TK::BackquoteEnd {
-        return Err(ParserError::TargetMissingClosing {
-            markup: "inline".to_owned(),
+        return Err(Diagnostic::new(
+            Code::TargetMissingClosing,
             position,
-        });
+            &["inline".to_owned()],
+        ));
     }
     stream.consume();
     let target = AstNode::new_ref(NodeClass::Target)
@@ -33,7 +35,7 @@ pub(crate) fn parse_inline_target(stream: &mut TokenStream) -> Result<NodeRef, P
     Ok(target)
 }
 
-pub(crate) fn parse_hyperlink_target(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
+pub(crate) fn parse_hyperlink_target(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     let marker = stream.consume();
     debug_assert!(matches!(
         marker.kind,
@@ -69,19 +71,23 @@ pub(crate) fn parse_hyperlink_target(stream: &mut TokenStream) -> Result<NodeRef
 
             let refname = stream.consume_text_until(&[TK::BackquoteEnd, TK::EoF]);
             if stream.consume().kind != TK::BackquoteEnd {
-                return Err(ParserError::TargetMissingClosing {
-                    markup: "reference".to_owned(),
+                return Err(Diagnostic::new(
+                    Code::TargetMissingClosing,
                     position,
-                });
+                    &["reference".to_owned()],
+                ));
             }
             let colon_expected = stream.consume().lexeme;
             if colon_expected != ":" {
-                return Err(ParserError::UnexpectedToken {
-                    source: "Target".to_string(),
-                    expected: ":".to_owned(),
-                    found: colon_expected,
-                    position: stream.position_at_cursor(),
-                });
+                return Err(Diagnostic::new(
+                    Code::UnexpectedToken,
+                    stream.position_at_cursor(),
+                    &[
+                        UnexpectedTokenContext::Target.to_string(),
+                        ":".to_owned(),
+                        colon_expected,
+                    ],
+                ));
             }
             target
                 .with_attr("label", normalize_name(&refname))
@@ -125,17 +131,22 @@ pub(crate) fn parse_hyperlink_target(stream: &mut TokenStream) -> Result<NodeRef
             target.push_child(parse_reference_plain(stream)?); //2a
         }
         (_, kind2) if !kind2.is(TC::PARAGRAPH_END) => {
-            return Err(ParserError::UnexpectedToken {
-                source: "Target".to_string(),
-                expected: "Paragraph end".to_owned(),
-                found: format!("{kind2:?}"),
-                position: stream.position_at(stream.find_end_of_line() + 1),
-            });
+            return Err(Diagnostic::new(
+                Code::UnexpectedToken,
+                stream.position_at(stream.find_end_of_line() + 1),
+                &[
+                    UnexpectedTokenContext::Target.to_string(),
+                    "Paragraph end".to_owned(),
+                    format!("{kind2:?}"),
+                ],
+            ));
         }
         _ => {
-            return Err(ParserError::TargetHyperlinkMalformed {
-                position: stream.position_at_cursor(),
-            });
+            return Err(Diagnostic::new(
+                Code::TargetHyperlinkMalformed,
+                stream.position_at_cursor(),
+                &[],
+            ));
         }
     }
     Ok(target)

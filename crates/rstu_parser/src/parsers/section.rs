@@ -1,12 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Jochen Schmaehling <tostmann1@web.de>
 //
 // SPDX-License-Identifier: MIT
+use crate::parsers::paragraph::parse_paragraph;
 use crate::token::TokenKind as TK;
 use crate::token_stream::TokenStream;
-use crate::{parser_errors::ParserError, parsers::paragraph::parse_paragraph};
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
+use rstu_diagnostics::{Code, Diagnostic};
 
-pub fn parse_section_header(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
+pub fn parse_section_header(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     let section = AstNode::new_ref(NodeClass::Section);
 
     let start_position = stream.position_at_cursor();
@@ -31,20 +32,25 @@ pub fn parse_section_header(stream: &mut TokenStream) -> Result<NodeRef, ParserE
     section.push_child(title);
 
     if stream.kind_at_cursor() != TK::Separator {
-        return Err(ParserError::SectionTitleMissingClosingAfterOpening {
-            position: start_position,
-        });
+        return Err(Diagnostic::new(
+            Code::SectionTitleMissingClosing,
+            start_position,
+            &[],
+        ));
     }
     let closing_token = stream.consume();
     let closing_style: String = closing_token.lexeme[..1].to_string();
     let closing_len = closing_token.len();
 
     if let Some(opening_style) = opening_style.filter(|style| style != &closing_style) {
-        return Err(ParserError::SectionTitleUnbalancedStyle {
-            opening_style,
-            closing_style,
-            position: start_position,
-        });
+        return Err(Diagnostic::new(
+            Code::SectionTitleUnbalancedStyle,
+            start_position,
+            &[
+                format!("{:?}", opening_style),
+                format!("{:?}", closing_style),
+            ],
+        ));
     }
 
     section

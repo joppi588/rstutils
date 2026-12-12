@@ -9,6 +9,14 @@ use rstu_parser::token_stream::TokenStream;
 use std::fs;
 use std::path::Path;
 
+fn tokenize_without_diagnostics(input: &str) -> TokenStream {
+    tokenize(
+        input,
+        &ParserConfig::default(),
+        &mut rstu_parser::Diagnostics::default(),
+    )
+}
+
 #[test]
 fn tokenize_ok_mixed_lorem_ipsum_file() {
     let path =
@@ -88,7 +96,7 @@ fn tokenize_ok_mixed_lorem_ipsum_file() {
     ]);
 
     assert_eq!(
-        tokenize(&contents, &ParserConfig::default()).tokens(),
+        tokenize_without_diagnostics(&contents).tokens(),
         expected.tokens()
     );
 }
@@ -128,7 +136,7 @@ fn tokenize_ok_indentation() {
     ]);
 
     assert_eq!(
-        tokenize(&contents, &ParserConfig::default()).tokens(),
+        tokenize_without_diagnostics(&contents).tokens(),
         expected.tokens()
     );
 }
@@ -158,7 +166,7 @@ fn tokenize_ok_indentation_2blanklines() {
     ]);
 
     assert_eq!(
-        tokenize(&contents, &ParserConfig::default()).tokens(),
+        tokenize_without_diagnostics(&contents).tokens(),
         expected.tokens()
     );
 }
@@ -179,7 +187,7 @@ fn tokenize_punctuation_bullet_list() {
     ]);
 
     assert_eq!(
-        tokenize(contents, &ParserConfig::default()).tokens(),
+        tokenize_without_diagnostics(contents).tokens(),
         expected.tokens()
     );
 }
@@ -206,7 +214,7 @@ fn tokenize_block_quote_attribution_marker() {
     ]);
 
     assert_eq!(
-        tokenize(contents, &ParserConfig::default()).tokens(),
+        tokenize_without_diagnostics(contents).tokens(),
         expected.tokens()
     );
 }

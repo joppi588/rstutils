@@ -36,10 +36,11 @@ pub mod token_stream;
 
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 pub use rstu_config::{Config, ParserConfig};
+pub use rstu_diagnostics::{Code, Diagnostic, Diagnostics, Position};
 
 use crate::lexer::tokenize;
 use crate::token::{TokenCategory as TC, TokenKind as TK};
-use parser_errors::ParserError;
+use parser_errors::UnexpectedTokenContext;
 use token_stream::TokenStream;
 
 const TAB_WIDTH: usize = 8;
@@ -77,28 +78,46 @@ fn preprocess_input(input: &str) -> String {
     output
 }
 
-/// Parser implementation:
-/// Lookahead one line -> Decide on element.
-pub fn parse(input: &str) -> Result<NodeRef, ParserError> {
+/// The result of parsing, with no AST when a fatal diagnostic occurred.
+pub struct ParseOutput {
+    /// The complete AST on success; absent after a fatal parse error.
+    pub ast: Option<NodeRef>,
+    /// Fatal error, if any, and all warnings emitted before parsing stopped.
+    pub diagnostics: Diagnostics,
+}
+
+/// Parses an RST document with the default configuration.
+pub fn parse(input: &str) -> ParseOutput {
     parse_with_config(input, &ParserConfig::default())
 }
 
-pub fn parse_with_config(input: &str, config: &ParserConfig) -> Result<NodeRef, ParserError> {
+/// Parses an RST document with explicit configuration.
+pub fn parse_with_config(input: &str, config: &ParserConfig) -> ParseOutput {
     let input = preprocess_input(input);
-    let mut stream = tokenize(&input, &config);
+    let mut diagnostics = Diagnostics::default();
+    let mut stream = tokenize(&input, config, &mut diagnostics);
     let doc = AstNode::new_ref(NodeClass::Document);
 
-    parse_body_element(&mut stream, &doc.clone(), config)?;
+    if let Err(error) = parse_body_element(&mut stream, &doc.clone(), config) {
+        diagnostics.set_error(error);
+        return ParseOutput {
+            ast: None,
+            diagnostics,
+        };
+    }
 
     doc.prune_leading_blankline();
-    Ok(doc)
+    ParseOutput {
+        ast: Some(doc),
+        diagnostics,
+    }
 }
 
 pub fn parse_body_element(
     stream: &mut TokenStream,
     current_parent: &Rc<RefCell<AstNode>>,
     config: &ParserConfig,
-) -> Result<(), ParserError> {
+) -> Result<(), Diagnostic> {
     let mut current_parent = current_parent.clone();
     loop {
         match (stream.kind_at_cursor(), stream.kind_at_nextline()) {
@@ -106,9 +125,11 @@ pub fn parse_body_element(
                 break;
             }
             (TK::Indent, _) => {
-                return Err(ParserError::UnexpectedIndent {
-                    position: stream.position_at_cursor(),
-                });
+                return Err(Diagnostic::new(
+                    Code::UnexpectedIndent,
+                    stream.position_at_cursor(),
+                    &[],
+                ));
             }
             (TK::GTHLineL, _) => {
                 let table = parse_grid_table(stream)?;
@@ -224,12 +245,15 @@ pub fn parse_body_element(
                 current_parent.push_child(attribution);
             }
             (kind, _) if kind.is(TC::PARAGRAPH_END) => {
-                return Err(ParserError::UnexpectedToken {
-                    source: "Dispatcher".to_string(),
-                    expected: "Some content.".to_string(),
-                    found: format!("{:?}", kind),
-                    position: stream.position_at_cursor(),
-                });
+                return Err(Diagnostic::new(
+                    Code::UnexpectedToken,
+                    stream.position_at_cursor(),
+                    &[
+                        UnexpectedTokenContext::Dispatcher.to_string(),
+                        "Some content.".to_string(),
+                        format!("{:?}", kind),
+                    ],
+                ));
             }
             _ => {
                 let paragraph = parse_paragraph(stream)?;
@@ -242,9 +266,17 @@ pub fn parse_body_element(
 
 #[cfg(test)]
 mod tests {
-    use super::{parse, parse_with_config, preprocess_input, ParserConfig, ParserError};
+    use super::{
+        parse, parse_with_config, preprocess_input, Code, NodeRef, ParseOutput, ParserConfig,
+    };
     use crate::token_stream::Position;
     use rstu_ast::AstNode;
+
+    fn ast(output: ParseOutput) -> NodeRef {
+        assert!(output.diagnostics.error.is_none());
+        assert!(output.diagnostics.warnings.is_empty());
+        output.ast.expect("successful parse output has an AST")
+    }
 
     /// GIVEN tabs at different columns, including after a Unicode character
     /// WHEN the input is preprocessed
@@ -285,11 +317,11 @@ mod tests {
     fn parse_preprocesses_input() {
         let input = "Paragraph\ttext  \n\n\tIndented text\t";
         let normalized = "Paragraph       text\n\n        Indented text\n";
-        let expected = AstNode::to_yaml(&parse(normalized).unwrap()).unwrap();
+        let expected = AstNode::to_yaml(&ast(parse(normalized))).unwrap();
 
-        assert_eq!(AstNode::to_yaml(&parse(input).unwrap()).unwrap(), expected);
+        assert_eq!(AstNode::to_yaml(&ast(parse(input))).unwrap(), expected);
         assert_eq!(
-            AstNode::to_yaml(&parse_with_config(input, &ParserConfig::default()).unwrap()).unwrap(),
+            AstNode::to_yaml(&ast(parse_with_config(input, &ParserConfig::default()))).unwrap(),
             expected
         );
     }
@@ -302,8 +334,8 @@ mod tests {
         let input = "Example::\n\n\tfoo\tbar  \n";
         let normalized = "Example::\n\n        foo     bar\n";
         assert_eq!(
-            AstNode::to_yaml(&parse(input).unwrap()).unwrap(),
-            AstNode::to_yaml(&parse(normalized).unwrap()).unwrap()
+            AstNode::to_yaml(&ast(parse(input))).unwrap(),
+            AstNode::to_yaml(&ast(parse(normalized))).unwrap()
         );
     }
 
@@ -312,12 +344,33 @@ mod tests {
     /// THEN the error position uses the normalized column
     #[test]
     fn parse_preprocesses_error_positions() {
-        assert!(matches!(
-            parse("a\t`unclosed"),
-            Err(ParserError::InlineMissingClosing {
-                position: Position { line: 1, column: 9 },
-                ..
-            })
-        ));
+        let output = parse("a\t`unclosed");
+
+        assert!(output.ast.is_none());
+        let error = output
+            .diagnostics
+            .error
+            .expect("unclosed inline markup produces a diagnostic");
+        assert_eq!(error.code, Code::InlineMissingClosing);
+        assert_eq!(error.position, Position { line: 1, column: 9 });
+    }
+
+    #[test]
+    fn parse_failure_preserves_earlier_lexer_warnings() {
+        let config = ParserConfig {
+            indent_grace: 1,
+            ..ParserConfig::default()
+        };
+        let output = parse_with_config("paragraph\n `unclosed", &config);
+
+        assert!(output.ast.is_none());
+        assert_eq!(
+            output.diagnostics.error.as_ref().map(|error| error.code),
+            Some(Code::InlineMissingClosing)
+        );
+        assert_eq!(
+            output.diagnostics.warnings[0].code,
+            Code::RelativeIndentIgnored
+        );
     }
 }

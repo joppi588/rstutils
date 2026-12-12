@@ -3,11 +3,11 @@
 // SPDX-License-Identifier: MIT
 
 use super::{consume_trailing_blank_lines, parse_item_body};
-use crate::parser_errors::ParserError;
 use crate::token::TokenKind as TK;
 use crate::token_stream::{Position, TokenStream};
 use crate::ParserConfig;
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
+use rstu_diagnostics::{Code, Diagnostic};
 use std::debug_assert_matches;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -27,18 +27,15 @@ enum EnumType {
 struct InvalidMarker(String);
 
 impl InvalidMarker {
-    fn at(self, position: Position) -> ParserError {
-        ParserError::ListMarker {
-            marker: self.0,
-            position,
-        }
+    fn at(self, position: Position) -> Diagnostic {
+        Diagnostic::new(Code::ListMarker, position, &[format!("{:?}", self.0)])
     }
 }
 
 pub(crate) fn parse_enumerated_list(
     stream: &mut TokenStream,
     config: &ParserConfig,
-) -> Result<NodeRef, ParserError> {
+) -> Result<NodeRef, Diagnostic> {
     debug_assert_matches!(stream.kind_at_cursor(), TK::EnumeratedListMarker);
 
     let first_position = stream.position_at_cursor();
@@ -243,8 +240,11 @@ mod tests {
     use rstu_ast::NodeClass;
 
     fn list_types(input: &str) -> Vec<String> {
-        parse(input)
-            .unwrap()
+        let output = parse(input);
+        assert!(output.diagnostics.error.is_none());
+        output
+            .ast
+            .expect("successful parse output has an AST")
             .borrow()
             .children
             .iter()

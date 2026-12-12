@@ -5,18 +5,18 @@
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 
 use crate::parse_body_element;
-use crate::parser_errors::ParserError;
 use crate::parsers::lists::parse_field_list;
 use crate::parsers::normalize_name;
 use crate::token::{Token, TokenKind as TK};
 use crate::token_stream::TokenStream;
 use crate::ParserConfig;
+use rstu_diagnostics::Diagnostic;
 use std::debug_assert_matches;
 
 pub(crate) fn parse_directive(
     stream: &mut TokenStream,
     config: &ParserConfig,
-) -> Result<NodeRef, ParserError> {
+) -> Result<NodeRef, Diagnostic> {
     debug_assert_matches!(stream.kind_at_cursor(), TK::Directive);
 
     let mut directive = AstNode::new_ref(NodeClass::Directive);
@@ -98,13 +98,14 @@ fn parse_directive_header(stream: &mut TokenStream, directive: &NodeRef) {
 mod tests {
     use super::parse_directive;
     use crate::lexer::tokenize;
-    use crate::ParserConfig;
+    use crate::{Diagnostics, ParserConfig};
 
     #[test]
     fn parse_substitution_directive_marker() {
         let mut stream = tokenize(
             ".. |name\\ with  spaces| custom:directive:: target\n",
             &ParserConfig::default(),
+            &mut Diagnostics::default(),
         );
         stream.consume(); //synthetic blank line
 

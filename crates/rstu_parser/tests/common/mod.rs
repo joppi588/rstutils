@@ -179,10 +179,15 @@ macro_rules! rst_vs_yaml {
         let rst_contents = std::fs::read_to_string(&rst_path)
             .unwrap_or_else(|_| panic!("failed to read test file: {}", $test_case));
 
-        let parsed = rstu_parser::parse_with_config(&rst_contents, $config)
-            .expect("expected parse to succeed");
+        let parsed = rstu_parser::parse_with_config(&rst_contents, $config);
+        assert!(
+            parsed.diagnostics.error.is_none(),
+            "expected parse to succeed: {:?}",
+            parsed.diagnostics.error
+        );
+        let ast = parsed.ast.expect("successful parse output has an AST");
         let actual_yaml =
-            rstu_ast::AstNode::to_yaml(&parsed).expect("failed to serialize parse output to yaml");
+            rstu_ast::AstNode::to_yaml(&ast).expect("failed to serialize parse output to yaml");
 
         let expected_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("tests/data")
@@ -246,13 +251,17 @@ macro_rules! rst_err {
         let rst_contents = std::fs::read_to_string(&rst_path)
             .unwrap_or_else(|_| panic!("failed to read fixture file: {}", rst_path.display()));
 
-        let error = rstu_parser::parse(&rst_contents)
-            .expect_err("expected parser diagnostic to fail parsing");
+        let output = rstu_parser::parse(&rst_contents);
+        assert!(output.ast.is_none(), "failed parse must not return an AST");
+        let error = output
+            .diagnostics
+            .error
+            .expect("expected parser diagnostic to fail parsing");
         assert!(
-            rstu_parser::parser_errors::ParserErrorKind::from(error.clone()) == $expected_error,
-            "expected error variant {:?}, got {:?}",
+            error.code == $expected_error,
+            "expected error code {}, got {}",
             $expected_error,
-            error
+            error.code
         );
         error
     }};
