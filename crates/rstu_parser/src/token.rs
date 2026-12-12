@@ -415,6 +415,12 @@ pub enum TokenKind {
     Word,
 }
 
+impl std::fmt::Display for TokenKind {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(formatter, "{self:?}")
+    }
+}
+
 #[rustfmt::skip]
 token_kinds!(
         // IMPORTANT:
