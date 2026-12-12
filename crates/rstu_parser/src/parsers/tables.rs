@@ -4,11 +4,11 @@
 
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 
-use crate::parser_errors::ParserError;
 use crate::token::{TokenCategory as TC, TokenKind as TK};
 use crate::token_stream::{Position, TokenStream};
+use rstu_diagnostics::{Code, Diagnostic};
 
-pub(crate) fn parse_simple_table(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
+pub(crate) fn parse_simple_table(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     debug_assert_eq!(stream.kind_at_cursor(), TK::SimpleTableLine2);
     let mut has_title: bool = false;
     let simple_table = AstNode::new_ref(NodeClass::SimpleTable);
@@ -61,7 +61,11 @@ pub(crate) fn parse_simple_table(stream: &mut TokenStream) -> Result<NodeRef, Pa
             (TK::SimpleTableLine2 | TK::Separator, _)
                 if stream.token_at_cursor().lexeme.starts_with('=') =>
             {
-                return Err(ParserError::SimpleTableTooManySeparators { position: position });
+                return Err(Diagnostic::new(
+                    Code::SimpleTableTooManySeparators,
+                    position,
+                    &[],
+                ));
             }
             (TK::Indent | TK::BlankLine, _) => {
                 let indent = stream.consume().lexeme;
@@ -104,14 +108,12 @@ fn parse_row(
     column_boundaries: &[(usize, usize)],
     position: &Position,
     is_title: bool,
-) -> Result<Option<NodeRef>, ParserError> {
+) -> Result<Option<NodeRef>, Diagnostic> {
     let Some(&(base, _)) = column_boundaries.first() else {
         return Ok(None);
     };
     let last = column_boundaries.len() - 1;
-    let mismatch = || ParserError::SimpleTableColumnMismatch {
-        position: *position, // TODO : Return a generic error/None and add the position upstream.
-    };
+    let mismatch = || Diagnostic::new(Code::SimpleTableColumnMismatch, *position, &[]); // TODO : Return None and map to error, add the position upstream.
     let mut texts: Vec<Vec<String>> = vec![Vec::new(); column_boundaries.len()];
 
     for line in content.lines() {
@@ -149,7 +151,7 @@ fn parse_row(
     Ok(Some(row))
 }
 
-pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
+pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     debug_assert_eq!(stream.token_at_cursor().kind, TK::GTHLineL);
     let table = AstNode::new_ref(NodeClass::Table);
     let mut row = AstNode::new_ref(NodeClass::TableRow);
@@ -229,9 +231,11 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Pars
         }
     }
     if !open_cells.is_empty() {
-        return Err(ParserError::GridTableNotFinished {
-            position: stream.position_at_cursor(),
-        });
+        return Err(Diagnostic::new(
+            Code::GridTableNotFinished,
+            stream.position_at_cursor(),
+            &[],
+        ));
     }
     Ok(table)
 }
@@ -250,7 +254,7 @@ fn close_cells(
     col_end: usize,
     position: &Position,
     is_title: bool,
-) -> Result<(), ParserError> {
+) -> Result<(), Diagnostic> {
     let mut result = Ok(());
     open_cells.retain(|cell| {
         let mut cell = cell.borrow_mut();
@@ -269,9 +273,11 @@ fn close_cells(
                     cell.attributes.insert("is_title", is_title);
                 }
                 Some(existing) if existing != is_title.to_string() => {
-                    result = Err(ParserError::GridTableCellInconsistentLine {
-                        position: *position,
-                    });
+                    result = Err(Diagnostic::new(
+                        Code::GridTableCellInconsistentLine,
+                        *position,
+                        &[],
+                    ));
                 }
                 Some(_) => {}
             }
@@ -283,7 +289,7 @@ fn close_cells(
     result
 }
 
-fn cell_content_line(stream: &mut TokenStream, grid_cols: &[usize]) -> Result<String, ParserError> {
+fn cell_content_line(stream: &mut TokenStream, grid_cols: &[usize]) -> Result<String, Diagnostic> {
     let mut text = String::new();
     loop {
         text.push_str(&stream.consume_text_until(&[
@@ -296,9 +302,11 @@ fn cell_content_line(stream: &mut TokenStream, grid_cols: &[usize]) -> Result<St
             TK::NewLine,
         ]));
         if stream.kind_at_cursor() == TK::NewLine {
-            return Err(ParserError::GridTableCellNotClosed {
-                position: stream.position_at_cursor(),
-            });
+            return Err(Diagnostic::new(
+                Code::GridTableCellNotClosed,
+                stream.position_at_cursor(),
+                &[],
+            ));
         }
         if grid_cols.contains(&stream.position_at_cursor().column) {
             break;

@@ -2,6 +2,10 @@
 //
 // SPDX-License-Identifier: MIT
 
+mod catalog;
+
+pub use catalog::Code;
+
 /// Source position; columns count Unicode scalar values.
 ///
 /// The parser's synthetic leading blank line is line zero; user input starts on line one.
@@ -38,5 +42,143 @@ impl Position {
 impl std::fmt::Display for Position {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(formatter, "L{} C{}", self.line, self.column)
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UnexpectedTokenContext {
+    Comment,
+    DefinitionList,
+    Dispatcher,
+    Footnote,
+    HangingIndent,
+    LineBlock,
+    Target,
+}
+
+impl std::fmt::Display for UnexpectedTokenContext {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(match self {
+            Self::Comment => "Comment",
+            Self::DefinitionList => "Definition list",
+            Self::Dispatcher => "Dispatcher",
+            Self::Footnote => "Footnote",
+            Self::HangingIndent => "Hanging Indent",
+            Self::LineBlock => "Line block",
+            Self::Target => "Target",
+        })
+    }
+}
+
+impl std::fmt::Display for Code {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(self.as_str())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Diagnostic {
+    pub position: Position,
+    pub code: Code,
+    pub message: String,
+}
+
+impl Diagnostic {
+    /// Builds a diagnostic and formats its message from the code's template.
+    ///
+    /// `arguments` must match the template associated with `code` and are formatted immediately.
+    pub fn new(code: Code, position: Position, arguments: &[&dyn std::fmt::Display]) -> Self {
+        Self {
+            position,
+            code,
+            message: code.render_message(arguments),
+        }
+    }
+}
+
+impl std::fmt::Display for Diagnostic {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            formatter,
+            "{}: {}: {}",
+            self.position, self.code, self.message
+        )
+    }
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Diagnostics {
+    /// The first fatal parser error, if parsing stopped early.
+    pub error: Option<Diagnostic>,
+    /// Non-fatal diagnostics collected before parsing completed or stopped.
+    pub warnings: Vec<Diagnostic>,
+}
+
+impl Diagnostics {
+    pub fn set_error(&mut self, error: Diagnostic) {
+        assert!(error.code.is_error(), "error field requires an error code");
+        self.error = Some(error);
+    }
+
+    pub fn push_warning(&mut self, warning: Diagnostic) {
+        assert!(
+            !warning.code.is_error(),
+            "warning list requires a warning code"
+        );
+        self.warnings.push(warning);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Code, Diagnostic, Diagnostics, Position, UnexpectedTokenContext};
+
+    #[test]
+    fn diagnostic_displays_position_code_and_message() {
+        let diagnostic = Diagnostic::new(
+            Code::UnexpectedToken,
+            Position { line: 2, column: 4 },
+            &[&UnexpectedTokenContext::Comment, &"row", &"text"],
+        );
+
+        assert_eq!(
+            diagnostic.to_string(),
+            "L2 C4: E024: (Comment) Expected row, found text"
+        );
+    }
+
+    #[test]
+    fn diagnostic_formats_arguments_of_different_types() {
+        let diagnostic = Diagnostic::new(
+            Code::UnexpectedToken,
+            Position::default(),
+            &[&UnexpectedTokenContext::DefinitionList, &"item", &42],
+        );
+
+        assert_eq!(
+            diagnostic.message,
+            "(Definition list) Expected item, found 42"
+        );
+    }
+
+    #[test]
+    fn diagnostics_hold_one_error_and_multiple_warnings() {
+        let mut diagnostics = Diagnostics::default();
+        diagnostics.push_warning(Diagnostic::new(
+            Code::RelativeIndentIgnored,
+            Position::default(),
+            &[&2],
+        ));
+        diagnostics.set_error(Diagnostic::new(
+            Code::UnexpectedIndent,
+            Position::default(),
+            &[],
+        ));
+
+        assert_eq!(diagnostics.warnings.len(), 1);
+        assert_eq!(
+            diagnostics.error.as_ref().unwrap().code,
+            Code::UnexpectedIndent
+        );
     }
 }

@@ -4,17 +4,17 @@
 
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 
-use crate::parser_errors::ParserError;
 use crate::parsers::block::parse_block;
 use crate::token::TokenKind as TK;
 use crate::token_stream::TokenStream;
 use crate::ParserConfig;
+use rstu_diagnostics::{Code, Diagnostic};
 use std::debug_assert_matches;
 
 pub(crate) fn parse_block_quote(
     stream: &mut TokenStream,
     config: &ParserConfig,
-) -> Result<NodeRef, ParserError> {
+) -> Result<NodeRef, Diagnostic> {
     debug_assert_matches!(stream.kind_at_cursor(), TK::BlankLine);
     let block = AstNode::new_ref(NodeClass::BlockQuote);
     block.push_blank_lines(stream.consume().len());
@@ -23,10 +23,11 @@ pub(crate) fn parse_block_quote(
         stream.kind_at_cursor(),
         TK::BlankLine | TK::Dedent | TK::EoF
     ) {
-        return Err(ParserError::MissingFinalBlankLine {
-            entity: "Block quote".to_owned(),
-            position: stream.position_at_cursor(),
-        });
+        return Err(Diagnostic::new(
+            Code::MissingFinalBlankLine,
+            stream.position_at_cursor(),
+            &[&"Block quote"],
+        ));
     }
     Ok(block)
 }

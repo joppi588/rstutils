@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 use rstest::rstest;
-use rstu_parser::parser_errors::ParserErrorKind as PE;
+use rstu_parser::Code as PE;
 #[path = "common/mod.rs"]
 mod test_parser;
 use test_parser::rst_err;

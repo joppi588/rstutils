@@ -4,7 +4,7 @@
 
 use rstest::rstest;
 use rstu_parser::parse;
-use rstu_parser::parser_errors::ParserErrorKind as PE;
+use rstu_parser::Code as PE;
 #[path = "common/mod.rs"]
 mod test_parser;
 use test_parser::rst_err;
@@ -23,13 +23,23 @@ fn ok_doctest_blocks(#[case] test_case: &str) {
 #[case("text >>> more\n")]
 #[case("text\n>>> not a doctest\n")]
 fn ok_doctest_marker_without_blank_line_is_paragraph_text(#[case] source: &str) {
-    let yaml = rstu_ast::AstNode::to_yaml(&parse(source).unwrap()).unwrap();
+    let yaml = rstu_ast::AstNode::to_yaml(
+        &parse(source)
+            .ast
+            .expect("successful parse output has an AST"),
+    )
+    .unwrap();
     assert!(!yaml.contains("DoctestBlock"), "{yaml}");
 }
 
 #[test]
 fn ok_doctest_block_at_eof_without_blank_line() {
-    let yaml = rstu_ast::AstNode::to_yaml(&parse("Text.\n\n>>> 1 + 1\n2").unwrap()).unwrap();
+    let yaml = rstu_ast::AstNode::to_yaml(
+        &parse("Text.\n\n>>> 1 + 1\n2")
+            .ast
+            .expect("successful parse output has an AST"),
+    )
+    .unwrap();
     assert!(yaml.contains("DoctestBlock"), "{yaml}");
 }
 

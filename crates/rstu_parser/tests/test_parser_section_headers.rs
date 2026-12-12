@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 use rstest::rstest;
-use rstu_parser::parser_errors::ParserErrorKind as PE;
+use rstu_parser::Code as PE;
 
 #[path = "common/mod.rs"]
 mod test_parser;
@@ -48,9 +48,9 @@ fn ok_section_headers(#[case] test_case: &str) {
 }
 
 #[rstest]
-#[case::sh08("section_headers_08", PE::SectionTitleMissingClosingAfterOpening)]
-#[case::sh09("section_headers_09", PE::SectionTitleMissingClosingAfterOpening)]
-#[case::sh10("section_headers_10", PE::SectionTitleMissingClosingAfterOpening)]
+#[case::sh08("section_headers_08", PE::SectionTitleMissingClosing)]
+#[case::sh09("section_headers_09", PE::SectionTitleMissingClosing)]
+#[case::sh10("section_headers_10", PE::SectionTitleMissingClosing)]
 #[case::sh12("section_headers_12", PE::SectionTitleUnbalancedStyle)]
 #[case::sh22("section_headers_22", PE::ListEnd)]
 #[case::sh29b("section_headers_29b", PE::MissingFinalBlankLine)]

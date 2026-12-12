@@ -5,16 +5,16 @@
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 
 use super::with_hanging_indent;
-use crate::parser_errors::ParserError;
 use crate::parsers::paragraph::parse_paragraph;
 use crate::token::TokenKind as TK;
 use crate::token_stream::TokenStream;
+use rstu_diagnostics::{Code, Diagnostic, UnexpectedTokenContext};
 use std::debug_assert_matches;
 
 pub(crate) fn parse_line_block(
     stream: &mut TokenStream,
     indent: usize,
-) -> Result<NodeRef, ParserError> {
+) -> Result<NodeRef, Diagnostic> {
     debug_assert_matches!(
         stream.kind_at_cursor(),
         TK::LineBlock | TK::LineBlockBlankLine
@@ -54,13 +54,15 @@ pub(crate) fn parse_line_block(
                     | TK::Dedent
                     | TK::EoF => parse_paragraph(stream)?,
                     kind => {
-                        return Err(ParserError::UnexpectedToken {
-                            source: "Line block".to_string(),
-                            expected: "Indent, Dedent, Blankline, LineBlock, LineBlockBlankLine"
-                                .to_owned(),
-                            found: format!("{:?}", kind),
-                            position: stream.position_at(stream.find_end_of_line() + 1),
-                        });
+                        return Err(Diagnostic::new(
+                            Code::UnexpectedToken,
+                            stream.position_at(stream.find_end_of_line() + 1),
+                            &[
+                                &UnexpectedTokenContext::LineBlock,
+                                &"Indent, Dedent, Blankline, LineBlock, LineBlockBlankLine",
+                                &kind,
+                            ],
+                        ));
                     }
                 };
                 line.push_child(paragraph);
@@ -81,10 +83,11 @@ pub(crate) fn parse_line_block(
             TK::BlankLine | TK::Dedent | TK::EoF
         )
     {
-        return Err(ParserError::MissingFinalBlankLine {
-            entity: "Line Block".to_owned(),
-            position: stream.position_at_cursor(),
-        });
+        return Err(Diagnostic::new(
+            Code::MissingFinalBlankLine,
+            stream.position_at_cursor(),
+            &[&"Line Block"],
+        ));
     }
 
     Ok(block)

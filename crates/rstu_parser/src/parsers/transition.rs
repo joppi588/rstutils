@@ -2,12 +2,12 @@
 //
 // SPDX-License-Identifier: MIT
 
-use crate::parser_errors::ParserError;
 use crate::token::TokenKind as TK;
 use crate::token_stream::TokenStream;
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
+use rstu_diagnostics::Diagnostic;
 
-pub(crate) fn parse_transition(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
+pub(crate) fn parse_transition(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     debug_assert_eq!(stream.kind_at_cursor(), TK::Separator);
     let marker = stream.consume();
     let transition = AstNode::new_ref(NodeClass::Transition);
