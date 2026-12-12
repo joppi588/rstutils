@@ -26,10 +26,10 @@ fn ok_block_quote(#[case] test_case: &str) {
 }
 
 #[rstest]
-#[case::b02("block_quote_02", PE::UnexpectedIndentError)]
-#[case::b03("block_quote_03", PE::MissingFinalBlankLineError)]
+#[case::b02("block_quote_02", PE::UnexpectedIndent)]
+#[case::b03("block_quote_03", PE::MissingFinalBlankLine)]
 #[case::b11("block_quote_11", PE::UnexpectedToken)] // TODO: This shall trigger an unexpected indent error
-#[case::b13("block_quote_13", PE::MissingFinalBlankLineError)] // TODO: This shall trigger an unexpected indent error
+#[case::b13("block_quote_13", PE::MissingFinalBlankLine)] // TODO: This shall trigger an unexpected indent error
 fn err_block_quote(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("block_quotes", test_case, expected_error);
 }

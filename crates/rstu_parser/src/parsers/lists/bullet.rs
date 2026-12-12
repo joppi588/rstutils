@@ -26,7 +26,7 @@ pub(crate) fn parse_bullet_list(
         item.with_attr("marker", marker_token.lexeme.clone());
         if let Some(existing_marker) = &marker {
             if existing_marker != &marker_token.lexeme {
-                return Err(ParserError::ListStyleError {
+                return Err(ParserError::ListStyle {
                     marker: existing_marker.clone(),
                     conflicting_marker: marker_token.lexeme,
                     position,

@@ -52,8 +52,8 @@ fn ok_section_headers(#[case] test_case: &str) {
 #[case::sh09("section_headers_09", PE::SectionTitleMissingClosingAfterOpening)]
 #[case::sh10("section_headers_10", PE::SectionTitleMissingClosingAfterOpening)]
 #[case::sh12("section_headers_12", PE::SectionTitleUnbalancedStyle)]
-#[case::sh22("section_headers_22", PE::ListEndError)]
-#[case::sh29b("section_headers_29b", PE::MissingFinalBlankLineError)]
+#[case::sh22("section_headers_22", PE::ListEnd)]
+#[case::sh29b("section_headers_29b", PE::MissingFinalBlankLine)]
 #[case::sh32("section_headers_32", PE::SectionTitleUnbalancedStyle)]
 #[case::sh33("section_headers_33", PE::UnexpectedToken)] // TODO: Correct interpretetation as comment??
 fn err_section_headers(#[case] test_case: &str, #[case] expected_error: PE) {

@@ -106,7 +106,7 @@ pub fn parse_body_element(
                 break;
             }
             (TK::Indent, _) => {
-                return Err(ParserError::UnexpectedIndentError {
+                return Err(ParserError::UnexpectedIndent {
                     position: stream.position_at_cursor(),
                 });
             }

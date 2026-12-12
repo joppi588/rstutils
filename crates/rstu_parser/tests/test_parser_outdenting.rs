@@ -19,7 +19,7 @@ fn ok_outdenting(#[case] test_case: &str) {
 }
 
 #[rstest]
-#[case::o03("outdenting_03", PE::MissingFinalBlankLineError)]
+#[case::o03("outdenting_03", PE::MissingFinalBlankLine)]
 fn err_outdenting(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("outdenting", test_case, expected_error);
 }

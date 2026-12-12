@@ -81,7 +81,7 @@ pub(crate) fn parse_line_block(
             TK::BlankLine | TK::Dedent | TK::EoF
         )
     {
-        return Err(ParserError::MissingFinalBlankLineError {
+        return Err(ParserError::MissingFinalBlankLine {
             entity: "Line Block".to_owned(),
             position: stream.position_at_cursor(),
         });

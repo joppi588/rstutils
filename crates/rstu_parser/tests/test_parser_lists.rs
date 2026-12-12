@@ -25,9 +25,9 @@ fn ok_bullet_list(#[case] test_case: &str) {
 }
 
 #[rstest]
-#[case::b05("bullet_05", PE::ListStyleError)]
-#[case::b06("bullet_06", PE::ListEndError)]
-#[case::b08("bullet_08", PE::ListEndError)]
+#[case::b05("bullet_05", PE::ListStyle)]
+#[case::b06("bullet_06", PE::ListEnd)]
+#[case::b08("bullet_08", PE::ListEnd)]
 fn err_bullet_list(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("lists/bullet_list", test_case, expected_error);
 }
@@ -52,9 +52,9 @@ fn ok_definition_list(#[case] test_case: &str) {
 }
 
 #[rstest]
-#[case::d02("definition_02", PE::MissingFinalBlankLineError)]
-#[case::d04("definition_04", PE::UnexpectedIndentError)]
-#[case::d07("definition_07", PE::MissingFinalBlankLineError)]
+#[case::d02("definition_02", PE::MissingFinalBlankLine)]
+#[case::d04("definition_04", PE::UnexpectedIndent)]
+#[case::d07("definition_07", PE::MissingFinalBlankLine)]
 #[case::d12("definition_12", PE::InlineMissingClosing)]
 fn err_definition_list(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("lists/definition_list", test_case, expected_error);
@@ -80,7 +80,7 @@ fn ok_enumerated_list(#[case] test_case: &str) {
 }
 
 #[rstest]
-#[case::e14("14_unindented_enumerated_continuation", PE::ListEndError)]
+#[case::e14("14_unindented_enumerated_continuation", PE::ListEnd)]
 fn err_enumerated_list(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("lists/enumerated_list", test_case, expected_error);
 }
@@ -126,8 +126,8 @@ fn ok_field_list(#[case] test_case: &str) {
 }
 
 #[rstest]
-#[case::f10("10_empty_item_no_blank", PE::ListEndError)]
-#[case::f11("11_list_end_no_blank", PE::ListEndError)]
+#[case::f10("10_empty_item_no_blank", PE::ListEnd)]
+#[case::f11("11_list_end_no_blank", PE::ListEnd)]
 fn err_field_list(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("lists/field_list", test_case, expected_error);
 }

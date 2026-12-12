@@ -46,7 +46,7 @@ pub(crate) fn parse_option_list(
             text.push_str(&token.lexeme);
             stream.consume();
         }
-        let option_group = parse_option_group(&text).map_err(|error| ParserError::OptionError {
+        let option_group = parse_option_group(&text).map_err(|error| ParserError::Option {
             position: position.advance(&text[..error.offset]),
             text: error.text,
         })?;
