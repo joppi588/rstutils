@@ -415,6 +415,12 @@ pub enum TokenKind {
     Word,
 }
 
+impl std::fmt::Display for TokenKind {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(formatter, "{self:?}")
+    }
+}
+
 #[rustfmt::skip]
 token_kinds!(
         // IMPORTANT:
@@ -536,6 +542,13 @@ impl TokenKind {
 mod tests {
     use super::{Token, TokenCategory as TC, TokenKind as TK, IANA_URI_SCHEMES};
     use rstest::rstest;
+
+    #[test]
+    fn token_kind_displays_variant_name() {
+        assert_eq!(TK::Word.to_string(), "Word");
+        assert_eq!(TK::EoF.to_string(), "EoF");
+        assert_eq!(TK::HyperlinkTargetQuote.to_string(), "HyperlinkTargetQuote");
+    }
 
     #[rstest]
     #[case("\n>>> x")]
