@@ -47,8 +47,8 @@ pub fn parse_section_header(stream: &mut TokenStream) -> Result<NodeRef, Diagnos
             Code::SectionTitleUnbalancedStyle,
             start_position,
             &[
-                format!("{:?}", opening_style),
-                format!("{:?}", closing_style),
+                &format_args!("{:?}", opening_style),
+                &format_args!("{:?}", closing_style),
             ],
         ));
     }

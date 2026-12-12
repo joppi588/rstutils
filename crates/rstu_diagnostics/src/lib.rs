@@ -92,7 +92,7 @@ macro_rules! diagnostic_catalog {
                 }
             }
 
-            fn render_message(self, arguments: &[String]) -> String {
+            fn render_message(self, arguments: &[&dyn std::fmt::Display]) -> String {
                 match self {
                     $(Self::$variant => {
                         let [$($argument),*] = arguments else {
@@ -151,8 +151,8 @@ pub struct Diagnostic {
 impl Diagnostic {
     /// Builds a diagnostic and formats its message from the code's template.
     ///
-    /// `arguments` must match the template associated with `code`.
-    pub fn new(code: Code, position: Position, arguments: &[String]) -> Self {
+    /// `arguments` must match the template associated with `code` and are formatted immediately.
+    pub fn new(code: Code, position: Position, arguments: &[&dyn std::fmt::Display]) -> Self {
         Self {
             position,
             code,
@@ -196,14 +196,14 @@ impl Diagnostics {
 
 #[cfg(test)]
 mod tests {
-    use super::{Code, Diagnostic, Diagnostics, Position};
+    use super::{Code, Diagnostic, Diagnostics, Position, UnexpectedTokenContext};
 
     #[test]
     fn diagnostic_displays_position_code_and_message() {
         let diagnostic = Diagnostic::new(
             Code::UnexpectedToken,
             Position { line: 2, column: 4 },
-            &["table".into(), "row".into(), "text".into()],
+            &[&"table", &"row", &"text"],
         );
 
         assert_eq!(
@@ -213,12 +213,26 @@ mod tests {
     }
 
     #[test]
+    fn diagnostic_formats_arguments_of_different_types() {
+        let diagnostic = Diagnostic::new(
+            Code::UnexpectedToken,
+            Position::default(),
+            &[&UnexpectedTokenContext::DefinitionList, &"item", &42],
+        );
+
+        assert_eq!(
+            diagnostic.message,
+            "Definition list: Expected item, found 42"
+        );
+    }
+
+    #[test]
     fn diagnostics_hold_one_error_and_multiple_warnings() {
         let mut diagnostics = Diagnostics::default();
         diagnostics.push_warning(Diagnostic::new(
             Code::RelativeIndentIgnored,
             Position::default(),
-            &["2".into()],
+            &[&2],
         ));
         diagnostics.set_error(Diagnostic::new(
             Code::UnexpectedIndent,

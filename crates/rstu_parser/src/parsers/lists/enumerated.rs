@@ -28,7 +28,7 @@ struct InvalidMarker(String);
 
 impl InvalidMarker {
     fn at(self, position: Position) -> Diagnostic {
-        Diagnostic::new(Code::ListMarker, position, &[format!("{:?}", self.0)])
+        Diagnostic::new(Code::ListMarker, position, &[&format_args!("{:?}", self.0)])
     }
 }
 

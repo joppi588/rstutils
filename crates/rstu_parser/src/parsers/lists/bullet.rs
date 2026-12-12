@@ -30,8 +30,8 @@ pub(crate) fn parse_bullet_list(
                     Code::ListStyle,
                     position,
                     &[
-                        format!("{:?}", existing_marker),
-                        format!("{:?}", marker_token.lexeme),
+                        &format_args!("{:?}", existing_marker),
+                        &format_args!("{:?}", marker_token.lexeme),
                     ],
                 ));
             }

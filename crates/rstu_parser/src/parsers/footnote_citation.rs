@@ -47,9 +47,9 @@ fn parse_note(
                 Code::UnexpectedToken,
                 stream.position_at(index_next_line),
                 &[
-                    UnexpectedTokenContext::Footnote.to_string(),
-                    format!("Indent, Blankline or {:?}", token_kind),
-                    format!("{:?}", kind),
+                    &UnexpectedTokenContext::Footnote,
+                    &format_args!("Indent, Blankline or {:?}", token_kind),
+                    &format_args!("{:?}", kind),
                 ],
             ));
         }

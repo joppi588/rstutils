@@ -55,7 +55,7 @@ pub(crate) fn parse_interpreted_or_ref(stream: &mut TokenStream) -> Result<NodeR
             return Err(Diagnostic::new(
                 Code::InlineMissingClosing,
                 position,
-                &["interpreted text or reference".to_owned()],
+                &[&"interpreted text or reference"],
             ));
         }
     };
@@ -91,7 +91,7 @@ pub(crate) fn parse_prefix_role(stream: &mut TokenStream) -> Result<NodeRef, Dia
             return Err(Diagnostic::new(
                 Code::InlineMissingClosing,
                 position_start,
-                &[format!("{:?}", token.kind)],
+                &[&format_args!("{:?}", token.kind)],
             ));
         }
     }
@@ -115,7 +115,7 @@ pub(crate) fn parse_strong(stream: &mut TokenStream) -> Result<NodeRef, Diagnost
         return Err(Diagnostic::new(
             Code::InlineMissingClosing,
             position,
-            &[format!("{:?}", TK::StrongStart)],
+            &[&format_args!("{:?}", TK::StrongStart)],
         ));
     }
     Ok(AstNode::new_ref(NodeClass::Strong).with_attr("text", text))
@@ -132,7 +132,7 @@ pub(crate) fn parse_emphasis(stream: &mut TokenStream) -> Result<NodeRef, Diagno
         return Err(Diagnostic::new(
             Code::InlineMissingClosing,
             position,
-            &[format!("{:?}", TK::EmphasisStart)],
+            &[&format_args!("{:?}", TK::EmphasisStart)],
         ));
     }
     Ok(AstNode::new_ref(NodeClass::Emphasis).with_attr("text", text))
@@ -157,7 +157,7 @@ pub(crate) fn parse_inline_literal(stream: &mut TokenStream) -> Result<NodeRef, 
         return Err(Diagnostic::new(
             Code::InlineMissingClosing,
             position,
-            &[format!("{:?}", TK::InlineLiteralStart)],
+            &[&format_args!("{:?}", TK::InlineLiteralStart)],
         ));
     }
     Ok(AstNode::new_ref(NodeClass::Literal).with_attr("text", text))

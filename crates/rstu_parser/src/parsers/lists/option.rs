@@ -50,7 +50,7 @@ pub(crate) fn parse_option_list(
             Diagnostic::new(
                 Code::InvalidOption,
                 position.advance(&text[..error.offset]),
-                &[format!("{:?}", error.text)],
+                &[&format_args!("{:?}", error.text)],
             )
         })?;
         option_item.push_child(option_group);

@@ -58,9 +58,9 @@ where
                 Code::UnexpectedToken,
                 stream.position_at_cursor(),
                 &[
-                    UnexpectedTokenContext::HangingIndent.to_string(),
-                    "Dedent".to_string(),
-                    format!("{:?}", dedent.kind),
+                    &UnexpectedTokenContext::HangingIndent,
+                    &"Dedent",
+                    &format_args!("{:?}", dedent.kind),
                 ],
             ));
         } else if dedent.len() > indent {
@@ -69,7 +69,7 @@ where
             return Err(Diagnostic::new(
                 Code::DedentTooSmall,
                 stream.position_at_cursor(),
-                &[dedent.len().to_string(), indent.to_string()],
+                &[&dedent.len(), &indent],
             ));
         } else {
             stream.consume();

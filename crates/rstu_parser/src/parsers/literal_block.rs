@@ -97,7 +97,7 @@ fn set_text_indented_content(stream: &mut TokenStream, block: &NodeRef) -> Resul
         return Err(Diagnostic::new(
             Code::MissingFinalBlankLine,
             stream.position_at_cursor(),
-            &["Literal block".to_owned()],
+            &[&"Literal block"],
         ));
     }
     block.with_attr("text", text);
@@ -152,7 +152,7 @@ fn check_quoted_marker(
         return Err(Diagnostic::new(
             Code::LiteralBlockInvalidQuoteMarker,
             position,
-            &[format!("{:?}", candidate)],
+            &[&format_args!("{:?}", candidate)],
         ));
     }
 
@@ -160,7 +160,10 @@ fn check_quoted_marker(
         return Err(Diagnostic::new(
             Code::LiteralBlockInconsistentQuoteMarker,
             position,
-            &[format!("{:?}", expected), format!("{:?}", candidate)],
+            &[
+                &format_args!("{:?}", expected),
+                &format_args!("{:?}", candidate),
+            ],
         ));
     }
 

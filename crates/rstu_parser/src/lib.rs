@@ -253,9 +253,9 @@ pub fn parse_body_element(
                     Code::UnexpectedToken,
                     stream.position_at_cursor(),
                     &[
-                        UnexpectedTokenContext::Dispatcher.to_string(),
-                        "Some content.".to_string(),
-                        format!("{:?}", kind),
+                        &UnexpectedTokenContext::Dispatcher,
+                        &"Some content.",
+                        &format_args!("{:?}", kind),
                     ],
                 ));
             }

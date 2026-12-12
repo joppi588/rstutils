@@ -37,7 +37,7 @@ pub(crate) fn parse_definition_list(
     Err(Diagnostic::new(
         Code::MissingFinalBlankLine,
         stream.position_at_cursor(),
-        &["Definition list".to_owned()],
+        &[&"Definition list"],
     ))
 }
 
@@ -92,9 +92,9 @@ fn parse_term_or_classifier(stream: &mut TokenStream, node: &NodeRef) -> Result<
                 Code::UnexpectedToken,
                 stream.position_at_cursor(),
                 &[
-                    UnexpectedTokenContext::DefinitionList.to_string(),
-                    "Plain text, bullet list marker, unumerated list marker or field".to_owned(),
-                    format!("{kind:?}"),
+                    &UnexpectedTokenContext::DefinitionList,
+                    &"Plain text, bullet list marker, unumerated list marker or field",
+                    &format_args!("{kind:?}"),
                 ],
             ));
         }
