@@ -47,7 +47,7 @@ fn ok_consistent_quoted_literal_markers() {
     for marker in "!#$%&'()*+,-./:;<=>?@[\\]^_`{|}~".chars() {
         let source = format!("A paragraph::\n\n{marker}first\n{marker}second\n\n");
         assert!(
-            parse(&source).ast.is_some(),
+            parse(&source).diagnostics.error.is_none(),
             "marker {marker:?} should be accepted"
         );
     }
