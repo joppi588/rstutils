@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 use clap::{Parser, Subcommand, ValueEnum};
+use std::io::Read;
 
 #[derive(Parser, Debug)]
 #[command(name = "rstu")]
@@ -19,7 +20,10 @@ struct Cli {
 enum Commands {
     Version,
     Check {
+        #[arg(allow_hyphen_values = true)]
         file: String,
+        #[arg(long, value_enum, default_value = "text")]
+        output: CheckOutputFormat,
     },
     Format {
         file: String,
@@ -41,6 +45,66 @@ enum OutputFormat {
     YAML,
 }
 
+#[derive(Clone, Debug, ValueEnum)]
+enum CheckOutputFormat {
+    Text,
+    Json,
+}
+
+fn check(file: &str, output: CheckOutputFormat) -> i32 {
+    let input = if file == "-" {
+        let mut input = String::new();
+        std::io::stdin().read_to_string(&mut input).map(|_| input)
+    } else {
+        std::fs::read_to_string(file)
+    };
+    let input = match input {
+        Ok(input) => input,
+        Err(error) => {
+            eprintln!("error: cannot read {file}: {error}");
+            return 2;
+        }
+    };
+
+    let parsed = rstu_parser::parse(&input);
+    let diagnostics = parsed
+        .diagnostics
+        .warnings
+        .iter()
+        .map(|warning| ("warning", warning))
+        .chain(
+            parsed
+                .diagnostics
+                .error
+                .iter()
+                .map(|error| ("error", error)),
+        );
+
+    match output {
+        CheckOutputFormat::Text => {
+            for (severity, diagnostic) in diagnostics {
+                println!("{severity}: {file}: {diagnostic}");
+            }
+        }
+        CheckOutputFormat::Json => {
+            let diagnostics: Vec<_> = diagnostics
+                .map(|(severity, diagnostic)| {
+                    serde_json::json!({
+                        "severity": severity,
+                        "code": diagnostic.code.as_str(),
+                        "message": diagnostic.message,
+                        "line": diagnostic.position.line,
+                        "column": diagnostic.position.column,
+                    })
+                })
+                .collect();
+            println!("{}", serde_json::json!({ "diagnostics": diagnostics }));
+        }
+    }
+
+    i32::from(parsed.diagnostics.error.is_some())
+}
+
 fn main() {
     let cli = Cli::parse();
 
@@ -56,8 +120,8 @@ fn main() {
         Commands::Version => {
             println!("rstu {}", env!("CARGO_PKG_VERSION"));
         }
-        Commands::Check { file } => {
-            println!("Subcommand check, option file={file}");
+        Commands::Check { file, output } => {
+            std::process::exit(check(&file, output));
         }
         Commands::Format { file, output } => {
             let option_value = output
