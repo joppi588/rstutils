@@ -143,7 +143,7 @@ mod tests {
 
         assert_eq!(
             diagnostic.to_string(),
-            "L2 C4: E024: Comment: Expected row, found text"
+            "L2 C4: E024: (Comment) Expected row, found text"
         );
     }
 
@@ -157,7 +157,7 @@ mod tests {
 
         assert_eq!(
             diagnostic.message,
-            "Definition list: Expected item, found 42"
+            "(Definition list) Expected item, found 42"
         );
     }
 

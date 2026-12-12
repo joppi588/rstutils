@@ -66,7 +66,7 @@ diagnostic_catalog! {
     error TargetMissingClosing = "E021" [markup] => "Target ({markup}) is not closed.",
     error TargetHyperlinkMalformed = "E022" [] => "Malformed hyperlink target.",
     error UnexpectedIndent = "E023" [] => "Unexpected indentation",
-    error UnexpectedToken = "E024" [context, expected, found] => "{context}: Expected {expected}, found {found}",
+    error UnexpectedToken = "E024" [context, expected, found] => "({context}) Expected {expected}, found {found}",
     warning RelativeIndentIgnored = "W001" [amount] => "Ignoring relative indent of {amount}",
     warning RelativeDedentIgnored = "W002" [amount] => "Ignoring relative dedent of {amount}",
 }
