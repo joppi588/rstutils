@@ -75,7 +75,7 @@ pub fn line_at<'a>(lines: &'a [&'a str], line_number: usize) -> &'a str {
 }
 
 #[allow(dead_code)]
-pub fn tokenize_without_diagnostics(input: &str) -> TokenStream {
+pub fn tokenize_with_defaults(input: &str) -> TokenStream {
     tokenize(
         input,
         &ParserConfig::default(),

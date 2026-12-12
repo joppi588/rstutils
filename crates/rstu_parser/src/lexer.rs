@@ -103,7 +103,7 @@ pub fn tokenize(input: &str, config: &ParserConfig, diagnostics: &mut Diagnostic
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::test_common::tokenize_without_diagnostics;
+    use crate::test_common::tokenize_with_defaults;
     use crate::token_stream::TokenStream;
 
     #[test]
@@ -146,10 +146,7 @@ mod tests {
             (TK::EoF, ""),
         ]);
 
-        assert_eq!(
-            tokenize_without_diagnostics(input).tokens(),
-            expected.tokens()
-        );
+        assert_eq!(tokenize_with_defaults(input).tokens(), expected.tokens());
     }
 
     #[test]
@@ -169,10 +166,7 @@ mod tests {
             (TK::EoF, ""),
         ]);
 
-        assert_eq!(
-            tokenize_without_diagnostics(input).tokens(),
-            expected.tokens()
-        );
+        assert_eq!(tokenize_with_defaults(input).tokens(), expected.tokens());
     }
 
     #[test]
@@ -187,15 +181,12 @@ mod tests {
             (TK::EoF, ""),
         ]);
 
-        assert_eq!(
-            tokenize_without_diagnostics(input).tokens(),
-            expected.tokens()
-        );
+        assert_eq!(tokenize_with_defaults(input).tokens(), expected.tokens());
     }
 
     #[test]
     fn tokenize_grid_table_boundaries() {
-        let tokens = tokenize_without_diagnostics("+---+---+\n| a | b |\n+===+===+\n");
+        let tokens = tokenize_with_defaults("+---+---+\n| a | b |\n+===+===+\n");
         let boundary_kinds = tokens
             .tokens()
             .iter()
@@ -244,10 +235,7 @@ mod tests {
             (TK::EoF, ""),
         ]);
 
-        assert_eq!(
-            tokenize_without_diagnostics(input).tokens(),
-            expected.tokens()
-        );
+        assert_eq!(tokenize_with_defaults(input).tokens(), expected.tokens());
     }
 
     #[test]
@@ -266,14 +254,11 @@ mod tests {
             (TK::EoF, ""),
         ]);
 
-        assert_eq!(
-            tokenize_without_diagnostics(input).tokens(),
-            expected.tokens()
-        );
+        assert_eq!(tokenize_with_defaults(input).tokens(), expected.tokens());
     }
 
     fn located(input: &str) -> Vec<(TK, usize, usize)> {
-        let stream = tokenize_without_diagnostics(input);
+        let stream = tokenize_with_defaults(input);
         stream
             .tokens()
             .iter()

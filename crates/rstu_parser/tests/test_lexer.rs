@@ -9,7 +9,7 @@ use std::path::Path;
 #[path = "common/mod.rs"]
 mod test_common;
 
-use test_common::tokenize_without_diagnostics;
+use test_common::tokenize_with_defaults;
 
 #[test]
 fn tokenize_ok_mixed_lorem_ipsum_file() {
@@ -90,7 +90,7 @@ fn tokenize_ok_mixed_lorem_ipsum_file() {
     ]);
 
     assert_eq!(
-        tokenize_without_diagnostics(&contents).tokens(),
+        tokenize_with_defaults(&contents).tokens(),
         expected.tokens()
     );
 }
@@ -130,7 +130,7 @@ fn tokenize_ok_indentation() {
     ]);
 
     assert_eq!(
-        tokenize_without_diagnostics(&contents).tokens(),
+        tokenize_with_defaults(&contents).tokens(),
         expected.tokens()
     );
 }
@@ -160,7 +160,7 @@ fn tokenize_ok_indentation_2blanklines() {
     ]);
 
     assert_eq!(
-        tokenize_without_diagnostics(&contents).tokens(),
+        tokenize_with_defaults(&contents).tokens(),
         expected.tokens()
     );
 }
@@ -180,10 +180,7 @@ fn tokenize_punctuation_bullet_list() {
         (TK::EoF, ""),
     ]);
 
-    assert_eq!(
-        tokenize_without_diagnostics(contents).tokens(),
-        expected.tokens()
-    );
+    assert_eq!(tokenize_with_defaults(contents).tokens(), expected.tokens());
 }
 
 #[test]
@@ -207,8 +204,5 @@ fn tokenize_block_quote_attribution_marker() {
         (TK::EoF, ""),
     ]);
 
-    assert_eq!(
-        tokenize_without_diagnostics(contents).tokens(),
-        expected.tokens()
-    );
+    assert_eq!(tokenize_with_defaults(contents).tokens(), expected.tokens());
 }
