@@ -4,12 +4,12 @@
 
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 
-use crate::parser_errors::ParserError;
 use crate::token::TokenKind as TK;
 use crate::token_stream::TokenStream;
+use rstu_diagnostics::{Code, Diagnostic, UnexpectedTokenContext};
 use std::debug_assert_matches;
 
-pub(crate) fn parse_comment(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
+pub(crate) fn parse_comment(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     debug_assert_matches!(stream.kind_at_cursor(), TK::DoubleDot);
     let comment = AstNode::new_ref(NodeClass::Comment);
 
@@ -29,12 +29,15 @@ pub(crate) fn parse_comment(stream: &mut TokenStream) -> Result<NodeRef, ParserE
             return Ok(comment);
         }
         if kind != TK::Indent {
-            return Err(ParserError::UnexpectedToken {
-                source: "Comment".to_string(),
-                expected: "Blankline or indent".to_owned(),
-                found: format!("{:?}", kind),
-                position: stream.position_at_cursor(),
-            });
+            return Err(Diagnostic::new(
+                Code::UnexpectedToken,
+                stream.position_at_cursor(),
+                &[
+                    &UnexpectedTokenContext::Comment,
+                    &"Blankline or indent",
+                    &kind,
+                ],
+            ));
         }
     }
     if stream.kind_at_cursor() == TK::BlankLine {

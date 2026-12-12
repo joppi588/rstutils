@@ -81,29 +81,34 @@ fn main() {
                 std::process::exit(1);
             });
 
-            match rstu_parser::parse(&input) {
-                Ok(document) => {
-                    let serialized = match output {
-                        OutputFormat::JSON => {
-                            serde_json::to_string(&rstu_ast::AstNode::to_json(&document))
-                                .expect("AST serialization should not fail")
-                        }
-                        OutputFormat::YAML => rstu_ast::AstNode::to_yaml_with_options(
-                            &document,
-                            prefer_block_scalars.unwrap_or(true),
-                        )
-                        .unwrap_or_else(|error| {
-                            eprintln!("error: failed to serialize {file}: {error}");
-                            std::process::exit(1);
-                        }),
-                    };
-                    print!("{serialized}");
-                }
-                Err(error) => {
-                    eprintln!("error: failed to parse {file}: {error}");
-                    std::process::exit(1);
-                }
+            let parsed = rstu_parser::parse(&input);
+            for warning in &parsed.diagnostics.warnings {
+                eprintln!("warning: {file}: {warning}");
             }
+
+            if let Some(error) = &parsed.diagnostics.error {
+                eprintln!("error: failed to parse {file}: {error}");
+                std::process::exit(1);
+            }
+
+            let Some(document) = parsed.ast else {
+                eprintln!("error: failed to parse {file}: no AST was produced");
+                std::process::exit(1);
+            };
+
+            let serialized = match output {
+                OutputFormat::JSON => serde_json::to_string(&rstu_ast::AstNode::to_json(&document))
+                    .expect("AST serialization should not fail"),
+                OutputFormat::YAML => rstu_ast::AstNode::to_yaml_with_options(
+                    &document,
+                    prefer_block_scalars.unwrap_or(true),
+                )
+                .unwrap_or_else(|error| {
+                    eprintln!("error: failed to serialize {file}: {error}");
+                    std::process::exit(1);
+                }),
+            };
+            print!("{serialized}");
         }
     }
 }

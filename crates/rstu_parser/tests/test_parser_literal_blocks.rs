@@ -4,7 +4,7 @@
 
 use rstest::rstest;
 use rstu_parser::parse;
-use rstu_parser::parser_errors::ParserErrorKind as PE;
+use rstu_parser::Code as PE;
 
 #[path = "common/mod.rs"]
 mod test_parser;
@@ -47,7 +47,7 @@ fn ok_consistent_quoted_literal_markers() {
     for marker in "!#$%&'()*+,-./:;<=>?@[\\]^_`{|}~".chars() {
         let source = format!("A paragraph::\n\n{marker}first\n{marker}second\n\n");
         assert!(
-            parse(&source).is_ok(),
+            parse(&source).ast.is_some(),
             "marker {marker:?} should be accepted"
         );
     }

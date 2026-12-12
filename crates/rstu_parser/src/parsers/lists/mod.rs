@@ -13,17 +13,17 @@ pub(crate) use field::parse_field_list;
 pub(crate) use option::parse_option_list;
 
 use super::block::parse_block;
-use crate::parser_errors::ParserError;
 use crate::token::{Token, TokenKind as TK};
 use crate::token_stream::TokenStream;
 use crate::ParserConfig;
 use rstu_ast::{NodeRef, NodeRefExt};
+use rstu_diagnostics::{Code, Diagnostic};
 
 fn parse_item_body(
     stream: &mut TokenStream,
     dedent_len: usize,
     config: &ParserConfig,
-) -> Result<NodeRef, ParserError> {
+) -> Result<NodeRef, Diagnostic> {
     let mut dedent_len = dedent_len;
 
     if stream.kind_at_cursor() == TK::Spaces {
@@ -62,9 +62,11 @@ fn parse_item_body(
                 stream.insert_at(next_line + 1, Token::dedent(dedent_len));
             }
             _ => {
-                return Err(ParserError::ListEnd {
-                    position: stream.position_at(next_line),
-                });
+                return Err(Diagnostic::new(
+                    Code::ListEnd,
+                    stream.position_at(next_line),
+                    &[],
+                ));
             }
         },
     }

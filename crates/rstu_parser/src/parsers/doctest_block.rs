@@ -4,12 +4,12 @@
 
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 
-use crate::parser_errors::ParserError;
 use crate::token::TokenKind as TK;
 use crate::token_stream::TokenStream;
+use rstu_diagnostics::Diagnostic;
 use std::debug_assert_matches;
 
-pub(crate) fn parse_doctest_block(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
+pub(crate) fn parse_doctest_block(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     debug_assert_matches!(stream.kind_at_cursor(), TK::DoctestStart);
 
     let block = AstNode::new_ref(NodeClass::DoctestBlock);

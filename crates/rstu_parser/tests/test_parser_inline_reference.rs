@@ -5,7 +5,7 @@
 use rstest::rstest;
 #[path = "common/mod.rs"]
 mod test_parser;
-use rstu_parser::parser_errors::ParserErrorKind as PE;
+use rstu_parser::Code as PE;
 use test_parser::rst_err;
 use test_parser::rst_vs_yaml;
 

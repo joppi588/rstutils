@@ -4,11 +4,11 @@
 
 use super::block::parse_block;
 use super::inline_markup::parse_inline_markup;
-use crate::parser_errors::ParserError;
 use crate::token::{TokenCategory as TC, TokenKind as TK};
 use crate::token_stream::TokenStream;
 use crate::ParserConfig;
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
+use rstu_diagnostics::{Code, Diagnostic, UnexpectedTokenContext};
 
 pub(crate) fn is_definition_list_item(stream: &TokenStream) -> bool {
     return stream.kind_at_cursor().is(TC::DEFINITION_LIST)
@@ -18,7 +18,7 @@ pub(crate) fn is_definition_list_item(stream: &TokenStream) -> bool {
 pub(crate) fn parse_definition_list(
     stream: &mut TokenStream,
     config: &ParserConfig,
-) -> Result<NodeRef, ParserError> {
+) -> Result<NodeRef, Diagnostic> {
     let list = AstNode::new_ref(NodeClass::DefinitionList);
 
     while is_definition_list_item(stream) {
@@ -34,16 +34,17 @@ pub(crate) fn parse_definition_list(
     {
         return Ok(list);
     }
-    Err(ParserError::MissingFinalBlankLine {
-        entity: "Definition list".to_owned(),
-        position: stream.position_at_cursor(),
-    })
+    Err(Diagnostic::new(
+        Code::MissingFinalBlankLine,
+        stream.position_at_cursor(),
+        &[&"Definition list"],
+    ))
 }
 
 fn parse_definition_list_item(
     stream: &mut TokenStream,
     config: &ParserConfig,
-) -> Result<NodeRef, ParserError> {
+) -> Result<NodeRef, Diagnostic> {
     let item = AstNode::new_ref(NodeClass::DefinitionListItem);
     let mut node_class = NodeClass::Term;
     loop {
@@ -76,7 +77,7 @@ fn is_term_text(kind: TK) -> bool {
         )
 }
 
-fn parse_term_or_classifier(stream: &mut TokenStream, node: &NodeRef) -> Result<(), ParserError> {
+fn parse_term_or_classifier(stream: &mut TokenStream, node: &NodeRef) -> Result<(), Diagnostic> {
     loop {
         let kind = stream.kind_at_cursor();
         if matches!(kind, TK::NewLine | TK::ClassifierSeparator | TK::EoF) {
@@ -87,13 +88,15 @@ fn parse_term_or_classifier(stream: &mut TokenStream, node: &NodeRef) -> Result<
             continue;
         }
         if !is_term_text(kind) {
-            return Err(ParserError::UnexpectedToken {
-                source: "Definition list".to_string(),
-                expected: "Plain text, bullet list marker, unumerated list marker or field"
-                    .to_owned(),
-                found: format!("{kind:?}"),
-                position: stream.position_at_cursor(),
-            });
+            return Err(Diagnostic::new(
+                Code::UnexpectedToken,
+                stream.position_at_cursor(),
+                &[
+                    &UnexpectedTokenContext::DefinitionList,
+                    &"Plain text, bullet list marker, unumerated list marker or field",
+                    &kind,
+                ],
+            ));
         }
         let mut text = String::new();
         while {

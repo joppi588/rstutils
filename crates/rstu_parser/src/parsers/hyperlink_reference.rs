@@ -2,11 +2,11 @@
 //
 // SPDX-License-Identifier: MIT
 use super::normalize_name;
-use crate::parser_errors::ParserError;
 use crate::token::{TokenCategory as TC, TokenKind as TK};
 use crate::token_stream::TokenStream;
 use regex::{Captures, Regex};
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
+use rstu_diagnostics::Diagnostic;
 use std::sync::LazyLock;
 
 static EMBEDDED_REF: LazyLock<Regex> = LazyLock::new(|| {
@@ -33,7 +33,7 @@ fn normalize_uri(uri: &str) -> String {
         .into_owned()
 }
 
-pub(crate) fn parse_reference_token(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
+pub(crate) fn parse_reference_token(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     debug_assert!(stream.kind_at_cursor().is(TC::INLINE_REFERENCE));
 
     let node = AstNode::new_ref(NodeClass::Reference);
@@ -82,7 +82,7 @@ pub(crate) fn parse_reference_token(stream: &mut TokenStream) -> Result<NodeRef,
     Ok(node)
 }
 
-pub(crate) fn parse_reference_expression(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
+pub(crate) fn parse_reference_expression(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     debug_assert_eq!(stream.kind_at_cursor(), TK::BackquoteStart);
     stream.consume(); // consume backquote
     let text = &stream.consume_text_until(
@@ -138,7 +138,7 @@ pub(crate) fn parse_reference_expression(stream: &mut TokenStream) -> Result<Nod
     Ok(node)
 }
 
-pub(crate) fn parse_reference_plain(stream: &mut TokenStream) -> Result<NodeRef, ParserError> {
+pub(crate) fn parse_reference_plain(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     let text = stream.consume_text_until(TC::PARAGRAPH_END);
     let node = AstNode::new_ref(NodeClass::Reference);
     node.with_attr("refname", normalize_name(&text))
