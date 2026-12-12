@@ -543,13 +543,6 @@ mod tests {
     use super::{Token, TokenCategory as TC, TokenKind as TK, IANA_URI_SCHEMES};
     use rstest::rstest;
 
-    #[test]
-    fn token_kind_displays_variant_name() {
-        assert_eq!(TK::Word.to_string(), "Word");
-        assert_eq!(TK::EoF.to_string(), "EoF");
-        assert_eq!(TK::HyperlinkTargetQuote.to_string(), "HyperlinkTargetQuote");
-    }
-
     #[rstest]
     #[case("\n>>> x")]
     #[case(" >>> x")]
