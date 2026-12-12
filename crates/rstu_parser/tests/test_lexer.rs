@@ -2,20 +2,14 @@
 //
 // SPDX-License-Identifier: MIT
 
-use rstu_config::ParserConfig;
-use rstu_parser::lexer::tokenize;
 use rstu_parser::token::TokenKind as TK;
 use rstu_parser::token_stream::TokenStream;
 use std::fs;
 use std::path::Path;
+#[path = "common/mod.rs"]
+mod test_common;
 
-fn tokenize_without_diagnostics(input: &str) -> TokenStream {
-    tokenize(
-        input,
-        &ParserConfig::default(),
-        &mut rstu_parser::Diagnostics::default(),
-    )
-}
+use test_common::tokenize_without_diagnostics;
 
 #[test]
 fn tokenize_ok_mixed_lorem_ipsum_file() {

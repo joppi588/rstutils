@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: MIT
 
+extern crate self as rstu_parser;
+
 macro_rules! space {
     ($width:expr) => {
         " ".repeat($width)
@@ -10,6 +12,9 @@ macro_rules! space {
 
 pub mod lexer;
 mod parsers;
+#[cfg(test)]
+#[path = "../tests/common/mod.rs"]
+pub mod test_common;
 use std::cell::RefCell;
 use std::rc::Rc;
 

@@ -2,6 +2,10 @@
 //
 // SPDX-License-Identifier: MIT
 
+use rstu_config::ParserConfig;
+use rstu_parser::lexer::tokenize;
+use rstu_parser::token_stream::TokenStream;
+
 #[allow(dead_code)]
 pub fn yaml_field_order(key: &str) -> usize {
     match key {
@@ -68,6 +72,15 @@ pub fn line_at<'a>(lines: &'a [&'a str], line_number: usize) -> &'a str {
     }
 
     lines.get(line_number - 1).copied().unwrap_or("<missing>")
+}
+
+#[allow(dead_code)]
+pub fn tokenize_without_diagnostics(input: &str) -> TokenStream {
+    tokenize(
+        input,
+        &ParserConfig::default(),
+        &mut rstu_parser::Diagnostics::default(),
+    )
 }
 
 #[allow(dead_code)]
