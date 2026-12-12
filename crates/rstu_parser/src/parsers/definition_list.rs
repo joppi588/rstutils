@@ -34,7 +34,7 @@ pub(crate) fn parse_definition_list(
     {
         return Ok(list);
     }
-    Err(ParserError::MissingFinalBlankLineError {
+    Err(ParserError::MissingFinalBlankLine {
         entity: "Definition list".to_owned(),
         position: stream.position_at_cursor(),
     })

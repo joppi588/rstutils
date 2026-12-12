@@ -30,14 +30,14 @@ pub enum ParserError {
         markup: String,
         position: Position,
     },
-    ListEndError {
+    ListEnd {
         position: Position,
     },
-    ListMarkerError {
+    ListMarker {
         marker: String,
         position: Position,
     },
-    ListStyleError {
+    ListStyle {
         marker: String,
         conflicting_marker: String,
         position: Position,
@@ -54,11 +54,11 @@ pub enum ParserError {
     LiteralBlockMissingContent {
         position: Position,
     },
-    MissingFinalBlankLineError {
+    MissingFinalBlankLine {
         entity: String,
         position: Position,
     },
-    OptionError {
+    Option {
         text: String,
         position: Position,
     },
@@ -89,7 +89,7 @@ pub enum ParserError {
     TargetHyperlinkMalformed {
         position: Position,
     },
-    UnexpectedIndentError {
+    UnexpectedIndent {
         position: Position,
     },
     UnexpectedToken {
@@ -140,16 +140,16 @@ impl std::fmt::Display for ParserError {
                 formatter,
                 "{position}: Inline markup ({markup}) is not closed."
             ),
-            Self::ListEndError { position } => {
+            Self::ListEnd { position } => {
                 write!(
                     formatter,
                     "{position}: List item is not followed by an indented body or blank line."
                 )
             }
-            Self::ListMarkerError { marker, position } => {
+            Self::ListMarker { marker, position } => {
                 write!(formatter, "{position}: invalid list marker {marker:?}")
             }
-            Self::ListStyleError {
+            Self::ListStyle {
                 marker,
                 conflicting_marker,
                 position,
@@ -174,13 +174,13 @@ impl std::fmt::Display for ParserError {
                 formatter,
                 "{position}: Literal block expected after literal marker."
             ),
-            Self::MissingFinalBlankLineError { entity, position } => {
+            Self::MissingFinalBlankLine { entity, position } => {
                 write!(
                     formatter,
                     "{position}: {entity} is not followed by a blank line."
                 )
             }
-            Self::OptionError { text, position } => {
+            Self::Option { text, position } => {
                 write!(formatter, "{position}: Invalid option {text:?}.")
             }
             Self::RolePrefixAndPostfix { position } => {
@@ -224,7 +224,7 @@ impl std::fmt::Display for ParserError {
             Self::TargetHyperlinkMalformed { position } => {
                 write!(formatter, "{position}: Malformed hyperlink target.")
             }
-            Self::UnexpectedIndentError { position } => {
+            Self::UnexpectedIndent { position } => {
                 write!(formatter, "{position}: Unexpected indentation")
             }
             Self::UnexpectedToken {

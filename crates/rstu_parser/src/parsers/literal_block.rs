@@ -90,7 +90,7 @@ fn set_text_indented_content(stream: &mut TokenStream, block: &NodeRef) -> Resul
         stream.kind_at_cursor(),
         TK::BlankLine | TK::Dedent | TK::EoF
     ) {
-        return Err(ParserError::MissingFinalBlankLineError {
+        return Err(ParserError::MissingFinalBlankLine {
             entity: "Literal block".to_owned(),
             position: stream.position_at_cursor(),
         });

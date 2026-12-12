@@ -62,7 +62,7 @@ fn parse_item_body(
                 stream.insert_at(next_line + 1, Token::dedent(dedent_len));
             }
             _ => {
-                return Err(ParserError::ListEndError {
+                return Err(ParserError::ListEnd {
                     position: stream.position_at(next_line),
                 });
             }

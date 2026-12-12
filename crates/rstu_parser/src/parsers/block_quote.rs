@@ -23,7 +23,7 @@ pub(crate) fn parse_block_quote(
         stream.kind_at_cursor(),
         TK::BlankLine | TK::Dedent | TK::EoF
     ) {
-        return Err(ParserError::MissingFinalBlankLineError {
+        return Err(ParserError::MissingFinalBlankLine {
             entity: "Block quote".to_owned(),
             position: stream.position_at_cursor(),
         });

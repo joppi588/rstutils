@@ -28,7 +28,7 @@ struct InvalidMarker(String);
 
 impl InvalidMarker {
     fn at(self, position: Position) -> ParserError {
-        ParserError::ListMarkerError {
+        ParserError::ListMarker {
             marker: self.0,
             position,
         }

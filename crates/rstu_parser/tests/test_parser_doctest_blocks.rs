@@ -34,7 +34,7 @@ fn ok_doctest_block_at_eof_without_blank_line() {
 }
 
 #[rstest]
-#[case::d03("doctest_block_03", PE::MissingFinalBlankLineError)]
+#[case::d03("doctest_block_03", PE::MissingFinalBlankLine)]
 fn err_doctest_block(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("doctest_blocks", test_case, expected_error);
 }
