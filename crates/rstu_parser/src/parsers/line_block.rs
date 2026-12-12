@@ -60,7 +60,7 @@ pub(crate) fn parse_line_block(
                             &[
                                 &UnexpectedTokenContext::LineBlock,
                                 &"Indent, Dedent, Blankline, LineBlock, LineBlockBlankLine",
-                                &format_args!("{:?}", kind),
+                                &kind,
                             ],
                         ));
                     }

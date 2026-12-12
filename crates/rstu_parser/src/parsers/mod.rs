@@ -60,7 +60,7 @@ where
                 &[
                     &UnexpectedTokenContext::HangingIndent,
                     &"Dedent",
-                    &format_args!("{:?}", dedent.kind),
+                    &dedent.kind,
                 ],
             ));
         } else if dedent.len() > indent {

@@ -48,8 +48,8 @@ fn parse_note(
                 stream.position_at(index_next_line),
                 &[
                     &UnexpectedTokenContext::Footnote,
-                    &format_args!("Indent, Blankline or {:?}", token_kind),
-                    &format_args!("{:?}", kind),
+                    &format_args!("Indent, Blankline or {token_kind}"),
+                    &kind,
                 ],
             ));
         }

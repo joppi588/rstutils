@@ -152,7 +152,7 @@ fn check_quoted_marker(
         return Err(Diagnostic::new(
             Code::LiteralBlockInvalidQuoteMarker,
             position,
-            &[&format_args!("{:?}", candidate)],
+            &[&candidate],
         ));
     }
 
@@ -160,10 +160,7 @@ fn check_quoted_marker(
         return Err(Diagnostic::new(
             Code::LiteralBlockInconsistentQuoteMarker,
             position,
-            &[
-                &format_args!("{:?}", expected),
-                &format_args!("{:?}", candidate),
-            ],
+            &[&expected, &candidate],
         ));
     }
 

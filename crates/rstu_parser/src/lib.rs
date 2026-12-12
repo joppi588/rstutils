@@ -252,11 +252,7 @@ pub fn parse_body_element(
                 return Err(Diagnostic::new(
                     Code::UnexpectedToken,
                     stream.position_at_cursor(),
-                    &[
-                        &UnexpectedTokenContext::Dispatcher,
-                        &"Some content.",
-                        &format_args!("{:?}", kind),
-                    ],
+                    &[&UnexpectedTokenContext::Dispatcher, &"Some content.", &kind],
                 ));
             }
             _ => {

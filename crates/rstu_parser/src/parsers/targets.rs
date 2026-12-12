@@ -130,11 +130,7 @@ pub(crate) fn parse_hyperlink_target(stream: &mut TokenStream) -> Result<NodeRef
             return Err(Diagnostic::new(
                 Code::UnexpectedToken,
                 stream.position_at(stream.find_end_of_line() + 1),
-                &[
-                    &UnexpectedTokenContext::Target,
-                    &"Paragraph end",
-                    &format_args!("{kind2:?}"),
-                ],
+                &[&UnexpectedTokenContext::Target, &"Paragraph end", &kind2],
             ));
         }
         _ => {

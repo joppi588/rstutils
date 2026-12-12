@@ -94,7 +94,7 @@ fn parse_term_or_classifier(stream: &mut TokenStream, node: &NodeRef) -> Result<
                 &[
                     &UnexpectedTokenContext::DefinitionList,
                     &"Plain text, bullet list marker, unumerated list marker or field",
-                    &format_args!("{kind:?}"),
+                    &kind,
                 ],
             ));
         }
