@@ -30,7 +30,6 @@ use parsers::tables::{parse_grid_table, parse_simple_table};
 use parsers::targets::parse_hyperlink_target;
 use parsers::transition::parse_transition;
 use parsers::with_hanging_indent;
-pub mod parser_errors;
 pub mod token;
 pub mod token_stream;
 
@@ -40,7 +39,7 @@ pub use rstu_diagnostics::{Code, Diagnostic, Diagnostics, Position};
 
 use crate::lexer::tokenize;
 use crate::token::{TokenCategory as TC, TokenKind as TK};
-use parser_errors::UnexpectedTokenContext;
+use rstu_diagnostics::UnexpectedTokenContext;
 use token_stream::TokenStream;
 
 const TAB_WIDTH: usize = 8;

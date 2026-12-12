@@ -4,10 +4,9 @@
 
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 
-use crate::parser_errors::UnexpectedTokenContext;
 use crate::token::TokenKind as TK;
 use crate::token_stream::TokenStream;
-use rstu_diagnostics::{Code, Diagnostic};
+use rstu_diagnostics::{Code, Diagnostic, UnexpectedTokenContext};
 use std::debug_assert_matches;
 
 pub(crate) fn parse_comment(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {

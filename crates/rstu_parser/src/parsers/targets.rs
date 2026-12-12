@@ -5,7 +5,6 @@
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 
 use super::normalize_name;
-use crate::parser_errors::UnexpectedTokenContext;
 use crate::parsers::hyperlink_reference::{
     parse_reference_expression, parse_reference_plain, parse_reference_token,
 };
@@ -13,7 +12,8 @@ use crate::token::TokenCategory as TC;
 use crate::token::TokenKind as TK;
 use crate::token_stream::TokenStream;
 use crate::with_hanging_indent;
-use rstu_diagnostics::{Code, Diagnostic};
+
+use rstu_diagnostics::{Code, Diagnostic, UnexpectedTokenContext};
 pub(crate) fn parse_inline_target(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     debug_assert!(stream.kind_at_cursor() == TK::InlineInternalTargetStart);
 

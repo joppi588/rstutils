@@ -6,10 +6,9 @@ use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 
 use super::paragraph::parse_paragraph;
 use super::with_hanging_indent;
-use crate::parser_errors::UnexpectedTokenContext;
 use crate::token::TokenKind as TK;
 use crate::token_stream::TokenStream;
-use rstu_diagnostics::{Code, Diagnostic};
+use rstu_diagnostics::{Code, Diagnostic, UnexpectedTokenContext};
 
 pub(crate) fn parse_footnote(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     parse_note(stream, TK::FootNote, NodeClass::Footnote)

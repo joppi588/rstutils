@@ -41,6 +41,31 @@ impl std::fmt::Display for Position {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UnexpectedTokenContext {
+    Comment,
+    DefinitionList,
+    Dispatcher,
+    Footnote,
+    HangingIndent,
+    LineBlock,
+    Target,
+}
+
+impl std::fmt::Display for UnexpectedTokenContext {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(match self {
+            Self::Comment => "Comment",
+            Self::DefinitionList => "Definition list",
+            Self::Dispatcher => "Dispatcher",
+            Self::Footnote => "Footnote",
+            Self::HangingIndent => "Hanging Indent",
+            Self::LineBlock => "Line block",
+            Self::Target => "Target",
+        })
+    }
+}
+
 macro_rules! diagnostic_catalog {
     (@is_error error) => {
         true

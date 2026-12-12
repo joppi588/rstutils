@@ -3,10 +3,9 @@
 // SPDX-License-Identifier: MIT
 use rstu_ast::NodeRefExt;
 
-use crate::parser_errors::UnexpectedTokenContext;
 use crate::token::TokenKind as TK;
 use crate::token_stream::TokenStream;
-use rstu_diagnostics::{Code, Diagnostic};
+use rstu_diagnostics::{Code, Diagnostic, UnexpectedTokenContext};
 
 pub(crate) mod block;
 pub(crate) mod block_quote;

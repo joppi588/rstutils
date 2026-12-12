@@ -4,12 +4,11 @@
 
 use super::block::parse_block;
 use super::inline_markup::parse_inline_markup;
-use crate::parser_errors::UnexpectedTokenContext;
 use crate::token::{TokenCategory as TC, TokenKind as TK};
 use crate::token_stream::TokenStream;
 use crate::ParserConfig;
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
-use rstu_diagnostics::{Code, Diagnostic};
+use rstu_diagnostics::{Code, Diagnostic, UnexpectedTokenContext};
 
 pub(crate) fn is_definition_list_item(stream: &TokenStream) -> bool {
     return stream.kind_at_cursor().is(TC::DEFINITION_LIST)
