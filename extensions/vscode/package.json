@@ -1,0 +1,44 @@
+{
+  "name": "rstu",
+  "displayName": "RST Utils",
+  "description": "Parser diagnostics for reStructuredText.",
+  "version": "0.0.1",
+  "publisher": "rstutils",
+  "license": "MIT",
+  "repository": "https://github.com/joppi588/rstutils",
+  "private": true,
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Linters"],
+  "main": "./dist/extension.js",
+  "activationEvents": ["onLanguage:restructuredtext", "onLanguage:rst"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "restructuredtext",
+        "aliases": ["reStructuredText", "rst"],
+        "extensions": [".rst"]
+      }
+    ],
+    "configuration": {
+      "title": "RST Utils",
+      "properties": {
+        "rstu.executablePath": {
+          "type": "string",
+          "default": "rstu",
+          "description": "Path to the rstu executable, or a command available on PATH."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "test": "npm run build && node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.9.0"
+  }
+}

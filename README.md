@@ -17,6 +17,9 @@ cargo install rstu
 rstu convert -o yaml <some_file.rst>
 ```
 
+The [VS Code extension](extensions/vscode/README.md) shows parser diagnostics
+for the active RST editor using an installed `rstu` executable.
+
 # What does "rstu" stand for?
 
 Pick one:
