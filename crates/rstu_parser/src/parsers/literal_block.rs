@@ -21,7 +21,7 @@ pub(crate) fn parse_literal_block(stream: &mut TokenStream) -> Result<NodeRef, D
         stream.kind_at_cursor(),
         TK::LiteralBlock | TK::LiteralBlockMinimized | TK::LiteralBlockPartiallyMinimized
     );
-
+    let pos_start = stream.position_at_cursor();
     let block = AstNode::new_ref(NodeClass::LiteralBlock);
 
     let literal_block_token = stream.consume();
@@ -43,7 +43,7 @@ pub(crate) fn parse_literal_block(stream: &mut TokenStream) -> Result<NodeRef, D
     } else {
         return Err(Diagnostic::new(
             Code::LiteralBlockMissingContent,
-            stream.position_at_cursor(),
+            pos_start,
             stream.position_at_cursor(),
             &[],
         ));
@@ -53,6 +53,7 @@ pub(crate) fn parse_literal_block(stream: &mut TokenStream) -> Result<NodeRef, D
 }
 
 fn set_text_indented_content(stream: &mut TokenStream, block: &NodeRef) -> Result<(), Diagnostic> {
+    let pos_start = stream.position_at_cursor();
     let mut rel_indent = stream.consume().len();
     block.with_attr("indent", rel_indent);
 
@@ -87,18 +88,19 @@ fn set_text_indented_content(stream: &mut TokenStream, block: &NodeRef) -> Resul
     if text.is_empty() {
         return Err(Diagnostic::new(
             Code::LiteralBlockMissingContent,
-            stream.position_at_cursor(),
+            pos_start,
             stream.position_at_cursor(),
             &[],
         ));
     }
     if !matches!(
+        // TODO: Error or linter warning? #489
         stream.kind_at_cursor(),
         TK::BlankLine | TK::Dedent | TK::EoF
     ) {
         return Err(Diagnostic::new(
             Code::MissingFinalBlankLine,
-            stream.position_at_cursor(),
+            pos_start,
             stream.position_at_eol(),
             &[&"Literal block"],
         ));
@@ -111,6 +113,7 @@ fn set_text_quoted_content(stream: &mut TokenStream, block: &NodeRef) -> Result<
     let mut text = String::new();
     let mut at_line_start = true;
     let mut marker = None;
+    let pos_start = stream.position_at_cursor();
     loop {
         let position = stream.position_at_cursor();
         let token = stream.consume();
@@ -135,7 +138,7 @@ fn set_text_quoted_content(stream: &mut TokenStream, block: &NodeRef) -> Result<
     if text.is_empty() {
         return Err(Diagnostic::new(
             Code::LiteralBlockMissingContent,
-            stream.position_at_cursor(),
+            pos_start,
             stream.position_at_cursor(),
             &[],
         ));
@@ -146,6 +149,7 @@ fn set_text_quoted_content(stream: &mut TokenStream, block: &NodeRef) -> Result<
 }
 
 fn check_quoted_marker(
+    // TODO: #551
     marker: &mut Option<char>,
     candidate: char,
     position: Position,
