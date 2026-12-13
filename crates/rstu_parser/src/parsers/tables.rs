@@ -18,7 +18,6 @@ pub(crate) fn parse_simple_table(stream: &mut TokenStream) -> Result<NodeRef, Di
     log::debug!("Simple table column boundaries: {grid:?}");
     stream.consume_newline();
     let mut row_text = String::new();
-    let mut row_position = stream.position_at_cursor();
 
     loop {
         let position = stream.position_at_cursor();
@@ -30,7 +29,7 @@ pub(crate) fn parse_simple_table(stream: &mut TokenStream) -> Result<NodeRef, Di
             {
                 let column_boundaries =
                     simple_table_column_boundaries(&stream.consume().lexeme, start_column);
-                if let Some(row) = parse_row(&row_text, &column_boundaries, &row_position, false)? {
+                if let Some(row) = parse_row(&row_text, &column_boundaries, &position, false)? {
                     simple_table.push_child(row);
                 }
                 stream.consume_newline();
@@ -42,24 +41,22 @@ pub(crate) fn parse_simple_table(stream: &mut TokenStream) -> Result<NodeRef, Di
                 has_title = true;
                 let column_boundaries =
                     simple_table_column_boundaries(&stream.consume().lexeme, start_column);
-                if let Some(row) = parse_row(&row_text, &column_boundaries, &row_position, true)? {
+                if let Some(row) = parse_row(&row_text, &column_boundaries, &position, true)? {
                     simple_table.push_child(row);
                 }
                 row_text = String::new();
                 stream.consume_newline();
-                row_position = stream.position_at_cursor();
             }
             (TK::SimpleTableLine1 | TK::Separator, _)
                 if stream.token_at_cursor().lexeme.starts_with('-') =>
             {
                 let column_boundaries =
                     simple_table_column_boundaries(&stream.consume().lexeme, start_column);
-                if let Some(row) = parse_row(&row_text, &column_boundaries, &row_position, false)? {
+                if let Some(row) = parse_row(&row_text, &column_boundaries, &position, false)? {
                     simple_table.push_child(row);
                 }
                 row_text = String::new();
                 stream.consume_newline();
-                row_position = stream.position_at_cursor();
             }
             (TK::SimpleTableLine2 | TK::Separator, _)
                 if stream.token_at_cursor().lexeme.starts_with('=') =>
@@ -67,14 +64,11 @@ pub(crate) fn parse_simple_table(stream: &mut TokenStream) -> Result<NodeRef, Di
                 return Err(Diagnostic::new(
                     Code::SimpleTableTooManySeparators,
                     position,
-                    stream.position_at_cursor_end(),
+                    position,
                     &[],
                 ));
             }
             (TK::Indent | TK::BlankLine, _) => {
-                if row_text.is_empty() {
-                    row_position = position;
-                }
                 let indent = stream.consume().lexeme;
                 for line in stream.consume_text_until(&[TK::Dedent]).lines() {
                     row_text.push_str(&indent);
@@ -84,11 +78,10 @@ pub(crate) fn parse_simple_table(stream: &mut TokenStream) -> Result<NodeRef, Di
             }
             _ => {
                 if !row_text.is_empty() {
-                    if let Some(row) = parse_row(&row_text, &grid, &row_position, false)? {
+                    if let Some(row) = parse_row(&row_text, &grid, &position, false)? {
                         simple_table.push_child(row);
                     }
                 }
-                row_position = position;
                 row_text = stream.consume_text_incl_newline();
             }
         }
@@ -121,23 +114,10 @@ fn parse_row(
         return Ok(None);
     };
     let last = column_boundaries.len() - 1;
+    let mismatch = || Diagnostic::new(Code::SimpleTableColumnMismatch, *position, *position, &[]); // TODO : Return None and map to error, add the position upstream.
     let mut texts: Vec<Vec<String>> = vec![Vec::new(); column_boundaries.len()];
 
-    let mut line_offset = 0;
-    for line_with_ending in content.split_inclusive('\n') {
-        let line = line_with_ending
-            .strip_suffix('\n')
-            .unwrap_or(line_with_ending);
-        let line = line.strip_suffix('\r').unwrap_or(line);
-        let line_position = position.advance(&content[..line_offset]);
-        let mismatch = || {
-            Diagnostic::new(
-                Code::SimpleTableColumnMismatch,
-                line_position,
-                line_position + line.chars().count(),
-                &[],
-            )
-        };
+    for line in content.lines() {
         let chars: Vec<char> = line.chars().collect();
         let slice = |from: usize, to: usize| -> String {
             let from = from.min(chars.len());
@@ -155,7 +135,6 @@ fn parse_row(
             texts[i].push(slice(start, cell_end).trim().to_string());
             cursor = cell_end;
         }
-        line_offset += line_with_ending.len();
     }
 
     if texts.iter().all(|lines| lines.iter().all(String::is_empty)) {
@@ -201,15 +180,7 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Diag
                 grid_cols.push(col_start);
                 grid_cols.push(col_end);
                 let as_title = matches!(token.kind, TK::GTH2LineL | TK::GTH2Line);
-                let position_end = position + token.lexeme.chars().count();
-                close_cells(
-                    &mut open_cells,
-                    col_start,
-                    col_end,
-                    &position,
-                    position_end,
-                    as_title,
-                )?;
+                close_cells(&mut open_cells, col_start, col_end, &position, as_title)?;
             }
 
             TK::LineBlock | TK::GTV => {
@@ -264,7 +235,7 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Diag
         return Err(Diagnostic::new(
             Code::GridTableNotFinished,
             stream.position_at_cursor(),
-            stream.position_at_eol(),
+            stream.position_at_cursor(),
             &[],
         ));
     }
@@ -284,7 +255,6 @@ fn close_cells(
     col_start: usize,
     col_end: usize,
     position: &Position,
-    position_end: Position,
     is_title: bool,
 ) -> Result<(), Diagnostic> {
     let mut result = Ok(());
@@ -308,7 +278,7 @@ fn close_cells(
                     result = Err(Diagnostic::new(
                         Code::GridTableCellInconsistentLine,
                         *position,
-                        position_end,
+                        *position,
                         &[],
                     ));
                 }
@@ -323,7 +293,6 @@ fn close_cells(
 }
 
 fn cell_content_line(stream: &mut TokenStream, grid_cols: &[usize]) -> Result<String, Diagnostic> {
-    let line_start = stream.position_at_cursor();
     let mut text = String::new();
     loop {
         text.push_str(&stream.consume_text_until(&[
@@ -338,8 +307,8 @@ fn cell_content_line(stream: &mut TokenStream, grid_cols: &[usize]) -> Result<St
         if stream.kind_at_cursor() == TK::NewLine {
             return Err(Diagnostic::new(
                 Code::GridTableCellNotClosed,
-                line_start,
-                stream.position_at_eol(),
+                stream.position_at_cursor(),
+                stream.position_at_cursor(),
                 &[],
             ));
         }

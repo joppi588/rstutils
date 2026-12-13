@@ -85,7 +85,7 @@ pub(crate) fn parse_hyperlink_target(stream: &mut TokenStream) -> Result<NodeRef
                 return Err(Diagnostic::new(
                     Code::UnexpectedToken,
                     colon_position,
-                    colon_position + colon_expected.chars().count(),
+                    stream.position_at_cursor(),
                     &[&UnexpectedTokenContext::Target, &":", &colon_expected],
                 ));
             }
