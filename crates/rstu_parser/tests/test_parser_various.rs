@@ -8,7 +8,7 @@ use rstest::rstest;
 mod test_parser;
 use test_parser::rst_vs_yaml;
 #[rstest]
-#[case("escaping")]
+#[case::e01("escaping")]
 
 fn ok_various(#[case] test_case: &str) {
     rst_vs_yaml!("various", test_case)

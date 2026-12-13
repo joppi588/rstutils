@@ -46,6 +46,11 @@ Template:
   - File: `indented_03.rst`
   - Fix: insert blank line
 
+- **Missing blank line before list**
+  Misinterpreted as Paragraph, recognize by two consecutive list markers at newline in the token stream.
+  - File: `tbd`
+  - Fix: insert blank line
+
 
 ### Various
 
