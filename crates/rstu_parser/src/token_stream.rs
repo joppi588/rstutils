@@ -56,8 +56,18 @@ impl TokenStream {
             .unwrap_or_default()
     }
 
+    /// Exclusive end position of the token at `index`.
+    pub fn position_at_token_end(&self, index: usize) -> Position {
+        let token = self.token_at(index);
+        self.position_at(index) + token.lexeme.chars().count()
+    }
+
     pub fn position_at_cursor(&self) -> Position {
         self.position_at(self.cursor)
+    }
+
+    pub fn position_at_cursor_end(&self) -> Position {
+        self.position_at_token_end(self.cursor)
     }
 
     pub fn position_at_eol(&self) -> Position {
@@ -331,5 +341,34 @@ mod tests {
 
         assert_eq!(empty.position_at(5), Position::default());
         assert_eq!(stream.position_at(9), Position { line: 3, column: 1 });
+    }
+
+    #[test]
+    fn position_at_token_end_counts_unicode_scalars() {
+        let stream = TokenStream::new(vec![(
+            Token::new(TokenKind::Word, "éx"),
+            Position { line: 1, column: 2 },
+        )]);
+
+        assert_eq!(
+            stream.position_at_token_end(0),
+            Position { line: 1, column: 4 }
+        );
+    }
+
+    #[test]
+    fn position_at_eol_is_the_exclusive_end_of_line() {
+        let stream = TokenStream::new(vec![
+            (
+                Token::new(TokenKind::Word, "text"),
+                Position { line: 1, column: 1 },
+            ),
+            (
+                Token::new(TokenKind::NewLine, "\n"),
+                Position { line: 1, column: 5 },
+            ),
+        ]);
+
+        assert_eq!(stream.position_at_eol(), Position { line: 1, column: 5 });
     }
 }

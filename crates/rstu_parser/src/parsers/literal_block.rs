@@ -44,6 +44,7 @@ pub(crate) fn parse_literal_block(stream: &mut TokenStream) -> Result<NodeRef, D
         return Err(Diagnostic::new(
             Code::LiteralBlockMissingContent,
             stream.position_at_cursor(),
+            stream.position_at_cursor(),
             &[],
         ));
     }
@@ -87,6 +88,7 @@ fn set_text_indented_content(stream: &mut TokenStream, block: &NodeRef) -> Resul
         return Err(Diagnostic::new(
             Code::LiteralBlockMissingContent,
             stream.position_at_cursor(),
+            stream.position_at_cursor(),
             &[],
         ));
     }
@@ -97,6 +99,7 @@ fn set_text_indented_content(stream: &mut TokenStream, block: &NodeRef) -> Resul
         return Err(Diagnostic::new(
             Code::MissingFinalBlankLine,
             stream.position_at_cursor(),
+            stream.position_at_eol(),
             &[&"Literal block"],
         ));
     }
@@ -133,6 +136,7 @@ fn set_text_quoted_content(stream: &mut TokenStream, block: &NodeRef) -> Result<
         return Err(Diagnostic::new(
             Code::LiteralBlockMissingContent,
             stream.position_at_cursor(),
+            stream.position_at_cursor(),
             &[],
         ));
     }
@@ -152,6 +156,7 @@ fn check_quoted_marker(
         return Err(Diagnostic::new(
             Code::LiteralBlockInvalidQuoteMarker,
             position,
+            position,
             &[&candidate],
         ));
     }
@@ -159,6 +164,7 @@ fn check_quoted_marker(
     if let Some(expected) = marker.filter(|marker| *marker != candidate) {
         return Err(Diagnostic::new(
             Code::LiteralBlockInconsistentQuoteMarker,
+            position,
             position,
             &[&expected, &candidate],
         ));

@@ -32,6 +32,7 @@ pub(crate) fn parse_comment(stream: &mut TokenStream) -> Result<NodeRef, Diagnos
             return Err(Diagnostic::new(
                 Code::UnexpectedToken,
                 stream.position_at_cursor(),
+                stream.position_at_cursor_end(),
                 &[
                     &UnexpectedTokenContext::Comment,
                     &"Blankline or indent",

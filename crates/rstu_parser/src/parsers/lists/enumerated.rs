@@ -27,8 +27,13 @@ enum EnumType {
 struct InvalidMarker(String);
 
 impl InvalidMarker {
-    fn at(self, position: Position) -> Diagnostic {
-        Diagnostic::new(Code::ListMarker, position, &[&(self.0)])
+    fn at(self, position: Position, marker: &str) -> Diagnostic {
+        Diagnostic::new(
+            Code::ListMarker,
+            position,
+            position + marker.chars().count(),
+            &[&(self.0)],
+        )
     }
 }
 
@@ -42,7 +47,7 @@ pub(crate) fn parse_enumerated_list(
     let first_marker = stream.token_at_cursor().lexeme.to_owned();
     let (prefix, first_value, suffix) = enumerator_parts(&first_marker);
     let enumtype = resolve_enumerator_type(
-        enumerator_type(first_value).map_err(|e| e.at(first_position))?,
+        enumerator_type(first_value).map_err(|e| e.at(first_position, &first_marker))?,
         None,
         None,
     );
@@ -61,7 +66,7 @@ pub(crate) fn parse_enumerated_list(
             enumtype
         } else {
             resolve_enumerator_type(
-                enumerator_type(value).map_err(|e| e.at(marker_position))?,
+                enumerator_type(value).map_err(|e| e.at(marker_position, &marker))?,
                 Some(enumtype),
                 previous_value.as_deref(),
             )
@@ -75,7 +80,7 @@ pub(crate) fn parse_enumerated_list(
         item.with_attr("raw_value", value);
         let number = match value {
             "#" => next_number,
-            _ => enumerator_value(value, enumtype).map_err(|e| e.at(marker_position))?,
+            _ => enumerator_value(value, enumtype).map_err(|e| e.at(marker_position, &marker))?,
         };
         item.with_attr("number", number);
         next_number = number + 1;

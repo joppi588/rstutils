@@ -133,7 +133,7 @@ pub fn parse_body_element(
                 return Err(Diagnostic::new(
                     Code::UnexpectedIndent,
                     pos,
-                    pos + (stream.token_at_cursor().len() - 1),
+                    stream.position_at_cursor_end(),
                     &[],
                 ));
             }
@@ -255,7 +255,7 @@ pub fn parse_body_element(
                 return Err(Diagnostic::new(
                     Code::UnexpectedToken,
                     pos,
-                    pos + (stream.token_at_cursor().len() - 1),
+                    stream.position_at_cursor_end(),
                     &[&UnexpectedTokenContext::Dispatcher, &"Some content.", &kind],
                 ));
             }
@@ -357,6 +357,13 @@ mod tests {
             .expect("unclosed inline markup produces a diagnostic");
         assert_eq!(error.code, Code::InlineMissingClosing);
         assert_eq!(error.pos_start, Position { line: 1, column: 9 });
+        assert_eq!(
+            error.pos_end,
+            Position {
+                line: 1,
+                column: 18
+            }
+        );
     }
 
     #[test]

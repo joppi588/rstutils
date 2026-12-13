@@ -46,6 +46,7 @@ fn parse_note(
             return Err(Diagnostic::new(
                 Code::UnexpectedToken,
                 stream.position_at(index_next_line),
+                stream.position_at_token_end(index_next_line),
                 &[
                     &UnexpectedTokenContext::Footnote,
                     &format_args!("Indent, Blankline or {token_kind}"),

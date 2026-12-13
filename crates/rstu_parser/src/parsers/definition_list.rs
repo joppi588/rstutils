@@ -37,6 +37,7 @@ pub(crate) fn parse_definition_list(
     Err(Diagnostic::new(
         Code::MissingFinalBlankLine,
         stream.position_at_cursor(),
+        stream.position_at_eol(),
         &[&"Definition list"],
     ))
 }
@@ -91,6 +92,7 @@ fn parse_term_or_classifier(stream: &mut TokenStream, node: &NodeRef) -> Result<
             return Err(Diagnostic::new(
                 Code::UnexpectedToken,
                 stream.position_at_cursor(),
+                stream.position_at_cursor_end(),
                 &[
                     &UnexpectedTokenContext::DefinitionList,
                     &"Plain text, bullet list marker, unumerated list marker or field",
