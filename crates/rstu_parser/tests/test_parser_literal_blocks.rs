@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 use rstest::rstest;
-use rstu_parser::parse;
+use rstu_parser::parse_with_defaults;
 use rstu_parser::Code as PE;
 
 #[path = "common/mod.rs"]
@@ -47,7 +47,7 @@ fn ok_consistent_quoted_literal_markers() {
     for marker in "!#$%&'()*+,-./:;<=>?@[\\]^_`{|}~".chars() {
         let source = format!("A paragraph::\n\n{marker}first\n{marker}second\n\n");
         assert!(
-            parse(&source).diagnostics.error.is_none(),
+            parse_with_defaults(&source).diagnostics.error.is_none(),
             "marker {marker:?} should be accepted"
         );
     }

@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 use rstest::rstest;
-use rstu_parser::parse;
+use rstu_parser::parse_with_defaults;
 use rstu_parser::Code as PE;
 #[path = "common/mod.rs"]
 mod test_parser;
@@ -24,7 +24,7 @@ fn ok_doctest_blocks(#[case] test_case: &str) {
 #[case("text\n>>> not a doctest\n")]
 fn ok_doctest_marker_without_blank_line_is_paragraph_text(#[case] source: &str) {
     let yaml = rstu_ast::AstNode::to_yaml(
-        &parse(source)
+        &parse_with_defaults(source)
             .ast
             .expect("successful parse output has an AST"),
     )
@@ -35,7 +35,7 @@ fn ok_doctest_marker_without_blank_line_is_paragraph_text(#[case] source: &str) 
 #[test]
 fn ok_doctest_block_at_eof_without_blank_line() {
     let yaml = rstu_ast::AstNode::to_yaml(
-        &parse("Text.\n\n>>> 1 + 1\n2")
+        &parse_with_defaults("Text.\n\n>>> 1 + 1\n2")
             .ast
             .expect("successful parse output has an AST"),
     )

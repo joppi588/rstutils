@@ -5,6 +5,7 @@
 use rstu_config::ParserConfig;
 use rstu_parser::lexer::tokenize;
 use rstu_parser::token_stream::TokenStream;
+use rstu_parser::{parse, ParseOutput};
 
 #[allow(dead_code)]
 pub fn yaml_field_order(key: &str) -> usize {
@@ -81,6 +82,11 @@ pub fn tokenize_with_defaults(input: &str) -> TokenStream {
         &ParserConfig::default(),
         &mut rstu_parser::Diagnostics::default(),
     )
+}
+
+#[allow(dead_code)]
+pub fn parse_with_defaults(input: &str) -> ParseOutput {
+    parse(input, &ParserConfig::default())
 }
 
 #[allow(dead_code)]
@@ -192,7 +198,7 @@ macro_rules! rst_vs_yaml {
         let rst_contents = std::fs::read_to_string(&rst_path)
             .unwrap_or_else(|_| panic!("failed to read test file: {}", $test_case));
 
-        let parsed = rstu_parser::parse_with_config(&rst_contents, $config);
+        let parsed = rstu_parser::parse(&rst_contents, $config);
         assert!(
             parsed.diagnostics.error.is_none(),
             "expected parse to succeed: {:?}",
@@ -264,7 +270,7 @@ macro_rules! rst_err {
         let rst_contents = std::fs::read_to_string(&rst_path)
             .unwrap_or_else(|_| panic!("failed to read fixture file: {}", rst_path.display()));
 
-        let output = rstu_parser::parse(&rst_contents);
+        let output = rstu_parser::parse_with_defaults(&rst_contents);
         assert!(output.ast.is_none(), "failed parse must not return an AST");
         let error = output
             .diagnostics
