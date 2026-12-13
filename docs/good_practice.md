@@ -31,3 +31,6 @@ Cypher: "[...] You get used to it... I, I don't even see the code. All I see is.
 I am not afraid of computers thinking like humans. What worries me is humans thinking like computers. (Peter Naur)
 
 [...] the best you could hope for would be a 30 percent improvement in productivity. In order to do better than that, you have to change the way you think. (Fred Brooks)
+
+"Mein Sohn, sey mit Lust bey den Geschäften am Tage, aber mache nur solche, daß wir bey Nacht ruhig schlafen können." (Thomas Mann, Die Buddenbrooks)
+-- Don`t overstretch the use of AI tools, keep your code under your control.

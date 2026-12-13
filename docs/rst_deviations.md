@@ -16,7 +16,7 @@ All of these are believed to be non-critical. A few might be considered bug fixe
 
 - Allowed section/transition markers: restrict to the "recommended" set.
   "..." is not a section marker but always plain text.
-- Field names only allow [A-Za-z0-9_ ]
+- Field names only allow [A-Za-z0-9_\- ]
   Rationale: Field names are like identifiers.
 - Bullet list:
   Indentation must align with the last paragraph
