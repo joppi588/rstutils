@@ -35,6 +35,7 @@ pub fn parse_section_header(stream: &mut TokenStream) -> Result<NodeRef, Diagnos
         return Err(Diagnostic::new(
             Code::SectionTitleMissingClosing,
             start_position,
+            stream.position_at_eol(),
             &[],
         ));
     }
@@ -46,6 +47,7 @@ pub fn parse_section_header(stream: &mut TokenStream) -> Result<NodeRef, Diagnos
         return Err(Diagnostic::new(
             Code::SectionTitleUnbalancedStyle,
             start_position,
+            stream.position_at_cursor(),
             &[&opening_style, &closing_style],
         ));
     }

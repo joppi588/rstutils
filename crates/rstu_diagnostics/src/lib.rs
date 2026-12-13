@@ -39,9 +39,20 @@ impl Position {
     }
 }
 
+impl std::ops::Add<usize> for Position {
+    type Output = Self;
+
+    fn add(self, rhs: usize) -> Self::Output {
+        Self {
+            column: self.column + rhs,
+            ..self
+        }
+    }
+}
+
 impl std::fmt::Display for Position {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(formatter, "L{} C{}", self.line, self.column)
+        write!(formatter, "L{}C{}", self.line, self.column)
     }
 }
 
@@ -78,7 +89,8 @@ impl std::fmt::Display for Code {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Diagnostic {
-    pub position: Position,
+    pub pos_start: Position,
+    pub pos_end: Position,
     pub code: Code,
     pub message: String,
 }
@@ -87,9 +99,15 @@ impl Diagnostic {
     /// Builds a diagnostic and formats its message from the code's template.
     ///
     /// `arguments` must match the template associated with `code` and are formatted immediately.
-    pub fn new(code: Code, position: Position, arguments: &[&dyn std::fmt::Display]) -> Self {
+    pub fn new(
+        code: Code,
+        pos_start: Position,
+        pos_end: Position,
+        arguments: &[&dyn std::fmt::Display],
+    ) -> Self {
         Self {
-            position,
+            pos_start,
+            pos_end,
             code,
             message: code.render_message(arguments),
         }
@@ -100,8 +118,8 @@ impl std::fmt::Display for Diagnostic {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(
             formatter,
-            "{}: {}: {}",
-            self.position, self.code, self.message
+            "{}-{}: {}: {}",
+            self.pos_start, self.pos_end, self.code, self.message
         )
     }
 }
@@ -134,16 +152,24 @@ mod tests {
     use super::{Code, Diagnostic, Diagnostics, Position, UnexpectedTokenContext};
 
     #[test]
+    fn adding_to_position_advances_column() {
+        let position = Position { line: 2, column: 4 };
+
+        assert_eq!(position + 2, Position { line: 2, column: 6 });
+    }
+
+    #[test]
     fn diagnostic_displays_position_code_and_message() {
         let diagnostic = Diagnostic::new(
             Code::UnexpectedToken,
             Position { line: 2, column: 4 },
+            Position { line: 2, column: 6 },
             &[&UnexpectedTokenContext::Comment, &"row", &"text"],
         );
 
         assert_eq!(
             diagnostic.to_string(),
-            "L2 C4: E024: (Comment) Expected row, found text"
+            "L2C4-L2C6: E024: (Comment) Expected row, found text"
         );
     }
 
@@ -151,6 +177,7 @@ mod tests {
     fn diagnostic_formats_arguments_of_different_types() {
         let diagnostic = Diagnostic::new(
             Code::UnexpectedToken,
+            Position::default(),
             Position::default(),
             &[&UnexpectedTokenContext::DefinitionList, &"item", &42],
         );
@@ -167,10 +194,12 @@ mod tests {
         diagnostics.push_warning(Diagnostic::new(
             Code::RelativeIndentIgnored,
             Position::default(),
+            Position::default(),
             &[&2],
         ));
         diagnostics.set_error(Diagnostic::new(
             Code::UnexpectedIndent,
+            Position::default(),
             Position::default(),
             &[],
         ));

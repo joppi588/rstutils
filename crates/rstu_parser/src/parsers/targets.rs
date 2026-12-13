@@ -25,6 +25,7 @@ pub(crate) fn parse_inline_target(stream: &mut TokenStream) -> Result<NodeRef, D
         return Err(Diagnostic::new(
             Code::TargetMissingClosing,
             position,
+            stream.position_at_eol(),
             &[&"inline"],
         ));
     }
@@ -74,13 +75,16 @@ pub(crate) fn parse_hyperlink_target(stream: &mut TokenStream) -> Result<NodeRef
                 return Err(Diagnostic::new(
                     Code::TargetMissingClosing,
                     position,
+                    stream.position_at_eol(),
                     &[&"reference"],
                 ));
             }
+            let colon_position = stream.position_at_cursor();
             let colon_expected = stream.consume().lexeme;
             if colon_expected != ":" {
                 return Err(Diagnostic::new(
                     Code::UnexpectedToken,
+                    colon_position,
                     stream.position_at_cursor(),
                     &[&UnexpectedTokenContext::Target, &":", &colon_expected],
                 ));
@@ -130,6 +134,7 @@ pub(crate) fn parse_hyperlink_target(stream: &mut TokenStream) -> Result<NodeRef
             return Err(Diagnostic::new(
                 Code::UnexpectedToken,
                 stream.position_at(stream.find_end_of_line() + 1),
+                stream.position_at_token_end(stream.find_end_of_line() + 1),
                 &[&UnexpectedTokenContext::Target, &"Paragraph end", &kind2],
             ));
         }
@@ -137,6 +142,7 @@ pub(crate) fn parse_hyperlink_target(stream: &mut TokenStream) -> Result<NodeRef
             return Err(Diagnostic::new(
                 Code::TargetHyperlinkMalformed,
                 stream.position_at_cursor(),
+                stream.position_at_cursor_end(),
                 &[],
             ));
         }

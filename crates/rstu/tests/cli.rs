@@ -65,8 +65,8 @@ fn check_reads_stdin_and_reports_warnings_and_fatal_error() {
         .unwrap();
     assert_eq!(error["code"], "E006");
     assert!(error["message"].as_str().is_some_and(|s| !s.is_empty()));
-    assert!(error["line"].as_u64().is_some());
-    assert!(error["column"].as_u64().is_some());
+    assert!(error["start_line"].as_u64().is_some());
+    assert!(error["start_column"].as_u64().is_some());
 }
 
 /// GIVEN valid rst on stdin

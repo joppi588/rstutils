@@ -84,10 +84,12 @@ fn check(file: &str, output: CheckOutputFormat) -> i32 {
         CheckOutputFormat::Text => {
             for (severity, diagnostic) in diagnostics {
                 println!(
-                    "{}:{}:{}: {} {}: {}",
+                    "{}:L{}C{}-L{}C{}: {} {}: {}",
                     file,
-                    diagnostic.position.line,
-                    diagnostic.position.column,
+                    diagnostic.pos_start.line,
+                    diagnostic.pos_start.column,
+                    diagnostic.pos_end.line,
+                    diagnostic.pos_end.column,
                     severity,
                     diagnostic.code,
                     diagnostic.message
@@ -101,8 +103,10 @@ fn check(file: &str, output: CheckOutputFormat) -> i32 {
                         "severity": severity,
                         "code": diagnostic.code.as_str(),
                         "message": diagnostic.message,
-                        "line": diagnostic.position.line,
-                        "column": diagnostic.position.column,
+                        "start_line": diagnostic.pos_start.line,
+                        "start_column": diagnostic.pos_end.column,
+                        "end_line": diagnostic.pos_start.line,
+                        "end_column": diagnostic.pos_end.column,
                     })
                 })
                 .collect();

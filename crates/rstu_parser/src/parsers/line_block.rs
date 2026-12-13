@@ -57,6 +57,7 @@ pub(crate) fn parse_line_block(
                         return Err(Diagnostic::new(
                             Code::UnexpectedToken,
                             stream.position_at(stream.find_end_of_line() + 1),
+                            stream.position_at_token_end(stream.find_end_of_line() + 1),
                             &[
                                 &UnexpectedTokenContext::LineBlock,
                                 &"Indent, Dedent, Blankline, LineBlock, LineBlockBlankLine",
@@ -86,6 +87,7 @@ pub(crate) fn parse_line_block(
         return Err(Diagnostic::new(
             Code::MissingFinalBlankLine,
             stream.position_at_cursor(),
+            stream.position_at_eol(),
             &[&"Line Block"],
         ));
     }

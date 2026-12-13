@@ -129,9 +129,11 @@ pub fn parse_body_element(
                 break;
             }
             (TK::Indent, _) => {
+                let pos = stream.position_at_cursor();
                 return Err(Diagnostic::new(
                     Code::UnexpectedIndent,
-                    stream.position_at_cursor(),
+                    pos,
+                    stream.position_at_cursor_end(),
                     &[],
                 ));
             }
@@ -249,9 +251,11 @@ pub fn parse_body_element(
                 current_parent.push_child(attribution);
             }
             (kind, _) if kind.is(TC::PARAGRAPH_END) => {
+                let pos = stream.position_at_cursor();
                 return Err(Diagnostic::new(
                     Code::UnexpectedToken,
-                    stream.position_at_cursor(),
+                    pos,
+                    stream.position_at_cursor_end(),
                     &[&UnexpectedTokenContext::Dispatcher, &"Some content.", &kind],
                 ));
             }
@@ -352,7 +356,14 @@ mod tests {
             .error
             .expect("unclosed inline markup produces a diagnostic");
         assert_eq!(error.code, Code::InlineMissingClosing);
-        assert_eq!(error.position, Position { line: 1, column: 9 });
+        assert_eq!(error.pos_start, Position { line: 1, column: 9 });
+        assert_eq!(
+            error.pos_end,
+            Position {
+                line: 1,
+                column: 18
+            }
+        );
     }
 
     #[test]

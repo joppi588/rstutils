@@ -47,7 +47,6 @@ impl TokenStream {
         self.tokens.iter().map(|(token, _)| token.clone()).collect()
     }
 
-    /// Position of the token at `index`; past the end this is the last token's position.
     pub fn position_at(&self, index: usize) -> Position {
         self.tokens
             .get(index)
@@ -56,8 +55,21 @@ impl TokenStream {
             .unwrap_or_default()
     }
 
+    pub fn position_at_token_end(&self, index: usize) -> Position {
+        let token = self.token_at(index);
+        self.position_at(index) + token.lexeme.chars().count()
+    }
+
     pub fn position_at_cursor(&self) -> Position {
         self.position_at(self.cursor)
+    }
+
+    pub fn position_at_cursor_end(&self) -> Position {
+        self.position_at_token_end(self.cursor)
+    }
+
+    pub fn position_at_eol(&self) -> Position {
+        self.position_at(self.find_end_of_line())
     }
 
     pub fn consume_text_until(&mut self, kinds: &[TokenKind]) -> String {

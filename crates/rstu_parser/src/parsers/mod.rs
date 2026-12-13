@@ -57,6 +57,7 @@ where
             return Err(Diagnostic::new(
                 Code::UnexpectedToken,
                 stream.position_at_cursor(),
+                stream.position_at_cursor_end(),
                 &[
                     &UnexpectedTokenContext::HangingIndent,
                     &"Dedent",
@@ -69,6 +70,7 @@ where
             return Err(Diagnostic::new(
                 Code::DedentTooSmall,
                 stream.position_at_cursor(),
+                stream.position_at_cursor_end(),
                 &[&dedent.len(), &indent],
             ));
         } else {

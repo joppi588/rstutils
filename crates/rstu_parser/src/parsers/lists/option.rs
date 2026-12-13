@@ -47,9 +47,11 @@ pub(crate) fn parse_option_list(
             stream.consume();
         }
         let option_group = parse_option_group(&text).map_err(|error| {
+            let error_position = position.advance(&text[..error.offset]);
             Diagnostic::new(
                 Code::InvalidOption,
-                position.advance(&text[..error.offset]),
+                error_position,
+                error_position + error.text.chars().count(),
                 &[&error.text],
             )
         })?;

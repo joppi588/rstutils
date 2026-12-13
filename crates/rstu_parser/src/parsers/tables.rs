@@ -64,6 +64,7 @@ pub(crate) fn parse_simple_table(stream: &mut TokenStream) -> Result<NodeRef, Di
                 return Err(Diagnostic::new(
                     Code::SimpleTableTooManySeparators,
                     position,
+                    position,
                     &[],
                 ));
             }
@@ -113,7 +114,7 @@ fn parse_row(
         return Ok(None);
     };
     let last = column_boundaries.len() - 1;
-    let mismatch = || Diagnostic::new(Code::SimpleTableColumnMismatch, *position, &[]); // TODO : Return None and map to error, add the position upstream.
+    let mismatch = || Diagnostic::new(Code::SimpleTableColumnMismatch, *position, *position, &[]); // TODO : Return None and map to error, add the position upstream.
     let mut texts: Vec<Vec<String>> = vec![Vec::new(); column_boundaries.len()];
 
     for line in content.lines() {
@@ -234,6 +235,7 @@ pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Diag
         return Err(Diagnostic::new(
             Code::GridTableNotFinished,
             stream.position_at_cursor(),
+            stream.position_at_cursor(),
             &[],
         ));
     }
@@ -276,6 +278,7 @@ fn close_cells(
                     result = Err(Diagnostic::new(
                         Code::GridTableCellInconsistentLine,
                         *position,
+                        *position,
                         &[],
                     ));
                 }
@@ -304,6 +307,7 @@ fn cell_content_line(stream: &mut TokenStream, grid_cols: &[usize]) -> Result<St
         if stream.kind_at_cursor() == TK::NewLine {
             return Err(Diagnostic::new(
                 Code::GridTableCellNotClosed,
+                stream.position_at_cursor(),
                 stream.position_at_cursor(),
                 &[],
             ));

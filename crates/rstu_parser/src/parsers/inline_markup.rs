@@ -25,7 +25,7 @@ pub(crate) fn parse_inline_markup(stream: &mut TokenStream) -> Result<Option<Nod
 pub(crate) fn parse_interpreted_or_ref(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     debug_assert!(stream.kind_at_cursor() == TK::BackquoteStart);
 
-    let position = stream.position_at_cursor();
+    let pos_start = stream.position_at_cursor();
 
     let end_kind_index = stream
         .find_next_kind(&[TC::BACKQUOTE, TC::PARAGRAPH_END].concat())
@@ -54,7 +54,8 @@ pub(crate) fn parse_interpreted_or_ref(stream: &mut TokenStream) -> Result<NodeR
         _ => {
             return Err(Diagnostic::new(
                 Code::InlineMissingClosing,
-                position,
+                pos_start,
+                stream.position_at_eol(),
                 &[&"interpreted text or reference"],
             ));
         }
@@ -65,24 +66,26 @@ pub(crate) fn parse_interpreted_or_ref(stream: &mut TokenStream) -> Result<NodeR
 pub(crate) fn parse_prefix_role(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     debug_assert!(stream.kind_at_cursor() == TK::RolePrefix);
 
-    let position_start = stream.position_at_cursor();
+    let pos_start = stream.position_at_cursor();
     let token = stream.consume();
     let text = stream.consume_text_until(&[TC::BACKQUOTE, &[TK::EoF]].concat());
-    let position_end = stream.position_at_cursor();
-    let end_kind = stream.consume().kind;
+    let pos_end = stream.position_at_cursor();
+    let end_token = stream.consume();
 
-    match end_kind {
+    match end_token.kind {
         TK::RolePostfix => {
             return Err(Diagnostic::new(
                 Code::RolePrefixAndPostfix,
-                position_end,
+                pos_start,
+                pos_end,
                 &[],
             ));
         }
         TK::HyperlinkReferenceEnd | TK::HyperlinkReferenceAnonymousEnd => {
             return Err(Diagnostic::new(
                 Code::RoleReferenceMismatch,
-                position_end,
+                pos_start,
+                pos_end,
                 &[],
             ));
         }
@@ -90,7 +93,8 @@ pub(crate) fn parse_prefix_role(stream: &mut TokenStream) -> Result<NodeRef, Dia
         _ => {
             return Err(Diagnostic::new(
                 Code::InlineMissingClosing,
-                position_start,
+                pos_start,
+                stream.position_at_eol(),
                 &[&token.kind],
             ));
         }
@@ -106,15 +110,18 @@ pub(crate) fn parse_prefix_role(stream: &mut TokenStream) -> Result<NodeRef, Dia
 pub(crate) fn parse_strong(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     debug_assert!(stream.kind_at_cursor() == TK::StrongStart);
 
-    let position = stream.position_at_cursor();
+    let pos_start = stream.position_at_cursor();
     stream.consume();
     let text =
         // In some cases, both StrongStart and StrongEnd tokens match, and the lexer selects StrongStart then.
         stream.consume_text_until(&[&[TK::StrongEnd, TK::StrongStart], TC::PARAGRAPH_END].concat());
-    if !matches!(stream.consume().kind, TK::StrongEnd | TK::StrongStart) {
+    let pos_line_end = stream.position_at_eol();
+    let end_token = stream.consume();
+    if !matches!(end_token.kind, TK::StrongEnd | TK::StrongStart) {
         return Err(Diagnostic::new(
             Code::InlineMissingClosing,
-            position,
+            pos_start,
+            pos_line_end,
             &[&TK::StrongStart],
         ));
     }
@@ -124,14 +131,17 @@ pub(crate) fn parse_strong(stream: &mut TokenStream) -> Result<NodeRef, Diagnost
 pub(crate) fn parse_emphasis(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     debug_assert!(stream.kind_at_cursor() == TK::EmphasisStart);
 
-    let position = stream.position_at_cursor();
+    let pos_start = stream.position_at_cursor();
     stream.consume();
     let text = stream
         .consume_text_until(&[&[TK::EmphasisEnd, TK::EmphasisStart], TC::PARAGRAPH_END].concat());
-    if !matches!(stream.consume().kind, TK::EmphasisEnd | TK::EmphasisStart) {
+    let pos_line_end = stream.position_at_eol();
+    let end_token = stream.consume();
+    if !matches!(end_token.kind, TK::EmphasisEnd | TK::EmphasisStart) {
         return Err(Diagnostic::new(
             Code::InlineMissingClosing,
-            position,
+            pos_start,
+            pos_line_end,
             &[&TK::EmphasisStart],
         ));
     }
@@ -141,7 +151,7 @@ pub(crate) fn parse_emphasis(stream: &mut TokenStream) -> Result<NodeRef, Diagno
 pub(crate) fn parse_inline_literal(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     debug_assert!(stream.kind_at_cursor() == TK::InlineLiteralStart);
 
-    let position = stream.position_at_cursor();
+    let pos_start = stream.position_at_cursor();
     stream.consume();
     let text = stream.consume_text_until(
         &[
@@ -150,13 +160,16 @@ pub(crate) fn parse_inline_literal(stream: &mut TokenStream) -> Result<NodeRef, 
         ]
         .concat(),
     );
+    let pos_line_end = stream.position_at_eol();
+    let end_token = stream.consume();
     if !matches!(
-        stream.consume().kind,
+        end_token.kind,
         TK::InlineLiteralEnd | TK::InlineLiteralStart
     ) {
         return Err(Diagnostic::new(
             Code::InlineMissingClosing,
-            position,
+            pos_start,
+            pos_line_end,
             &[&TK::InlineLiteralStart],
         ));
     }

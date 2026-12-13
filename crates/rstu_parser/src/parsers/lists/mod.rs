@@ -65,6 +65,7 @@ fn parse_item_body(
                 return Err(Diagnostic::new(
                     Code::ListEnd,
                     stream.position_at(next_line),
+                    stream.position_at_token_end(next_line),
                     &[],
                 ));
             }
