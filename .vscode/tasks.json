@@ -7,7 +7,7 @@
       "command": "bash",
       "args": [
         "${workspaceFolder}/scripts/rst2yaml.sh",
-        "${file}",
+        "${relativeFile}",
         "--prefer-block-scalars=false"
       ],
       "group": {
