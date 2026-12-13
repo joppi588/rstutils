@@ -20,7 +20,7 @@ pub(crate) fn parse_block(
         indent = token.len();
         block.with_attr("indent", indent);
     }
-    while stream.kind_at_cursor() != TK::Dedent {
+    while !matches!(stream.kind_at_cursor(), TK::Dedent | TK::EoF) {
         parse_body_element(stream, &mut block, config)?;
     }
     let dedent = stream.consume().len();
