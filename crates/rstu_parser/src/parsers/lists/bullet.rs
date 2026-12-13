@@ -29,7 +29,7 @@ pub(crate) fn parse_bullet_list(
                 return Err(Diagnostic::new(
                     Code::ListStyle,
                     position,
-                    position + marker_token.lexeme.chars().count(),
+                    stream.position_at_cursor(),
                     &[&existing_marker, &marker_token.lexeme],
                 ));
             }

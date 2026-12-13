@@ -66,28 +66,26 @@ pub(crate) fn parse_interpreted_or_ref(stream: &mut TokenStream) -> Result<NodeR
 pub(crate) fn parse_prefix_role(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     debug_assert!(stream.kind_at_cursor() == TK::RolePrefix);
 
-    let position_start = stream.position_at_cursor();
+    let pos_start = stream.position_at_cursor();
     let token = stream.consume();
     let text = stream.consume_text_until(&[TC::BACKQUOTE, &[TK::EoF]].concat());
-    let position_end = stream.position_at_cursor();
-    let line_end = stream.position_at_eol();
+    let pos_end = stream.position_at_cursor();
     let end_token = stream.consume();
-    let end_position = position_end + end_token.lexeme.chars().count();
 
     match end_token.kind {
         TK::RolePostfix => {
             return Err(Diagnostic::new(
                 Code::RolePrefixAndPostfix,
-                position_end,
-                end_position,
+                pos_start,
+                pos_end,
                 &[],
             ));
         }
         TK::HyperlinkReferenceEnd | TK::HyperlinkReferenceAnonymousEnd => {
             return Err(Diagnostic::new(
                 Code::RoleReferenceMismatch,
-                position_end,
-                end_position,
+                pos_start,
+                pos_end,
                 &[],
             ));
         }
@@ -95,8 +93,8 @@ pub(crate) fn parse_prefix_role(stream: &mut TokenStream) -> Result<NodeRef, Dia
         _ => {
             return Err(Diagnostic::new(
                 Code::InlineMissingClosing,
-                position_start,
-                line_end,
+                pos_start,
+                stream.position_at_eol(),
                 &[&token.kind],
             ));
         }

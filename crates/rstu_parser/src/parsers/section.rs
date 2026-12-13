@@ -39,7 +39,6 @@ pub fn parse_section_header(stream: &mut TokenStream) -> Result<NodeRef, Diagnos
             &[],
         ));
     }
-    let closing_position = stream.position_at_cursor();
     let closing_token = stream.consume();
     let closing_style: String = closing_token.lexeme[..1].to_string();
     let closing_len = closing_token.len();
@@ -48,7 +47,7 @@ pub fn parse_section_header(stream: &mut TokenStream) -> Result<NodeRef, Diagnos
         return Err(Diagnostic::new(
             Code::SectionTitleUnbalancedStyle,
             start_position,
-            closing_position + closing_token.lexeme.chars().count(),
+            stream.position_at_cursor(),
             &[&opening_style, &closing_style],
         ));
     }
