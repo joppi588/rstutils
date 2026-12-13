@@ -66,7 +66,7 @@ fn check(file: &str, output: CheckOutputFormat) -> i32 {
         }
     };
 
-    let parsed = rstu_parser::parse(&input);
+    let parsed = rstu_parser::parse_with_defaults(&input);
     let diagnostics = parsed
         .diagnostics
         .warnings
@@ -157,7 +157,7 @@ fn main() {
                 std::process::exit(1);
             });
 
-            let parsed = rstu_parser::parse(&input);
+            let parsed = rstu_parser::parse_with_defaults(&input);
             for warning in &parsed.diagnostics.warnings {
                 eprintln!("warning: {file}: {warning}");
             }

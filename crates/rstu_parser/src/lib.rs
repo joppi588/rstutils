@@ -91,12 +91,12 @@ pub struct ParseOutput {
 }
 
 /// Parses an RST document with the default configuration.
-pub fn parse(input: &str) -> ParseOutput {
-    parse_with_config(input, &ParserConfig::default())
+pub fn parse_with_defaults(input: &str) -> ParseOutput {
+    parse(input, &ParserConfig::default())
 }
 
 /// Parses an RST document with explicit configuration.
-pub fn parse_with_config(input: &str, config: &ParserConfig) -> ParseOutput {
+pub fn parse(input: &str, config: &ParserConfig) -> ParseOutput {
     let input = preprocess_input(input);
     let mut diagnostics = Diagnostics::default();
     let mut stream = tokenize(&input, config, &mut diagnostics);
@@ -271,7 +271,7 @@ pub fn parse_body_element(
 #[cfg(test)]
 mod tests {
     use super::{
-        parse, parse_with_config, preprocess_input, Code, NodeRef, ParseOutput, ParserConfig,
+        parse, parse_with_defaults, preprocess_input, Code, NodeRef, ParseOutput, ParserConfig,
     };
     use crate::token_stream::Position;
     use rstu_ast::AstNode;
@@ -321,11 +321,14 @@ mod tests {
     fn parse_preprocesses_input() {
         let input = "Paragraph\ttext  \n\n\tIndented text\t";
         let normalized = "Paragraph       text\n\n        Indented text\n";
-        let expected = AstNode::to_yaml(&ast(parse(normalized))).unwrap();
+        let expected = AstNode::to_yaml(&ast(parse_with_defaults(normalized))).unwrap();
 
-        assert_eq!(AstNode::to_yaml(&ast(parse(input))).unwrap(), expected);
         assert_eq!(
-            AstNode::to_yaml(&ast(parse_with_config(input, &ParserConfig::default()))).unwrap(),
+            AstNode::to_yaml(&ast(parse_with_defaults(input))).unwrap(),
+            expected
+        );
+        assert_eq!(
+            AstNode::to_yaml(&ast(parse(input, &ParserConfig::default()))).unwrap(),
             expected
         );
     }
@@ -338,8 +341,8 @@ mod tests {
         let input = "Example::\n\n\tfoo\tbar  \n";
         let normalized = "Example::\n\n        foo     bar\n";
         assert_eq!(
-            AstNode::to_yaml(&ast(parse(input))).unwrap(),
-            AstNode::to_yaml(&ast(parse(normalized))).unwrap()
+            AstNode::to_yaml(&ast(parse_with_defaults(input))).unwrap(),
+            AstNode::to_yaml(&ast(parse_with_defaults(normalized))).unwrap()
         );
     }
 
@@ -348,7 +351,7 @@ mod tests {
     /// THEN the error position uses the normalized column
     #[test]
     fn parse_preprocesses_error_positions() {
-        let output = parse("a\t`unclosed");
+        let output = parse_with_defaults("a\t`unclosed");
 
         assert!(output.ast.is_none());
         let error = output
@@ -372,7 +375,7 @@ mod tests {
             indent_grace: 1,
             ..ParserConfig::default()
         };
-        let output = parse_with_config("paragraph\n `unclosed", &config);
+        let output = parse("paragraph\n `unclosed", &config);
 
         assert!(output.ast.is_none());
         assert_eq!(

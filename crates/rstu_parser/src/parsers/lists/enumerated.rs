@@ -241,11 +241,11 @@ mod tests {
         alphabetic_value, enumerator_type, enumerator_value, resolve_enumerator_type, roman_value,
         EnumType, InvalidMarker,
     };
-    use crate::parse;
+    use crate::parse_with_defaults;
     use rstu_ast::NodeClass;
 
     fn list_types(input: &str) -> Vec<String> {
-        let output = parse(input);
+        let output = parse_with_defaults(input);
         assert!(output.diagnostics.error.is_none());
         output
             .ast
