@@ -47,6 +47,9 @@ fn check_stdin(input: &str) -> Output {
     child.wait_with_output().unwrap()
 }
 
+/// GIVEN stdin containing a relative indent and unclosed inline markup
+/// WHEN running `rstu check - --output json`
+/// THEN the JSON reports a warning and fatal error and the command exits with status 1
 #[test]
 fn check_reads_stdin_and_reports_warnings_and_fatal_error() {
     let output = check_stdin("paragraph\n `unclosed");
@@ -66,6 +69,9 @@ fn check_reads_stdin_and_reports_warnings_and_fatal_error() {
     assert!(error["column"].as_u64().is_some());
 }
 
+/// GIVEN valid rst on stdin
+/// WHEN running `rstu check - --output json`
+/// THEN the command succeeds and reports no diagnostics
 #[test]
 fn check_reports_no_diagnostics_for_valid_stdin() {
     let output = check_stdin("Hello\n");
@@ -76,6 +82,9 @@ fn check_reports_no_diagnostics_for_valid_stdin() {
     );
 }
 
+/// GIVEN an rst file with unclosed inline markup
+/// WHEN checking the file as JSON and then checking it again after removing it
+/// THEN the first check reports a parser error and the second reports a read error
 #[test]
 fn check_reads_file_and_reports_read_errors() {
     let path = write_rst_fixture("check", "`unclosed");
@@ -97,6 +106,9 @@ fn check_reads_file_and_reports_read_errors() {
     assert!(String::from_utf8_lossy(&missing.stderr).contains("cannot read"));
 }
 
+/// GIVEN a file argument without an output option
+/// WHEN running `rstu format`
+/// THEN the command prints the file and a `none` output option
 #[test]
 fn format_without_output_prints_none() {
     let stdout = run_rstu(&["format", "sample.rst"]);
@@ -106,6 +118,9 @@ fn format_without_output_prints_none() {
     );
 }
 
+/// GIVEN a file argument and the JSON output option
+/// WHEN running `rstu format`
+/// THEN the command prints the file and the `json` output option
 #[test]
 fn format_with_json_output_prints_option_value() {
     let stdout = run_rstu(&["format", "sample.rst", "--output", "json"]);
@@ -134,6 +149,9 @@ fn convert_prints_ast_as_json_by_default() {
     );
 }
 
+/// GIVEN an rst file containing a single paragraph
+/// WHEN running `rstu convert <file> -o yaml`
+/// THEN the AST is written as YAML to stdout
 #[test]
 fn convert_prints_ast_as_yaml_when_requested() {
     let file_path = write_rst_fixture("convert-yaml", "Hello\n");
@@ -152,6 +170,9 @@ fn convert_prints_ast_as_yaml_when_requested() {
     );
 }
 
+/// GIVEN an unsupported output format
+/// WHEN running `rstu convert` with that format
+/// THEN the command fails and reports an invalid value
 #[test]
 fn convert_rejects_unsupported_output_formats() {
     let output = Command::new(env!("CARGO_BIN_EXE_rstu"))
