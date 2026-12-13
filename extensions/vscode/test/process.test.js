@@ -8,8 +8,14 @@ test("real parser bridge preserves diagnostics and maps unsaved Unicode text", {
   const diagnostics = await runCheck(process.env.RSTU_BIN, text).result;
   const error = diagnostics.find((diagnostic) => diagnostic.code === "E006");
   assert.equal(error.severity, "error");
-  assert.deepEqual(sourceRange(text, error.line, error.column), {
-    start: { line: 0, character: 3 }, end: { line: 0, character: 4 },
+  assert.deepEqual(sourceRange(
+    text,
+    error.start_line,
+    error.start_column,
+    error.end_line,
+    error.end_column,
+  ), {
+    start: { line: 0, character: 3 }, end: { line: 0, character: 12 },
   });
   const warnings = await runCheck(process.env.RSTU_BIN, "paragraph\n `unclosed").result;
   assert.ok(warnings.some((diagnostic) => diagnostic.severity === "warning"));

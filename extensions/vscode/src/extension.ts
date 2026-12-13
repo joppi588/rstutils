@@ -40,7 +40,13 @@ export function activate(context: vscode.ExtensionContext): void {
         return;
       }
       const converted = diagnostics.map((diagnostic) => {
-        const range = sourceRange(document.text, diagnostic.line, diagnostic.column);
+        const range = sourceRange(
+          document.text,
+          diagnostic.start_line,
+          diagnostic.start_column,
+          diagnostic.end_line,
+          diagnostic.end_column,
+        );
         const result = new vscode.Diagnostic(
           new vscode.Range(range.start.line, range.start.character, range.end.line, range.end.character),
           diagnostic.message,
