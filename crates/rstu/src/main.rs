@@ -104,8 +104,8 @@ fn check(file: &str, output: CheckOutputFormat) -> i32 {
                         "code": diagnostic.code.as_str(),
                         "message": diagnostic.message,
                         "start_line": diagnostic.pos_start.line,
-                        "start_column": diagnostic.pos_end.column,
-                        "end_line": diagnostic.pos_start.line,
+                        "start_column": diagnostic.pos_start.column,
+                        "end_line": diagnostic.pos_end.line,
                         "end_column": diagnostic.pos_end.column,
                     })
                 })
