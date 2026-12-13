@@ -1,6 +1,7 @@
 run `rstu convert` to convert a rst file to json or yaml.
 
-`rstu check <file>` checks a file; use `-` to read standard input. Pass
+`rstu check <file>` checks a file; use `-` to read standard input. By default,
+diagnostics use `file:line:column: severity code: message` format. Pass
 `--output json` for machine-readable output:
 
 ```json

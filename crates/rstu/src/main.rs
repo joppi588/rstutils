@@ -83,7 +83,15 @@ fn check(file: &str, output: CheckOutputFormat) -> i32 {
     match output {
         CheckOutputFormat::Text => {
             for (severity, diagnostic) in diagnostics {
-                println!("{severity}: {file}: {diagnostic}");
+                println!(
+                    "{}:{}:{}: {} {}: {}",
+                    file,
+                    diagnostic.position.line,
+                    diagnostic.position.column,
+                    severity,
+                    diagnostic.code,
+                    diagnostic.message
+                );
             }
         }
         CheckOutputFormat::Json => {
