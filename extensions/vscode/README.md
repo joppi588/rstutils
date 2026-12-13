@@ -22,3 +22,8 @@ Open this directory in VS Code and run **Extension Development Host** (F5)
 to try the extension. To install it into another desktop VS Code instance,
 package this directory as a VSIX using `@vscode/vsce` and install the VSIX.
 The installed `rstu` executable is separate from the extension.
+
+To rebuild and reinstall both the local `rstu` executable and the extension,
+run `./scripts/reinstall-vscode-extension.sh` from the repository root. Then
+run **Developer: Reload Window** in VS Code. If `rstu.executablePath` is set,
+ensure it points to the installed executable.
