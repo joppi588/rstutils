@@ -53,6 +53,7 @@ pub fn tokenize(input: &str, config: &ParserConfig, diagnostics: &mut Diagnostic
                     diagnostics.push_warning(Diagnostic::new(
                         Code::RelativeIndentIgnored,
                         position,
+                        position + (lexeme.len() - 1),
                         &[&config.indent_grace],
                     ));
                 } else if config.indent_grace > 0
@@ -61,6 +62,7 @@ pub fn tokenize(input: &str, config: &ParserConfig, diagnostics: &mut Diagnostic
                     diagnostics.push_warning(Diagnostic::new(
                         Code::RelativeDedentIgnored,
                         position,
+                        position + (lexeme.len() - 1),
                         &[&config.indent_grace],
                     ));
                 } else {

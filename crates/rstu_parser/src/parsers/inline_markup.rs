@@ -55,6 +55,7 @@ pub(crate) fn parse_interpreted_or_ref(stream: &mut TokenStream) -> Result<NodeR
             return Err(Diagnostic::new(
                 Code::InlineMissingClosing,
                 position,
+                stream.position_at(end_kind_index),
                 &[&"interpreted text or reference"],
             ));
         }

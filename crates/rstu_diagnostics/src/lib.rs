@@ -39,6 +39,17 @@ impl Position {
     }
 }
 
+impl std::ops::Add<usize> for Position {
+    type Output = Self;
+
+    fn add(self, rhs: usize) -> Self::Output {
+        Self {
+            column: self.column + rhs,
+            ..self
+        }
+    }
+}
+
 impl std::fmt::Display for Position {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(formatter, "L{}C{}", self.line, self.column)
@@ -139,6 +150,13 @@ impl Diagnostics {
 #[cfg(test)]
 mod tests {
     use super::{Code, Diagnostic, Diagnostics, Position, UnexpectedTokenContext};
+
+    #[test]
+    fn adding_to_position_advances_column() {
+        let position = Position { line: 2, column: 4 };
+
+        assert_eq!(position + 2, Position { line: 2, column: 6 });
+    }
 
     #[test]
     fn diagnostic_displays_position_code_and_message() {

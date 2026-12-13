@@ -60,6 +60,10 @@ impl TokenStream {
         self.position_at(self.cursor)
     }
 
+    pub fn position_at_eol(&self) -> Position {
+        self.position_at(self.find_end_of_line())
+    }
+
     pub fn consume_text_until(&mut self, kinds: &[TokenKind]) -> String {
         let found = self.find_next_kind(kinds).unwrap_or(self.tokens.len());
         let mut text = String::new();

@@ -26,6 +26,7 @@ pub(crate) fn parse_block_quote(
         return Err(Diagnostic::new(
             Code::MissingFinalBlankLine,
             stream.position_at_cursor(),
+            stream.position_at_eol(),
             &[&"Block quote"],
         ));
     }
