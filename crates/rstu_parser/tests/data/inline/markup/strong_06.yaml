@@ -4,10 +4,16 @@ children:
   children:
   - class: Strong
     attributes:
-      text: "All this works:"
+      text: "Example:"
   - class: PlainText
     attributes:
-      text: "\nThis "
+      text: "\n"
+- class: BlankLine
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "This "
   - class: Strong
     attributes:
       text: works
