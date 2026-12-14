@@ -12,6 +12,7 @@ macro_rules! space {
 
 pub mod lexer;
 mod parsers;
+mod preprocess;
 #[cfg(test)]
 #[path = "../tests/common/mod.rs"]
 pub mod test_common;
@@ -43,46 +44,11 @@ pub use rstu_config::{Config, ParserConfig};
 pub use rstu_diagnostics::{Code, Diagnostic, Diagnostics, Position};
 
 use crate::lexer::tokenize;
+use crate::preprocess::normalize_source;
 use crate::token::{TokenCategory as TC, TokenKind as TK};
 use rstu_diagnostics::UnexpectedTokenContext;
 use token_stream::TokenStream;
 
-const TAB_WIDTH: usize = 8;
-
-fn preprocess_input(input: &str) -> String {
-    let mut output = String::with_capacity(input.len() + 1);
-
-    for line in input.split_inclusive('\n') {
-        let (content, ending) = match line.strip_suffix('\n') {
-            Some(content) => match content.strip_suffix('\r') {
-                Some(content) => (content, "\r\n"),
-                None => (content, "\n"),
-            },
-            None => (line, ""),
-        };
-        let mut expanded = String::with_capacity(content.len());
-        let mut column = 0;
-        for character in content.chars() {
-            if character == '\t' {
-                let width = TAB_WIDTH - column % TAB_WIDTH;
-                expanded.push_str(&space!(width));
-                column += width;
-            } else {
-                expanded.push(character);
-                column += 1;
-            }
-        }
-        output.push_str(expanded.trim_end_matches(' '));
-        output.push_str(ending);
-    }
-
-    if !output.ends_with('\n') {
-        output.push('\n');
-    }
-    output
-}
-
-/// The result of parsing, with no AST when a fatal diagnostic occurred.
 pub struct ParseOutput {
     /// The complete AST on success; absent after a fatal parse error.
     pub ast: Option<NodeRef>,
@@ -97,7 +63,7 @@ pub fn parse_with_defaults(input: &str) -> ParseOutput {
 
 /// Parses an RST document with explicit configuration.
 pub fn parse(input: &str, config: &ParserConfig) -> ParseOutput {
-    let input = preprocess_input(input);
+    let input = normalize_source(input);
     let mut diagnostics = Diagnostics::default();
     let mut stream = tokenize(&input, config, &mut diagnostics);
     let doc = AstNode::new_ref(NodeClass::Document);
@@ -270,9 +236,7 @@ pub fn parse_body_element(
 
 #[cfg(test)]
 mod tests {
-    use super::{
-        parse, parse_with_defaults, preprocess_input, Code, NodeRef, ParseOutput, ParserConfig,
-    };
+    use super::{parse, parse_with_defaults, Code, NodeRef, ParseOutput, ParserConfig};
     use crate::token_stream::Position;
     use rstu_ast::AstNode;
 
@@ -280,38 +244,6 @@ mod tests {
         assert!(output.diagnostics.error.is_none());
         assert!(output.diagnostics.warnings.is_empty());
         output.ast.expect("successful parse output has an AST")
-    }
-
-    /// GIVEN tabs at different columns, including after a Unicode character
-    /// WHEN the input is preprocessed
-    /// THEN tabs expand to the next eight-column stop
-    #[test]
-    fn preprocess_input_expands_tabs_at_column_stops() {
-        assert_eq!(
-            preprocess_input("\tindent\na\tb\t\u{e9}\tx"),
-            "        indent\na       b       \u{e9}       x\n"
-        );
-    }
-
-    /// GIVEN trailing spaces, tabs, and blank lines with mixed line endings
-    /// WHEN the input is preprocessed
-    /// THEN trailing spaces are removed and line endings are preserved
-    #[test]
-    fn preprocess_input_trims_line_ends() {
-        assert_eq!(
-            preprocess_input("  text  \t\r\n \t\n\nlast  "),
-            "  text\r\n\n\nlast\n"
-        );
-    }
-
-    /// GIVEN empty input and input with existing final newlines
-    /// WHEN the input is preprocessed
-    /// THEN it ends in a newline without adding extra blank lines
-    #[test]
-    fn preprocess_input_ensures_final_newline() {
-        assert_eq!(preprocess_input(""), "\n");
-        assert_eq!(preprocess_input("text\n\n"), "text\n\n");
-        assert_eq!(preprocess_input("text"), "text\n");
     }
 
     /// GIVEN a document containing tabs and trailing spaces
