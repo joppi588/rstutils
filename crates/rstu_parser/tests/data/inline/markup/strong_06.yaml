@@ -2,9 +2,12 @@ class: Document
 children:
 - class: Paragraph
   children:
+  - class: Strong
+    attributes:
+      text: "All this works:"
   - class: PlainText
     attributes:
-      text: "This "
+      text: "\nThis "
   - class: Strong
     attributes:
       text: works
