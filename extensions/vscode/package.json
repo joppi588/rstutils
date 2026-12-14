@@ -1,8 +1,8 @@
 {
-  "name": "rstu",
+  "name": "extension-vscode",
   "displayName": "RST Utils",
   "description": "Parser diagnostics for reStructuredText.",
-  "version": "0.0.1",
+  "version": "0.0.22",
   "publisher": "jschmaehling",
   "license": "MIT",
   "repository": "https://github.com/joppi588/rstutils",
