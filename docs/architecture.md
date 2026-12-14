@@ -41,8 +41,20 @@ Use a 1 character context before and after the token.
 Drawback Information leakage:
 The tokenizer and parser share information, e.g. the knowledge that a bullet list marker will be followed by a newline or space. This creates a dependency between the modules, if the lexer is updated, the parser needs to be checked as well. This dependency can sometimes be made explicit by parsing adjacent token pairs rather than single tokens.
 
+Ambiguous tokenization:
+The URI token may consume characters that are also inline markup delimiters. For example, in `**example:**`, the URI matcher can include the final `**`, even though it closes strong markup.
+
+Option 1: Resolve the ambiguity in the parser.
+While parsing strong/emphasized text, recognize when a URI token ends with a valid `**`/`*` closing delimiter and split it into URI text and a strong-end delimiter. This keeps the lexer stateless and limits the special handling to the parser context where the delimiter has meaning.
+
+Option 2: Preserve competing tokenization paths.
+The lexer could retain alternative tokenizations, such as a complete URI token versus ordinary text followed by a strong-end token. The parser would select the path that fits its context. Because alternatives may start and end at different positions, this requires a token lattice or equivalent branching/backtracking mechanism rather than simply choosing among token kinds at one cursor.
+
+Decision: Use Option 1. It addresses the known ambiguity locally and avoids adding general branching to tokenization and parsing. Option 2 remains a possible direction if similar context-dependent tokenization ambiguities become common.
+
 4. Token stream
-- In place modification introduces some kind of "state", which is usually an anti-pattern.  However, the cursor is only moving forward, and only unprocessed sections are modified. So data is used only once -> acceptable.
+Tokens can be splitted (e.g. dedents, uri) and new ones can be inserted (e.g. synthetic indents).
+In place modification introduces some kind of "state", which is usually an anti-pattern.  However, the cursor is only moving forward, and only unprocessed sections are modified. So data is used only once -> acceptable.
 
 5. Parser approach
 Top-down.
