@@ -13,41 +13,41 @@ Functional/Logical
 Design considerations
 ---------------------
 
-1. Make or buy
+Make or buy
 ~~~~~~~~~~~~~~
 
 * Option 1: Build on top of an existing package.
 * Option 2: Start from scratch while reading the existing packages.
 
 Rationale:
-
+To my best knowledge:
 * ``rst_parser``: Limitations of the pest-parser approach (section stack, RST error detection).
-* `sphinx-ultra <https://github.com/salioglu/sphinx-ultra>`_: Monolithic and coupled with Sphinx.
+* `sphinx-ultra <https://github.com/salioglu/sphinx-ultra>`_: Monolithic, architecture coupled with Sphinx.
 * Doctree-based approaches contain a lot of interpretation already, beyond pure syntax analysis, and are not round-trip capable.
 
-2. AST and Doctree
+
+Parsing approach
 ~~~~~~~~~~~~~~~~~~
+Use multiple logically separated stages, each producing a unique data structure and increasing the level of abstraction.
+- Preprocessing (String -> String)
+- Lexer (String -> Token Stream)
+- Parser (Token Stream -> abstract syntax tree)
+- Transform (AST -> Doctree)
 
-We first use an abstract syntax tree to parse the structure of the document (e.g. directives, indented blocks, ...).
+Benefit: Reduced complexity, maintenance, allow data analysis after each level.
+Drawback: For special cases, the next abstraction level has to revert some decisions made at the lower level.
 
-This step is beneficial because:
+Preprocessing
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-* The doctree according to Docutils is already at a semantic level. For example, a bullet list with mixed markers should be allowed and eventually reformatted automatically, while the doctree requires a uniform marker already.
-* The AST should allow round-tripping, with minor limitations.
-* The AST focuses on pure syntax representation. Cross-referencing, reference auto-numbering, and validation are separate.
+Spaces at line end do not hold semantic information and shall be removed.
+Each RST file shall end in a newline.
+Tabs are replaced by spaces.
 
-The transformation of the AST into a doctree is done in a later transformation step.
 
-Implementation:
 
-* Option 1: Specialized nodes for element types (inheritance-like).
-* Option 2: Generic node with an attribute for element type (composition).
 
-Decision: Use composition.
-
-Rationale: A simpler AST definition.
-
-3. Lexer approach
+Lexer approach
 ~~~~~~~~~~~~~~~~~
 
 Use one character of context before and after the token.
@@ -70,14 +70,37 @@ The lexer could retain alternative tokenizations, such as a complete URI token v
 
 Decision: Use Option 1. It addresses the known ambiguity locally and avoids adding general branching to tokenization and parsing. Option 2 remains a possible direction if similar context-dependent tokenization ambiguities become common.
 
-4. Token stream
+Token stream
 ~~~~~~~~~~~~~~~
 
 Tokens can be split (e.g. dedents, URI), deleted and new ones can be inserted (e.g. synthetic indents).
 
 In-place modification introduces some kind of ``state``, which is usually an anti-pattern. However, the cursor only moves forward, and only unprocessed sections are modified. So data is used only once; this is acceptable.
 
-5. Parser approach
+AST and Doctree
+~~~~~~~~~~~~~~~~~~
+
+We first use an abstract syntax tree to parse the structure of the document (e.g. directives, indented blocks, ...).
+
+This step is beneficial because:
+
+* The doctree according to Docutils is already at a semantic level. For example, a bullet list with mixed markers should be allowed and eventually reformatted automatically, while the doctree requires a uniform marker already.
+* The AST should allow round-tripping.
+* The AST focuses on pure syntax representation. Cross-referencing, reference auto-numbering, and validation are separate.
+
+The transformation of the AST into a doctree is done in a later transformation step.
+
+Implementation:
+
+* Option 1: Specialized nodes for element types (inheritance-like).
+* Option 2: Generic node with an attribute for element type (composition).
+
+Decision: Use composition.
+
+Rationale: A simpler AST definition.
+
+
+Parser approach
 ~~~~~~~~~~~~~~~~~~
 
 Top-down:
@@ -87,7 +110,9 @@ Top-down:
 
 This represents the language structure.
 
-6. Error handling while parsing
+
+
+Error handling while parsing
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Error messages shall contain line and column numbers.
@@ -102,7 +127,7 @@ Option 2:
 
 Decision: Option 1. Error messages are created using the ``Display`` trait. This has smaller overhead.
 
-7. Warnings/Errors
+Warnings/Errors
 ~~~~~~~~~~~~~~~~~~
 
 * Token Stream: Tokenization will be error-free (literal char as last resort), but interpretation issues can happen at token level already (e.g. 1-char indents are likely typos).
@@ -115,7 +140,7 @@ Decision: Option 1. Error messages are created using the ``Display`` trait. This
 
 Generally speaking, warnings represent interpretation and decisions, which are on a semantic level. Interpretation shall follow the principle of least surprise.
 
-8. Blank lines and indentation
+Blank lines and indentation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 * Blank lines before an indent are interpreted as indented, except after a bullet list item, field list item, or directive.
@@ -123,14 +148,8 @@ Generally speaking, warnings represent interpretation and decisions, which are o
 
 So technically, indented blocks can be surrounded by blank lines, and indents and dedents are treated upstream.
 
-9. Spaces at line end, EoF newline, tabs
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Spaces at line end do not hold semantic information and shall be removed. Each RST file shall end in a newline.
-
-TODO: Implement this in the lexer so the parser and other components can use it as an assumption.
-
-10. Format checker
+Format checker
 ~~~~~~~~~~~~~~~~~~
 
 Technically: Write back ``.rst`` from an eventually modified AST.
@@ -143,14 +162,3 @@ Architectural drivers
 * Development speed, especially bug fixes: Maintainability is key.
 * Execution speed.
 * Easy installation with a low entry hurdle.
-
-Assumptions
------------
-
-Preprocessing of text files/enforcement:
-
-* All files have a trailing newline.
-* No trailing spaces at the end of a line.
-* No use of tabs
-
-These
