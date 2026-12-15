@@ -17,11 +17,13 @@ use test_parser::rst_vs_yaml;
 #[case::i01("indented_literal_blocks_01")]
 #[case::i02("indented_literal_blocks_02")]
 #[case::i03("indented_literal_blocks_03")]
+#[case::i04("indented_literal_blocks_04")]
 #[case::i05("indented_literal_blocks_05b")]
 #[case::i06("indented_literal_blocks_06")]
 #[case::i07("indented_literal_blocks_07")]
 #[case::i08("indented_literal_blocks_08")]
 #[case::i09("indented_literal_blocks_09")]
+#[case::i10("indented_literal_blocks_10")]
 #[case::i11("indented_literal_blocks_11")]
 //#[case::i13("indented_literal_blocks_13")]
 #[case::q00("quoted_literal_blocks_00")]
@@ -32,16 +34,14 @@ fn ok_literal_blocks(#[case] test_case: &str) {
 }
 
 #[rstest]
-#[case::i04("indented_literal_blocks_04", PE::UnexpectedToken)]
-#[case::i05("indented_literal_blocks_05a", PE::UnexpectedToken)]
-#[case::i10("indented_literal_blocks_10", PE::UnexpectedToken)]
-#[case::i12("indented_literal_blocks_12", PE::UnexpectedToken)]
-#[case::i14("indented_literal_blocks_14", PE::UnexpectedToken)]
-#[case::q03("quoted_literal_blocks_03", PE::UnexpectedToken)]
-#[case::q04("quoted_literal_blocks_04", PE::UnexpectedToken)]
-#[case::q05("quoted_literal_blocks_05", PE::UnexpectedToken)]
-#[case::q06("quoted_literal_blocks_06", PE::UnexpectedToken)]
-#[case::q07("quoted_literal_blocks_07", PE::UnexpectedToken)]
+#[case::i05("indented_literal_blocks_05a", PE::MissingFinalBlankLine)]
+#[case::i12("indented_literal_blocks_12", PE::LiteralBlockInvalidQuoteMarker)]
+#[case::i14("indented_literal_blocks_14", PE::LiteralBlockMissingContent)]
+#[case::q03("quoted_literal_blocks_03", PE::LiteralBlockInvalidQuoteMarker)]
+#[case::q04("quoted_literal_blocks_04", PE::LiteralBlockInvalidQuoteMarker)]
+#[case::q05("quoted_literal_blocks_05", PE::LiteralBlockInconsistentQuoteMarker)]
+#[case::q06("quoted_literal_block_06", PE::LiteralBlockInvalidQuoteMarker)]
+#[case::q07("quoted_literal_block_07", PE::LiteralBlockInconsistentQuoteMarker)]
 fn err_literal_blocks(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("literal_blocks", test_case, expected_error);
 }
