@@ -75,6 +75,8 @@ fn err_definition_list(#[case] test_case: &str, #[case] expected_error: PE) {
 #[case::e11("11_no_blank_lines_between_items")]
 #[case::e12("12_non_marker_period")]
 #[case::e13("13_potentially_ambiguous")]
+#[case::e15("enumerated_15")]
+
 fn ok_enumerated_list(#[case] test_case: &str) {
     rst_vs_yaml!("lists/enumerated_list", test_case)
 }

@@ -277,11 +277,11 @@ impl TokenCategory {
     pub const EOL: &'static [TokenKind] = &[
         TokenKind::BlankLine,
         TokenKind::EoF,
-        TokenKind::Citation,
-        TokenKind::FootNote,
-        TokenKind::LiteralBlock,
-        TokenKind::LiteralBlockMinimized,
-        TokenKind::LiteralBlockPartiallyMinimized,
+        // TokenKind::Citation,
+        // TokenKind::FootNote,
+        // TokenKind::LiteralBlock,
+        // TokenKind::LiteralBlockMinimized,
+        // TokenKind::LiteralBlockPartiallyMinimized,
         TokenKind::NewLine,
     ];
     pub const GRID_TABLE_CELL_BOUNDARY_LEFT: &'static [TokenKind] = &[

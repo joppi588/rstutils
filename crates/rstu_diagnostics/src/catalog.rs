@@ -54,7 +54,7 @@ diagnostic_catalog! {
     error ListStyle = "E009" [marker, conflicting_marker] => "List marker {conflicting_marker} conflicts with {marker}.",
     error LiteralBlockInconsistentQuoteMarker = "E010" [found, expected] => "Quoted literal block line starts with {found}, expected {expected}.",
     error LiteralBlockInvalidQuoteMarker = "E011" [marker] => "Expected a valid quoted literal block marker (\">\"), found \"{marker}\".",
-    error LiteralBlockMissingContent = "E012" [] => "Literal block expected after literal marker.",
+    error LiteralBlockMissingContent = "E012" [] => "Literal block expected (indented or >).",
     error MissingFinalBlankLine = "E013" [entity] => "{entity} is not followed by a blank line.",
     error InvalidOption = "E014" [text] => "Invalid option {text}.",
     error RolePrefixAndPostfix = "E015" [] => "Both role pre- and postfix are not allowed.",
