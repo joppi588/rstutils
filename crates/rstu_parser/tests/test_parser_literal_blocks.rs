@@ -12,33 +12,37 @@ use test_parser::rst_err;
 use test_parser::rst_vs_yaml;
 
 #[rstest]
-#[case::i00("indented_00")]
-#[case::i01("indented_01")]
-#[case::i02("indented_02")]
-#[case::i03("indented_03")]
-#[case::i04b("indented_04b")]
-#[case::i05("indented_05")]
-#[case::i06("indented_06")]
-#[case::i07("indented_07")]
-#[case::i08("indented_08")]
-#[case::i09("indented_09")]
-#[case::q00("quoted_00")]
-#[case::q01("quoted_01")]
-#[case::q02("quoted_02")]
-fn ok_literal_block(#[case] test_case: &str) {
+#[case("module_function")]
+#[case::i00("indented_literal_blocks_00")]
+#[case::i01("indented_literal_blocks_01")]
+#[case::i02("indented_literal_blocks_02")]
+#[case::i03("indented_literal_blocks_03")]
+#[case::i04("indented_literal_blocks_04")]
+#[case::i05("indented_literal_blocks_05b")]
+#[case::i06("indented_literal_blocks_06")]
+#[case::i07("indented_literal_blocks_07")]
+#[case::i08("indented_literal_blocks_08")]
+#[case::i09("indented_literal_blocks_09")]
+#[case::i10("indented_literal_blocks_10")]
+#[case::i11("indented_literal_blocks_11")]
+//#[case::i13("indented_literal_blocks_13")]
+#[case::q00("quoted_literal_blocks_00")]
+#[case::q01("quoted_literal_blocks_01")]
+#[case::q02("quoted_literal_blocks_02")]
+fn ok_literal_blocks(#[case] test_case: &str) {
     rst_vs_yaml!("literal_blocks", test_case);
 }
 
 #[rstest]
-#[case::i04("indented_04a", PE::MissingFinalBlankLine)]
-#[case::i10("indented_10", PE::LiteralBlockInvalidQuoteMarker)]
-#[case::i12("indented_12", PE::LiteralBlockMissingContent)]
-#[case::q03("quoted_03", PE::LiteralBlockInvalidQuoteMarker)]
-#[case::q04("quoted_04", PE::LiteralBlockInvalidQuoteMarker)]
-#[case::q05("quoted_05", PE::LiteralBlockInconsistentQuoteMarker)]
-#[case::q01("quoted_block_01", PE::LiteralBlockInvalidQuoteMarker)]
-#[case::q02("quoted_block_02", PE::LiteralBlockInconsistentQuoteMarker)]
-fn err_literal_block(#[case] test_case: &str, #[case] expected_error: PE) {
+#[case::i05("indented_literal_blocks_05a", PE::MissingFinalBlankLine)]
+#[case::i12("indented_literal_blocks_12", PE::LiteralBlockInvalidQuoteMarker)]
+#[case::i14("indented_literal_blocks_14", PE::LiteralBlockMissingContent)]
+#[case::q03("quoted_literal_blocks_03", PE::LiteralBlockInvalidQuoteMarker)]
+#[case::q04("quoted_literal_blocks_04", PE::LiteralBlockInvalidQuoteMarker)]
+#[case::q05("quoted_literal_blocks_05", PE::LiteralBlockInconsistentQuoteMarker)]
+#[case::q06("quoted_literal_block_06", PE::LiteralBlockInvalidQuoteMarker)]
+#[case::q07("quoted_literal_block_07", PE::LiteralBlockInconsistentQuoteMarker)]
+fn err_literal_blocks(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("literal_blocks", test_case, expected_error);
 }
 

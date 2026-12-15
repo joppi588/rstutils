@@ -35,7 +35,7 @@ def render_test(topic: str, cases: dict[str, list[str]]) -> str:
         "// SPDX-License-Identifier: MIT",
         "",
         "use rstest::rstest;",
-        "use rstu_parser::parser_errors::ParserErrorKind as PE;",
+        "use rstu_parser::Code as PE;",
         "",
         '#[path = "common/mod.rs"]',
         "mod test_parser;",

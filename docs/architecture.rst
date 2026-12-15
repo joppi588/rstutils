@@ -19,12 +19,13 @@ Make or buy
 * Option 1: Build on top of an existing package.
 * Option 2: Start from scratch while reading the existing packages.
 
-Rationale:
-To my best knowledge:
+Rationale, to my best knowledge:
+
 * ``rst_parser``: Limitations of the pest-parser approach (section stack, RST error detection).
 * `sphinx-ultra <https://github.com/salioglu/sphinx-ultra>`_: Monolithic, architecture coupled with Sphinx.
 * Doctree-based approaches contain a lot of interpretation already, beyond pure syntax analysis, and are not round-trip capable.
 
+So I started from scratch.
 
 Parsing approach
 ~~~~~~~~~~~~~~~~~~

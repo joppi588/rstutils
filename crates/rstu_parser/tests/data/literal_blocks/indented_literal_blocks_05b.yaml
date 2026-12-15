@@ -15,6 +15,8 @@ children:
       indent: 4
       text: "A literal block.\n"
       type: FullyMinimized
+    children:
+    - class: BlankLine
 - class: Paragraph
   children:
   - class: PlainText
