@@ -1,0 +1,13 @@
+class: Document
+children:
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "A paragraph:\n"
+- class: LiteralBlock
+  attributes:
+    text: "> A literal block.\n"
+    type: FullyMinimized
+  children:
+  - class: BlankLine
