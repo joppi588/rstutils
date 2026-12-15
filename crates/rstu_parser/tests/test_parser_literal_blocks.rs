@@ -3,7 +3,8 @@
 // SPDX-License-Identifier: MIT
 
 use rstest::rstest;
-use rstu_parser::parser_errors::ParserErrorKind as PE;
+use rstu_parser::parse_with_defaults;
+use rstu_parser::Code as PE;
 
 #[path = "common/mod.rs"]
 mod test_parser;
@@ -40,4 +41,15 @@ fn ok_literal_blocks(#[case] test_case: &str) {
 #[case::q05("quoted_literal_blocks_05", PE::UnexpectedToken)]
 fn err_literal_blocks(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("literal_blocks", test_case, expected_error);
+}
+
+#[test]
+fn ok_consistent_quoted_literal_markers() {
+    for marker in "!#$%&'()*+,-./:;<=>?@[\\]^_`{|}~".chars() {
+        let source = format!("A paragraph::\n\n{marker}first\n{marker}second\n\n");
+        assert!(
+            parse_with_defaults(&source).diagnostics.error.is_none(),
+            "marker {marker:?} should be accepted"
+        );
+    }
 }
