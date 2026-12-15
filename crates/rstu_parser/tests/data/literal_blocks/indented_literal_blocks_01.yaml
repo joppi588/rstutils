@@ -1,0 +1,20 @@
+class: Document
+children:
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "A paragraph with a space after the colons:\n"
+- class: LiteralBlock
+  attributes:
+    indent: 4
+    text: "A literal block.\n"
+    type: FullyMinimized
+  children:
+  - class: BlankLine
+- class: BlankLine
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "(Legacy docutils test, spaces are removed by preprocessing anyway)\n"

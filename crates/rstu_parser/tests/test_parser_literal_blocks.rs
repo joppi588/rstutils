@@ -15,6 +15,7 @@ use test_parser::rst_vs_yaml;
 #[case::i01("indented_literal_blocks_01")]
 #[case::i02("indented_literal_blocks_02")]
 #[case::i03("indented_literal_blocks_03")]
+#[case::i05("indented_literal_blocks_05b")]
 #[case::i06("indented_literal_blocks_06")]
 #[case::i07("indented_literal_blocks_07")]
 #[case::i08("indented_literal_blocks_08")]
@@ -30,7 +31,7 @@ fn ok_literal_blocks(#[case] test_case: &str) {
 
 #[rstest]
 #[case::i04("indented_literal_blocks_04", PE::UnexpectedToken)]
-#[case::i05("indented_literal_blocks_05", PE::UnexpectedToken)]
+#[case::i05("indented_literal_blocks_05a", PE::UnexpectedToken)]
 #[case::i10("indented_literal_blocks_10", PE::UnexpectedToken)]
 #[case::i12("indented_literal_blocks_12", PE::UnexpectedToken)]
 #[case::i14("indented_literal_blocks_14", PE::UnexpectedToken)]

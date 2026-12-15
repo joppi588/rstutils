@@ -1,0 +1,33 @@
+class: Document
+children:
+- class: BlankLine
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "A paragraph\\\\:\n"
+- class: LiteralBlock
+  attributes:
+    indent: 4
+    text: "A literal block.\n"
+    type: FullyMinimized
+  children:
+  - class: BlankLine
+- class: BlankLine
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "A paragraph\\::\n"
+- class: BlockQuote
+  children:
+  - class: BlankLine
+  - class: Block
+    attributes:
+      indent: 4
+    children:
+    - class: Paragraph
+      children:
+      - class: PlainText
+        attributes:
+          text: "Not a literal block.\n"
