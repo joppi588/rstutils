@@ -1,0 +1,48 @@
+class: Document
+children:
+- class: EnumeratedList
+  attributes:
+    enumtype: arabic
+    prefix: ""
+    suffix: '.'
+  children:
+  - class: EnumeratedListItem
+    attributes:
+      number: 1
+      raw_value: "1"
+    children:
+    - class: Block
+      attributes:
+        indent: 3
+      children:
+      - class: Paragraph
+        children:
+        - class: PlainText
+          attributes:
+            text: "List item\n"
+  - class: EnumeratedListItem
+    attributes:
+      number: 2
+      raw_value: "2"
+    children:
+    - class: Block
+      attributes:
+        indent: 3
+      children:
+      - class: Paragraph
+        children:
+        - class: PlainText
+          attributes:
+            text: "A paragraph:\n"
+      - class: LiteralBlock
+        attributes:
+          indent: 1
+          text: "  A wonky literal block.\nLiteral line 2.\n\n  Literal line 3.\n"
+          type: FullyMinimized
+        children:
+        - class: BlankLine
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "List end\n"
