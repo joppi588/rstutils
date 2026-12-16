@@ -1,6 +1,6 @@
 A paragraph::
 
-  \x
+  x
     A wonky literal block.
   Literal line 2.
 

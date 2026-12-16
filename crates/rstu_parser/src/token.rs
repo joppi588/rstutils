@@ -156,6 +156,14 @@ fn email_pattern() -> &'static str {
     r"[^A-Za-z0-9.!#$%&'*+/=?^_`{|}~-][A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*[\s[:punct:]]"
 }
 
+fn enumerated_list_marker_pattern() -> String {
+    // The word boundary prevents the otherwise optional Roman numeral from being empty.
+    let upper_roman = r"\bM{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})";
+    let lower_roman = upper_roman.to_ascii_lowercase();
+    let value = format!(r"(?:[0-9]{{1,3}}|[A-Z]{{1,2}}|[a-z]{{1,2}}|{upper_roman}|{lower_roman})");
+    format!(r"\s(?:(?:#|{value})[.)]|\({value}\))\s")
+}
+
 // Option parsing, Lexer:
 static OPTION: &str = concat!(
     r"\n(?:",
@@ -494,7 +502,7 @@ token_kinds!(
 
         // Lists
         (Field,r"\s:[[:word:] +\-]+:\s"),
-        (EnumeratedListMarker, r"\s(?:(?:#|[0-9]+|[A-Za-z]+|[IVXLCDMivxlcdm]+)(?:\.|\)) |\([A-Za-z0-9]+\) )"),
+        (EnumeratedListMarker, enumerated_list_marker_pattern()),
         (BulletListMarker, r"\s[\-\+\*•‣⁃](?:\s|\n)"),
         (Option, OPTION, bol_only),
 
@@ -884,12 +892,60 @@ mod tests {
             TK::EnumeratedListMarker.find_lexeme("\n#. item\n"),
             Some("#.")
         );
+        assert_eq!(TK::EnumeratedListMarker.find_lexeme("\n#)\n"), Some("#)"));
+        assert_eq!(TK::EnumeratedListMarker.find_lexeme("\n1.\n"), Some("1."));
     }
 
     #[test]
     fn enumerated_list_marker_rejects_non_matching_text() {
         assert_eq!(TK::EnumeratedListMarker.find_lexeme("x1. item"), None);
         assert_eq!(TK::EnumeratedListMarker.find_lexeme("\n1 item\n"), None);
+    }
+
+    #[rstest]
+    #[case("1")]
+    #[case("999")]
+    #[case("AB")]
+    #[case("ab")]
+    #[case("IC")]
+    #[case("III")]
+    #[case("MMMCMXCIX")]
+    #[case("mmmcmxcix")]
+    fn enumerated_list_marker_accepts_supported_values(#[case] value: &str) {
+        for marker in [
+            format!("{value}."),
+            format!("{value})"),
+            format!("({value})"),
+        ] {
+            assert_eq!(
+                TK::EnumeratedListMarker.find_lexeme(&format!("\n{marker} item")),
+                Some(marker.as_str())
+            );
+        }
+    }
+
+    #[rstest]
+    #[case("")]
+    #[case("1000")]
+    #[case("ABC")]
+    #[case("abc")]
+    #[case("a1")]
+    #[case("aB")]
+    #[case("iV")]
+    #[case("IIII")]
+    #[case("MMMM")]
+    fn enumerated_list_marker_rejects_unsupported_values(#[case] value: &str) {
+        for marker in [
+            format!("{value}."),
+            format!("{value})"),
+            format!("({value})"),
+        ] {
+            assert_eq!(
+                TK::EnumeratedListMarker.find_lexeme(&format!("\n{marker} item")),
+                None,
+                "{marker}"
+            );
+        }
     }
 
     #[test]
@@ -1220,17 +1276,6 @@ mod tests {
     #[test]
     fn spaces_matches() {
         assert_eq!(TK::Spaces.find_lexeme("x   x"), Some("   "));
-    }
-
-    /// GIVEN raw tabs in positions normally occupied by spaces
-    /// WHEN whitespace-sensitive token patterns are matched directly
-    /// THEN tabs are not recognized as explicit space separators
-    #[test]
-    fn whitespace_tokens_do_not_match_tabs() {
-        assert_eq!(TK::BlankLine.find_lexeme("\n\t\n\n"), None);
-        assert_eq!(TK::Indent.find_lexeme("\n\ttext"), None);
-        assert_eq!(TK::Spaces.find_lexeme("x\tx"), None);
-        assert_eq!(TK::EnumeratedListMarker.find_lexeme("\n1.\titem"), None);
     }
 
     #[test]

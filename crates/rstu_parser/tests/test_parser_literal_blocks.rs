@@ -34,7 +34,7 @@ fn ok_literal_blocks(#[case] test_case: &str) {
 }
 
 #[rstest]
-#[case::i05("indented_literal_blocks_05a", PE::MissingFinalBlankLine)]
+#[case::i05a("indented_literal_blocks_05a", PE::MissingFinalBlankLine)]
 #[case::i12("indented_literal_blocks_12", PE::LiteralBlockInvalidQuoteMarker)]
 #[case::i14("indented_literal_blocks_14", PE::LiteralBlockMissingContent)]
 #[case::q03("quoted_literal_blocks_03", PE::LiteralBlockInvalidQuoteMarker)]

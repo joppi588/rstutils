@@ -118,13 +118,8 @@ Error handling while parsing
 
 Error messages shall contain line and column numbers.
 
-Option 1:
-
-* One error type per ``Err`` statement.
-
-Option 2:
-
-* One error type per parsing subfunction, with further specialization via error messages.
+Option 1: One error type per ``Err`` statement.
+Option 2: One error type per parsing subfunction, with further specialization via error messages.
 
 Decision: Option 1. Error messages are created using the ``Display`` trait. This has smaller overhead.
 

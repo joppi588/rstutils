@@ -66,14 +66,12 @@ fn err_definition_list(#[case] test_case: &str, #[case] expected_error: PE) {
 #[case::e02("02_definitely_ambiguous")]
 #[case::e03("03_different_enumeration_formats")]
 #[case::e04("04_different_enumeration_sequences")]
-#[case::e05("05_empty_item_no_blank")]
 #[case::e06("06_enumerated_list")]
 #[case::e07("07_loweralpha_auto")]
 #[case::e08("08_lowerroman_auto")]
 #[case::e09("09_mixed_auto_and_explicit")]
 #[case::e10("10_nested_enumerated_lists")]
 #[case::e11("11_no_blank_lines_between_items")]
-#[case::e12("12_non_marker_period")]
 #[case::e13("13_potentially_ambiguous")]
 #[case::e15("enumerated_15")]
 
@@ -83,6 +81,8 @@ fn ok_enumerated_list(#[case] test_case: &str) {
 
 #[rstest]
 #[case::e14("14_unindented_enumerated_continuation", PE::ListEnd)]
+#[case::e05("05_empty_item_no_blank", PE::ListEnd)]
+#[case::e12("12_non_marker_period", PE::ListEnd)]
 fn err_enumerated_list(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("lists/enumerated_list", test_case, expected_error);
 }

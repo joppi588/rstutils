@@ -46,6 +46,7 @@ All of these are believed to be non-critical. A few might be considered bug fixe
 - Enumerated list:
     * Auto in between explicit markers is accepted.
       (test case docutils_mixed_auto_and_explicit, docutils does not accept that.)
+    * empty items are allowed, e.g. 05_empty_item_no_blank
 - Transitions are 3+ characters, not 4+ as in the original spec.
 - whitespaces in uris are accepted, see tests\data\inline_markup\embedded_uris_07.rst
 - Block quotes, literal blocks, line blocks, and definition lists:
