@@ -8,6 +8,7 @@ use crate::token::TokenKind as TK;
 use crate::token_stream::{Position, TokenStream};
 use rstu_diagnostics::{Code, Diagnostic};
 use std::debug_assert_matches;
+use textwrap;
 
 #[derive(Debug)]
 pub enum LiteralBlockType {
@@ -55,7 +56,7 @@ pub(crate) fn parse_literal_block(stream: &mut TokenStream) -> Result<NodeRef, D
 fn set_text_indented_content(stream: &mut TokenStream, block: &NodeRef) -> Result<(), Diagnostic> {
     let pos_start = stream.position_at_cursor();
     let mut rel_indent = stream.consume().len();
-    block.with_attr("indent", rel_indent);
+    let mut min_indent = rel_indent;
 
     let mut text = String::new();
     loop {
@@ -78,12 +79,16 @@ fn set_text_indented_content(stream: &mut TokenStream, block: &NodeRef) -> Resul
                     stream.consume();
                     break;
                 } else {
+                    stream.consume();
                     rel_indent -= dedent;
+                    min_indent = rel_indent;
+                    text = textwrap::indent(&text, &" ".repeat(dedent));
                 }
             }
             _ => text.push_str(&stream.consume().lexeme),
         }
     }
+    block.with_attr("indent", min_indent);
 
     if text.is_empty() {
         return Err(Diagnostic::new(
