@@ -45,8 +45,8 @@ fn err_bullet_list(#[case] test_case: &str, #[case] expected_error: PE) {
 // #[case::d13("definition_13")] // TODO: #439
 // #[case::d14("definition_14")] // TODO: #439
 #[case::d15("definition_15")]
-#[case::b09("definition_17")]
-#[case::im("inline_markup")]
+#[case::d17("definition_17")]
+#[case::d18("definition_18")]
 fn ok_definition_list(#[case] test_case: &str) {
     rst_vs_yaml!("lists/definition_list", test_case);
 }

@@ -8,7 +8,7 @@ use crate::token::{TokenCategory as TC, TokenKind as TK};
 use crate::token_stream::TokenStream;
 use crate::ParserConfig;
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
-use rstu_diagnostics::{Code, Diagnostic, UnexpectedTokenContext};
+use rstu_diagnostics::{Code, Diagnostic};
 
 pub(crate) fn is_definition_list_item(stream: &TokenStream) -> bool {
     return stream.kind_at_cursor().is(TC::DEFINITION_LIST)
@@ -70,19 +70,6 @@ fn parse_definition_list_item(
     Ok(item)
 }
 
-fn is_term_text(kind: TK) -> bool {
-    kind.is(&[
-        TC::PLAIN,
-        &[
-            TK::BulletListMarker,
-            TK::Field,
-            TK::EnumeratedListMarker,
-            TK::LiteralBlockMinimized,
-        ],
-    ]
-    .concat())
-}
-
 fn parse_term_or_classifier(stream: &mut TokenStream, node: &NodeRef) -> Result<(), Diagnostic> {
     loop {
         let kind = stream.kind_at_cursor();
@@ -92,18 +79,6 @@ fn parse_term_or_classifier(stream: &mut TokenStream, node: &NodeRef) -> Result<
         if let Some(inline) = parse_inline_markup(stream)? {
             node.push_child(inline);
             continue;
-        }
-        if !is_term_text(kind) {
-            return Err(Diagnostic::new(
-                Code::UnexpectedToken,
-                stream.position_at_cursor(),
-                stream.position_at_cursor_end(),
-                &[
-                    &UnexpectedTokenContext::DefinitionList,
-                    &"Plain text, bullet list marker, enumerated list marker, field or ::",
-                    &kind,
-                ],
-            ));
         }
         let text = stream.consume_text_until(&[TK::NewLine, TK::ClassifierSeparator]);
         if !text.is_empty() {
