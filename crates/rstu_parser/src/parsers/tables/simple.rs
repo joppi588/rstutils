@@ -4,7 +4,7 @@
 
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 
-use crate::token::{TokenCategory as TC, TokenKind as TK};
+use crate::token::TokenKind as TK;
 use crate::token_stream::{Position, TokenStream};
 use rstu_diagnostics::{Code, Diagnostic};
 
@@ -21,10 +21,9 @@ pub(crate) fn parse_simple_table(stream: &mut TokenStream) -> Result<NodeRef, Di
 
     loop {
         let position = stream.position_at_cursor();
-        let kind_next_line = stream.kind_at_nextline();
-        match (stream.kind_at_cursor(), kind_next_line) {
-            (TK::SimpleTableLine2 | TK::Separator, kind)
-                if matches!(kind, TK::BlankLine | TK::EoF)
+        match (stream.kind_at_cursor(), stream.kind_at_nextline()) {
+            (TK::SimpleTableLine2 | TK::Separator, kind_next_line)
+                if matches!(kind_next_line, TK::BlankLine | TK::EoF)
                     && stream.token_at_cursor().lexeme.starts_with('=') =>
             {
                 let column_boundaries =

@@ -463,8 +463,8 @@ token_kinds!(
         (GTH2Line, r"[\-=]\+=+\+"),
         (GTV, r"(?:\n\| .| \| .|-\+ .|=\+ .)"), // Left cell boundary at line start is the same as LineBlock
         (GTRight, r"(?: \||-\+|=\+)(?: |\n)"),
-        (SimpleTableLine2, r"\n=+(?:\s+=+)+\n", bol_only),
-        (SimpleTableLine1, r"\n-+(?:\s+-+)+\n", bol_only),
+        (SimpleTableLine2, r"\n=+(?: +=+)+\n", bol_only),
+        (SimpleTableLine1, r"\n-+(?: +-+)+\n", bol_only),
 
         // Inline
         // Keep recognition order aligned with the spec: strong before emphasis,
