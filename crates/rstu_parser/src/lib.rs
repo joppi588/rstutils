@@ -21,7 +21,7 @@ use std::rc::Rc;
 
 use parsers::block_quote::parse_block_quote;
 use parsers::comments::parse_comment;
-use parsers::definition_list::{is_definition_list_item, parse_definition_list};
+use parsers::definition_list::parse_definition_list;
 use parsers::directives::parse_directive;
 use parsers::doctest_block::parse_doctest_block;
 use parsers::footnote_citation::{parse_citation, parse_footnote};
@@ -174,7 +174,7 @@ pub fn parse_body_element(
                 current_parent.push_child(enumerated_list);
             }
 
-            _ if is_definition_list_item(stream) => {
+            (kind, TK::Indent) if kind.is(TC::DEFINITION_LIST) => {
                 let definition_list = parse_definition_list(stream, config)?;
                 current_parent.push_child(definition_list);
             }

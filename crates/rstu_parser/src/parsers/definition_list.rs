@@ -10,18 +10,14 @@ use crate::ParserConfig;
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 use rstu_diagnostics::{Code, Diagnostic};
 
-pub(crate) fn is_definition_list_item(stream: &TokenStream) -> bool {
-    return stream.kind_at_cursor().is(TC::DEFINITION_LIST)
-        && stream.kind_at_nextline() == TK::Indent;
-}
-
 pub(crate) fn parse_definition_list(
     stream: &mut TokenStream,
     config: &ParserConfig,
 ) -> Result<NodeRef, Diagnostic> {
     let list = AstNode::new_ref(NodeClass::DefinitionList);
 
-    while is_definition_list_item(stream) {
+    while stream.kind_at_cursor().is(TC::DEFINITION_LIST) && stream.kind_at_nextline() == TK::Indent
+    {
         let item = parse_definition_list_item(stream, config)?;
         list.push_child(item);
         if stream.kind_at_cursor() == TK::BlankLine {
