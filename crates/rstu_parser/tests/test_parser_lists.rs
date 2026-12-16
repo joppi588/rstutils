@@ -61,45 +61,45 @@ fn err_definition_list(#[case] test_case: &str, #[case] expected_error: PE) {
 }
 
 #[rstest]
-#[case::e00("00_auto_enumerator")]
-#[case::e01("01_auto_only")]
-#[case::e02("02_definitely_ambiguous")]
-#[case::e03("03_different_enumeration_formats")]
-#[case::e04("04_different_enumeration_sequences")]
-#[case::e06("06_enumerated_list")]
-#[case::e07("07_loweralpha_auto")]
-#[case::e08("08_lowerroman_auto")]
-#[case::e09("09_mixed_auto_and_explicit")]
-#[case::e10("10_nested_enumerated_lists")]
-#[case::e11("11_no_blank_lines_between_items")]
-#[case::e13("13_potentially_ambiguous")]
+#[case::e00("enumerated_00")]
+#[case::e01("enumerated_01")]
+#[case::e07("enumerated_07")]
+#[case::e09("enumerated_09")]
+#[case::e10("enumerated_10")]
+#[case::e11("enumerated_11")]
+#[case::e12("enumerated_12")]
 #[case::e15("enumerated_15")]
+#[case::e16("enumerated_16")]
+#[case::e17("enumerated_17")]
+#[case::e18("enumerated_18")]
+#[case::e19("enumerated_19")]
+#[case::e22("enumerated_22")]
 
 fn ok_enumerated_list(#[case] test_case: &str) {
     rst_vs_yaml!("lists/enumerated_list", test_case)
 }
 
 #[rstest]
+#[case::e02("enumerated_02", PE::ListEnd)]
 #[case::e14("14_unindented_enumerated_continuation", PE::ListEnd)]
-#[case::e05("05_empty_item_no_blank", PE::ListEnd)]
-#[case::e12("12_non_marker_period", PE::ListEnd)]
+#[case::e20("enumerated_20", PE::ListEnd)]
 fn err_enumerated_list(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("lists/enumerated_list", test_case, expected_error);
 }
 
 // TODO: Activate tests
 // NOT IMPLEMENTED: Docutils emits system messages for ordinal validation.
-// #[case::e15("15_scrambled_sequences")]
-// #[case::e16("16_skipping_item")]
-// #[case::e17("17_nonordinal_starts")]
+// #[case::e03("todo/enumerated_03")]
+// #[case::e04("todo/enumerated_04")]
+// #[case::e05("todo/enumerated_05")]
 // NOT IMPLEMENTED: Roman numeral validation and recovery differ.
-// #[case::e18("18_bad_roman_numerals")]
+// #[case::e08("todo/enumerated_08")]
 // NOT IMPLEMENTED: Docutils recovers misaligned continuation lines as warnings/block quotes.
-// #[case::e19("19_misaligned_multiline_items")]
+// #[case::e14("todo/enumerated_14")]
 // NOT IMPLEMENTED: Non-breaking-space handling is not supported by the current lexer.
-// #[case::e20("20_nonbreaking_space_workaround")]
-// #[case::e21("21_enumerated_item_indentation")]
-// #[case::e22("22_multiline_enumerated_items")]
+// #[case::e13("todo/enumerated_13")]
+// #[case::e21("todo/enumerated_21")]
+// #[case::e06("todo/enumerated_06")]
 
 #[rstest]
 #[case::f01("01_bodies_next_line")]
