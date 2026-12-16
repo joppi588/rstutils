@@ -25,7 +25,8 @@ use test_parser::rst_vs_yaml;
 #[case::i09("indented_literal_blocks_09")]
 #[case::i10("indented_literal_blocks_10")]
 #[case::i11("indented_literal_blocks_11")]
-//#[case::i13("indented_literal_blocks_13")]
+#[case::i13a("indented_literal_blocks_13a")]
+#[case::i13b("indented_literal_blocks_13b")]
 #[case::q00("quoted_literal_blocks_00")]
 #[case::q01("quoted_literal_blocks_01")]
 #[case::q02("quoted_literal_blocks_02")]
@@ -34,7 +35,7 @@ fn ok_literal_blocks(#[case] test_case: &str) {
 }
 
 #[rstest]
-#[case::i05("indented_literal_blocks_05a", PE::MissingFinalBlankLine)]
+#[case::i05a("indented_literal_blocks_05a", PE::MissingFinalBlankLine)]
 #[case::i12("indented_literal_blocks_12", PE::LiteralBlockInvalidQuoteMarker)]
 #[case::i14("indented_literal_blocks_14", PE::LiteralBlockMissingContent)]
 #[case::q03("quoted_literal_blocks_03", PE::LiteralBlockInvalidQuoteMarker)]

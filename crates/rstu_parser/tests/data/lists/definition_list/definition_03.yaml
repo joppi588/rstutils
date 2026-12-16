@@ -1,12 +1,22 @@
 class: Document
 children:
-- class: Paragraph
+- class: DefinitionList
   children:
-  - class: PlainText
-    attributes:
-      text: "A paragraph:\n"
-- class: LiteralBlock
-  attributes:
-    indent: 4
-    text: "A literal block without a blank line first?\n"
-    type: FullyMinimized
+  - class: DefinitionListItem
+    children:
+    - class: Term
+      children:
+      - class: PlainText
+        attributes:
+          text: "A paragraph::"
+    - class: Definition
+      children:
+      - class: Block
+        attributes:
+          indent: 4
+        children:
+        - class: Paragraph
+          children:
+          - class: PlainText
+            attributes:
+              text: "A literal block without a blank line first?\n"

@@ -42,8 +42,8 @@ Template:
   - Fix: insert blank line
 
 - **Missing blank line before literal block**
-  tbd, required by original spec?
-  - File: `indented_03.rst`
+  Interpreted as definition list, find on token stream level
+  - File: `indented_03.rst`, `definition_03.rst`
   - Fix: insert blank line
 
 - **Missing blank line before list**

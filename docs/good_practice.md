@@ -2,19 +2,24 @@ My favorite quotes & concepts
 
 # Coding guidelines
 
-Inside every large program is a small program struggling to get out. (Tony Hoare)
-
 Programming is the art of telling another human being what one wants the computer to do. (Donald Knuth)
 
 Programs are meant to be read by humans and only incidentally for computers to execute. (Abelson, Sussman & Sussman)
 
+Inside every large program is a small program struggling to get out. (Tony Hoare)
+
 Red-green-(refactor){5,}
 
+https://milkov.tech/assets/psd.pdf
+
+# Design
+
 Show me your flowcharts and conceal your tables, and I shall continue to be mystified. Show me your tables, and I won’t usually need your flowcharts; they’ll be obvious. (Fred Brooks)
+
 Bad programmers worry about the code. Good programmers worry about data structures and their relationships (Linus Torvalds)
 -- Focus on shaping good representations, i.e. data structures and APIs
 
-https://milkov.tech/assets/psd.pdf
+New functionality should come as a corollary of good design, not as an escalation of complexity (Ken Thompson)
 
 # Clean code
 

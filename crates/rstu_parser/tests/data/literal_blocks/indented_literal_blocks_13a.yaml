@@ -1,0 +1,14 @@
+class: Document
+children:
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "A paragraph:\n"
+- class: LiteralBlock
+  attributes:
+    indent: 2
+    text: "  A wonky literal block.\nLiteral line 2.\n\n  Literal line 3.\n"
+    type: FullyMinimized
+  children:
+  - class: BlankLine

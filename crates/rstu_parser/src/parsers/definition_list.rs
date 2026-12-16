@@ -71,11 +71,16 @@ fn parse_definition_list_item(
 }
 
 fn is_term_text(kind: TK) -> bool {
-    kind.is(TC::PLAIN)
-        || matches!(
-            kind,
-            TK::BulletListMarker | TK::Field | TK::EnumeratedListMarker
-        )
+    kind.is(&[
+        TC::PLAIN,
+        &[
+            TK::BulletListMarker,
+            TK::Field,
+            TK::EnumeratedListMarker,
+            TK::LiteralBlockMinimized,
+        ],
+    ]
+    .concat())
 }
 
 fn parse_term_or_classifier(stream: &mut TokenStream, node: &NodeRef) -> Result<(), Diagnostic> {
@@ -95,7 +100,7 @@ fn parse_term_or_classifier(stream: &mut TokenStream, node: &NodeRef) -> Result<
                 stream.position_at_cursor_end(),
                 &[
                     &UnexpectedTokenContext::DefinitionList,
-                    &"Plain text, bullet list marker, unumerated list marker or field",
+                    &"Plain text, bullet list marker, enumerated list marker, field or ::",
                     &kind,
                 ],
             ));

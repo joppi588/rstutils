@@ -428,7 +428,7 @@ dependencies = [
 
 [[package]]
 name = "rstu"
-version = "0.0.22"
+version = "0.0.23"
 dependencies = [
  "clap",
  "env_logger",
@@ -440,7 +440,7 @@ dependencies = [
 
 [[package]]
 name = "rstu_ast"
-version = "0.0.22"
+version = "0.0.23"
 dependencies = [
  "serde",
  "serde-saphyr",
@@ -449,15 +449,15 @@ dependencies = [
 
 [[package]]
 name = "rstu_config"
-version = "0.0.22"
+version = "0.0.23"
 
 [[package]]
 name = "rstu_diagnostics"
-version = "0.0.22"
+version = "0.0.23"
 
 [[package]]
 name = "rstu_doctree"
-version = "0.0.22"
+version = "0.0.23"
 dependencies = [
  "serde",
  "serde_json",
@@ -465,7 +465,7 @@ dependencies = [
 
 [[package]]
 name = "rstu_parser"
-version = "0.0.22"
+version = "0.0.23"
 dependencies = [
  "log",
  "regex",
@@ -475,6 +475,7 @@ dependencies = [
  "rstu_diagnostics",
  "serde-saphyr",
  "serde_json",
+ "textwrap",
 ]
 
 [[package]]
@@ -599,6 +600,12 @@ dependencies = [
  "quote",
  "unicode-ident",
 ]
+
+[[package]]
+name = "textwrap"
+version = "0.16.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6ecfad6c3abc80a577f2b91c1e412ee57e7a060d430b553c1b0c940974ebcd49"
 
 [[package]]
 name = "toml_datetime"
