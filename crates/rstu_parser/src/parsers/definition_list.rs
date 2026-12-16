@@ -105,13 +105,7 @@ fn parse_term_or_classifier(stream: &mut TokenStream, node: &NodeRef) -> Result<
                 ],
             ));
         }
-        let mut text = String::new();
-        while {
-            let kind = stream.kind_at_cursor();
-            kind != TK::NewLine && is_term_text(kind)
-        } {
-            text.push_str(&stream.consume().lexeme);
-        }
+        let text = stream.consume_text_until(&[TK::NewLine, TK::ClassifierSeparator]);
         if !text.is_empty() {
             let plain_text = AstNode::new_ref(NodeClass::PlainText);
             plain_text.with_attr("text", text);
