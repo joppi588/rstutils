@@ -71,21 +71,28 @@ fn parse_definition_list_item(
 }
 
 fn parse_term_or_classifier(stream: &mut TokenStream, node: &NodeRef) -> Result<(), Diagnostic> {
+    let mut text = String::new();
     loop {
         let kind = stream.kind_at_cursor();
         if matches!(kind, TK::NewLine | TK::ClassifierSeparator | TK::EoF) {
+            push_nonempty_text(&mut text, node);
             break;
         }
         if let Some(inline) = parse_inline_markup(stream)? {
+            push_nonempty_text(&mut text, node);
             node.push_child(inline);
             continue;
         }
-        let text = stream.consume_text_until(&[TK::NewLine, TK::ClassifierSeparator]);
-        if !text.is_empty() {
-            let plain_text = AstNode::new_ref(NodeClass::PlainText);
-            plain_text.with_attr("text", text);
-            node.push_child(plain_text);
-        }
+        text.push_str(&stream.consume().lexeme);
     }
     Ok(())
+}
+
+fn push_nonempty_text(text: &mut String, node: &NodeRef) {
+    if !text.is_empty() {
+        let plain_text = AstNode::new_ref(NodeClass::PlainText);
+        plain_text.with_attr("text", text.to_owned());
+        node.push_child(plain_text);
+    }
+    *text = String::new();
 }
