@@ -61,45 +61,45 @@ fn err_definition_list(#[case] test_case: &str, #[case] expected_error: PE) {
 }
 
 #[rstest]
-#[case::e00("enumerated_15")]
-#[case::e01("enumerated_18")]
-#[case::e02("enumerated_10")]
-#[case::e03("enumerated_11")]
-#[case::e04("enumerated_07")]
-#[case::e06("enumerated_00")]
-#[case::e07("enumerated_16")]
-#[case::e08("enumerated_17")]
-#[case::e09("enumerated_19")]
-#[case::e10("enumerated_12")]
-#[case::e11("enumerated_01")]
-#[case::e13("enumerated_09")]
-#[case::e15("enumerated_custom_15")]
+#[case::e00("enumerated_00")]
+#[case::e01("enumerated_01")]
+#[case::e07("enumerated_07")]
+#[case::e09("enumerated_09")]
+#[case::e10("enumerated_10")]
+#[case::e11("enumerated_11")]
+#[case::e12("enumerated_12")]
+#[case::e15("enumerated_15")]
+#[case::e16("enumerated_16")]
+#[case::e17("enumerated_17")]
+#[case::e18("enumerated_18")]
+#[case::e19("enumerated_19")]
+#[case::e22("enumerated_22")]
 
 fn ok_enumerated_list(#[case] test_case: &str) {
     rst_vs_yaml!("lists/enumerated_list", test_case)
 }
 
 #[rstest]
+#[case::e02("enumerated_02", PE::ListEnd)]
 #[case::e14("14_unindented_enumerated_continuation", PE::ListEnd)]
-#[case::e05("enumerated_02", PE::ListEnd)]
-#[case::e12("enumerated_20", PE::ListEnd)]
+#[case::e20("enumerated_20", PE::ListEnd)]
 fn err_enumerated_list(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("lists/enumerated_list", test_case, expected_error);
 }
 
 // TODO: Activate tests
 // NOT IMPLEMENTED: Docutils emits system messages for ordinal validation.
-// #[case::e15("todo/enumerated_03")]
-// #[case::e16("todo/enumerated_04")]
-// #[case::e17("todo/enumerated_05")]
+// #[case::e03("todo/enumerated_03")]
+// #[case::e04("todo/enumerated_04")]
+// #[case::e05("todo/enumerated_05")]
 // NOT IMPLEMENTED: Roman numeral validation and recovery differ.
-// #[case::e18("todo/enumerated_08")]
+// #[case::e08("todo/enumerated_08")]
 // NOT IMPLEMENTED: Docutils recovers misaligned continuation lines as warnings/block quotes.
-// #[case::e19("todo/enumerated_14")]
+// #[case::e14("todo/enumerated_14")]
 // NOT IMPLEMENTED: Non-breaking-space handling is not supported by the current lexer.
-// #[case::e20("todo/enumerated_13")]
+// #[case::e13("todo/enumerated_13")]
 // #[case::e21("todo/enumerated_21")]
-// #[case::e22("todo/enumerated_06")]
+// #[case::e06("todo/enumerated_06")]
 
 #[rstest]
 #[case::f01("01_bodies_next_line")]
