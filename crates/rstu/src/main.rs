@@ -123,6 +123,7 @@ fn main() {
     if cli.debug {
         env_logger::Builder::new()
             .filter_module("rstu_parser", log::LevelFilter::Debug)
+            .filter_module("rstu_lexer", log::LevelFilter::Debug)
             .format_timestamp(None)
             .format_target(false)
             .init();

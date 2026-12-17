@@ -13,6 +13,7 @@ regex = "1"
 rstu_ast.workspace = true
 rstu_config.workspace = true
 rstu_diagnostics.workspace = true
+rstu_lexer.workspace = true
 textwrap = { version = "0.16.4", default-features = false }
 
 [dev-dependencies]

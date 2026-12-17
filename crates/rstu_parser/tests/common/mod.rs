@@ -3,8 +3,6 @@
 // SPDX-License-Identifier: MIT
 
 use rstu_config::ParserConfig;
-use rstu_parser::lexer::tokenize;
-use rstu_parser::token_stream::TokenStream;
 use rstu_parser::{parse, ParseOutput};
 
 #[allow(dead_code)]
@@ -73,15 +71,6 @@ pub fn line_at<'a>(lines: &'a [&'a str], line_number: usize) -> &'a str {
     }
 
     lines.get(line_number - 1).copied().unwrap_or("<missing>")
-}
-
-#[allow(dead_code)]
-pub fn tokenize_with_defaults(input: &str) -> TokenStream {
-    tokenize(
-        input,
-        &ParserConfig::default(),
-        &mut rstu_parser::Diagnostics::default(),
-    )
 }
 
 #[allow(dead_code)]

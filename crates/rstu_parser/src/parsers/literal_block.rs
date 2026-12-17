@@ -4,9 +4,9 @@
 
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 
-use crate::token::TokenKind as TK;
-use crate::token_stream::{Position, TokenStream};
 use rstu_diagnostics::{Code, Diagnostic};
+use rstu_lexer::token::TokenKind as TK;
+use rstu_lexer::token_stream::{Position, TokenStream};
 use std::debug_assert_matches;
 use textwrap;
 

@@ -464,6 +464,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "rstu_lexer"
+version = "0.0.23"
+dependencies = [
+ "log",
+ "regex",
+ "rstest",
+ "rstu_config",
+ "rstu_diagnostics",
+]
+
+[[package]]
 name = "rstu_parser"
 version = "0.0.23"
 dependencies = [
@@ -473,6 +484,7 @@ dependencies = [
  "rstu_ast",
  "rstu_config",
  "rstu_diagnostics",
+ "rstu_lexer",
  "serde-saphyr",
  "serde_json",
  "textwrap",
