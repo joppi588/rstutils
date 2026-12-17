@@ -3,7 +3,7 @@
   "displayName": "RST Utils",
   "description": "Parser diagnostics for reStructuredText.",
   "version": "0.0.1",
-  "publisher": "rstutils",
+  "publisher": "jschmaehling",
   "license": "MIT",
   "repository": "https://github.com/joppi588/rstutils",
   "private": true,
