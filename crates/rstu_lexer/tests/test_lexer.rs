@@ -2,15 +2,12 @@
 //
 // SPDX-License-Identifier: MIT
 
-use rstu_token::token::TokenKind as TK;
-use rstu_token::token_stream::TokenStream;
+use rstu_lexer::token::TokenKind as TK;
+use rstu_lexer::token_stream::TokenStream;
 use std::fs;
 use std::path::Path;
-#[path = "common/mod.rs"]
-mod test_common;
 
-use test_common::tokenize_with_defaults;
-
+use rstu_lexer::tokenize_with_defaults;
 #[test]
 fn tokenize_ok_mixed_lorem_ipsum_file() {
     let path =

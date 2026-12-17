@@ -56,7 +56,7 @@ children:
   - class: Reference
     attributes:
       hanging_indent: 3
-      raw: "http://example.org/a\\ path\\ with\\\nspaces.html\n"
+      raw: "http://example.org/a\\ path\\ with\\ \nspaces.html\n"
       refname: http://example.org/a path with spaces.html
 - class: BlankLine
 - class: Target

@@ -5,8 +5,8 @@
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 
 use rstu_diagnostics::{Code, Diagnostic, UnexpectedTokenContext};
-use rstu_token::token::TokenKind as TK;
-use rstu_token::token_stream::TokenStream;
+use rstu_lexer::token::TokenKind as TK;
+use rstu_lexer::token_stream::TokenStream;
 use std::debug_assert_matches;
 
 pub(crate) fn parse_comment(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {

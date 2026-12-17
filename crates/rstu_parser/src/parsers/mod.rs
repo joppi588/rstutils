@@ -4,8 +4,8 @@
 use rstu_ast::NodeRefExt;
 
 use rstu_diagnostics::{Code, Diagnostic, UnexpectedTokenContext};
-use rstu_token::token::TokenKind as TK;
-use rstu_token::token_stream::TokenStream;
+use rstu_lexer::token::TokenKind as TK;
+use rstu_lexer::token_stream::TokenStream;
 
 pub(crate) mod block;
 pub(crate) mod block_quote;

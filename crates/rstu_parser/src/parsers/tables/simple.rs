@@ -5,8 +5,8 @@
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 
 use rstu_diagnostics::{Code, Diagnostic};
-use rstu_token::token::TokenKind as TK;
-use rstu_token::token_stream::{Position, TokenStream};
+use rstu_lexer::token::TokenKind as TK;
+use rstu_lexer::token_stream::{Position, TokenStream};
 
 pub(crate) fn parse_simple_table(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     debug_assert_eq!(stream.kind_at_cursor(), TK::SimpleTableLine2);

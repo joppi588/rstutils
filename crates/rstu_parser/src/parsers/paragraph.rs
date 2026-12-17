@@ -7,8 +7,8 @@ use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 use super::inline_markup::parse_inline_markup;
 
 use rstu_diagnostics::Diagnostic;
-use rstu_token::token::{TokenCategory as TC, TokenKind as TK};
-use rstu_token::token_stream::TokenStream;
+use rstu_lexer::token::{TokenCategory as TC, TokenKind as TK};
+use rstu_lexer::token_stream::TokenStream;
 
 pub(crate) fn parse_paragraph(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     let paragraph = AstNode::new_ref(NodeClass::Paragraph);
@@ -71,8 +71,7 @@ fn parse_plain(stream: &mut TokenStream) -> NodeRef {
 mod tests {
     use super::*;
     use crate::parsers::with_hanging_indent;
-    use crate::test_common::tokenize_with_defaults;
-    use rstu_token::lexer::tokenize;
+    use rstu_lexer::tokenize_with_defaults;
 
     /// GIVEN a paragraph consisting of a base line and an indented continuation line
     /// WHEN parse_paragraph is invoked with the expected hanging indent width

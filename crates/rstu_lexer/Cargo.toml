@@ -1,7 +1,7 @@
 [package]
-name = "rstu_token"
+name = "rstu_lexer"
 version.workspace = true
-description = "Token and token stream types for rstu."
+description = "Lexer, token, and token stream types for rstu."
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -11,6 +11,6 @@ repository.workspace = true
 log = "0.4"
 regex = "1"
 rstu_diagnostics.workspace = true
-
+rstu_config.workspace = true
 [dev-dependencies]
 rstest = "0.24"

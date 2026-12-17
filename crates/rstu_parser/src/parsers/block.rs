@@ -6,8 +6,8 @@ use crate::parse_body_element;
 use crate::ParserConfig;
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 use rstu_diagnostics::Diagnostic;
-use rstu_token::token::{Token, TokenKind as TK};
-use rstu_token::token_stream::TokenStream;
+use rstu_lexer::token::{Token, TokenKind as TK};
+use rstu_lexer::token_stream::TokenStream;
 
 pub(crate) fn parse_block(
     stream: &mut TokenStream,

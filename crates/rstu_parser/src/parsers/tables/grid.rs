@@ -5,8 +5,8 @@
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 
 use rstu_diagnostics::{Code, Diagnostic};
-use rstu_token::token::{TokenCategory as TC, TokenKind as TK};
-use rstu_token::token_stream::{Position, TokenStream};
+use rstu_lexer::token::{TokenCategory as TC, TokenKind as TK};
+use rstu_lexer::token_stream::{Position, TokenStream};
 
 pub(crate) fn parse_grid_table(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     debug_assert_eq!(stream.token_at_cursor().kind, TK::GTHLineL);

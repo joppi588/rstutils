@@ -10,9 +10,9 @@ use crate::parsers::hyperlink_reference::{
 };
 use crate::with_hanging_indent;
 use rstu_diagnostics::{Code, Diagnostic, UnexpectedTokenContext};
-use rstu_token::token::TokenCategory as TC;
-use rstu_token::token::TokenKind as TK;
-use rstu_token::token_stream::TokenStream;
+use rstu_lexer::token::TokenCategory as TC;
+use rstu_lexer::token::TokenKind as TK;
+use rstu_lexer::token_stream::TokenStream;
 
 pub(crate) fn parse_inline_target(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     debug_assert!(stream.kind_at_cursor() == TK::InlineInternalTargetStart);

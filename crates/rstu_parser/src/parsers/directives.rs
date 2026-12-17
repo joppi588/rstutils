@@ -9,8 +9,8 @@ use crate::parsers::lists::parse_field_list;
 use crate::parsers::normalize_name;
 use crate::ParserConfig;
 use rstu_diagnostics::Diagnostic;
-use rstu_token::token::{Token, TokenKind as TK};
-use rstu_token::token_stream::TokenStream;
+use rstu_lexer::token::{Token, TokenKind as TK};
+use rstu_lexer::token_stream::TokenStream;
 use std::debug_assert_matches;
 
 pub(crate) fn parse_directive(
@@ -97,9 +97,8 @@ fn parse_directive_header(stream: &mut TokenStream, directive: &NodeRef) {
 #[cfg(test)]
 mod tests {
     use super::parse_directive;
-    use crate::test_common::tokenize_with_defaults;
     use crate::ParserConfig;
-    use rstu_token::lexer::tokenize;
+    use rstu_lexer::tokenize_with_defaults;
 
     #[test]
     fn parse_substitution_directive_marker() {

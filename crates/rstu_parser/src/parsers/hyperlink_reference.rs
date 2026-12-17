@@ -5,8 +5,8 @@ use super::normalize_name;
 use regex::{Captures, Regex};
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 use rstu_diagnostics::Diagnostic;
-use rstu_token::token::{TokenCategory as TC, TokenKind as TK};
-use rstu_token::token_stream::TokenStream;
+use rstu_lexer::token::{TokenCategory as TC, TokenKind as TK};
+use rstu_lexer::token_stream::TokenStream;
 use std::sync::LazyLock;
 
 static EMBEDDED_REF: LazyLock<Regex> = LazyLock::new(|| {

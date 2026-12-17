@@ -16,8 +16,8 @@ use super::block::parse_block;
 use crate::ParserConfig;
 use rstu_ast::{NodeRef, NodeRefExt};
 use rstu_diagnostics::{Code, Diagnostic};
-use rstu_token::token::{Token, TokenKind as TK};
-use rstu_token::token_stream::TokenStream;
+use rstu_lexer::token::{Token, TokenKind as TK};
+use rstu_lexer::token_stream::TokenStream;
 
 fn parse_item_body(
     stream: &mut TokenStream,

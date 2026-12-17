@@ -7,8 +7,8 @@ use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 use super::paragraph::parse_paragraph;
 use super::with_hanging_indent;
 use rstu_diagnostics::{Code, Diagnostic, UnexpectedTokenContext};
-use rstu_token::token::TokenKind as TK;
-use rstu_token::token_stream::TokenStream;
+use rstu_lexer::token::TokenKind as TK;
+use rstu_lexer::token_stream::TokenStream;
 
 pub(crate) fn parse_footnote(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     parse_note(stream, TK::FootNote, NodeClass::Footnote)

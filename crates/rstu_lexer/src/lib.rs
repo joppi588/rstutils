@@ -7,7 +7,14 @@ use rstu_diagnostics::{Code, Diagnostic, Diagnostics};
 
 use crate::token::{Token, TokenCategory as TC, TokenKind as TK};
 use crate::token_stream::{Position, TokenStream};
+macro_rules! space {
+    ($width:expr) => {
+        " ".repeat($width)
+    };
+}
 
+pub mod token;
+pub mod token_stream;
 pub fn tokenize(input: &str, config: &ParserConfig, diagnostics: &mut Diagnostics) -> TokenStream {
     let input = format!("\n\n{input}\n"); // leading blank line
     let mut tokens = TokenStream::new(Vec::new());
@@ -102,10 +109,18 @@ pub fn tokenize(input: &str, config: &ParserConfig, diagnostics: &mut Diagnostic
     tokens
 }
 
+#[allow(dead_code)]
+pub fn tokenize_with_defaults(input: &str) -> TokenStream {
+    tokenize(
+        input,
+        &ParserConfig::default(),
+        &mut rstu_diagnostics::Diagnostics::default(),
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::test_common::tokenize_with_defaults;
     use crate::token_stream::TokenStream;
 
     #[test]
