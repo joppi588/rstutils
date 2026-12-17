@@ -51,7 +51,7 @@ pub fn tokenize(input: &str, config: &ParserConfig, diagnostics: &mut Diagnostic
                 } else if new_indent + config.indent_grace < current_indent {
                     let dedent_token = Token::dedent(current_indent - new_indent);
                     if last_token_kind == TK::BlankLine {
-                        tokens.insert_at(tokens.len() - 1, dedent_token);
+                        tokens.insert_at_w_position(tokens.len() - 1, dedent_token, position);
                     } else {
                         tokens.push(dedent_token, position);
                     }
@@ -89,7 +89,7 @@ pub fn tokenize(input: &str, config: &ParserConfig, diagnostics: &mut Diagnostic
                 // Not indented, insert dedent before blankline
                 if current_indent > config.indent_grace {
                     let dedent_token = Token::dedent(current_indent);
-                    tokens.insert_at(tokens.len() - 1, dedent_token);
+                    tokens.insert_at_w_position(tokens.len() - 1, dedent_token, position);
                 }
                 current_indent = 0;
                 tokens.push(new_token, position);
@@ -109,7 +109,6 @@ pub fn tokenize(input: &str, config: &ParserConfig, diagnostics: &mut Diagnostic
     tokens
 }
 
-#[allow(dead_code)]
 pub fn tokenize_with_defaults(input: &str) -> TokenStream {
     tokenize(
         input,

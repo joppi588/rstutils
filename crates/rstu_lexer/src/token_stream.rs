@@ -47,6 +47,13 @@ impl TokenStream {
         self.tokens.iter().map(|(token, _)| token.clone()).collect()
     }
 
+    pub fn positions(&self) -> Vec<Position> {
+        self.tokens
+            .iter()
+            .map(|(_, position)| position.clone())
+            .collect()
+    }
+
     pub fn position_at(&self, index: usize) -> Position {
         self.tokens
             .get(index)
@@ -178,13 +185,16 @@ impl TokenStream {
         token
     }
 
-    /// The inserted token takes the position of the token it displaces.
-    pub fn insert_at(&mut self, index: usize, token: Token) {
-        let position = self.position_at(index);
+    pub fn insert_at_w_position(&mut self, index: usize, token: Token, position: Position) {
         self.tokens.insert(index, (token, position));
         if index <= self.cursor {
             self.cursor += 1;
         }
+    }
+
+    pub fn insert_at(&mut self, index: usize, token: Token) {
+        let position = self.position_at(index);
+        self.insert_at_w_position(index, token, position);
     }
 
     pub fn insert_at_cursor(&mut self, token: Token) {
