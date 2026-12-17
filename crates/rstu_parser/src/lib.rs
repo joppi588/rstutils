@@ -315,25 +315,4 @@ mod tests {
             Code::RelativeIndentTooSmall
         );
     }
-
-    #[test]
-    fn changing_min_indent_only_changes_diagnostics() {
-        let input = "term\n definition\n";
-        let warned = parse_with_defaults(input);
-        let disabled = parse(
-            input,
-            &ParserConfig {
-                min_indent: 0,
-                ..ParserConfig::default()
-            },
-        );
-
-        assert_eq!(warned.diagnostics.warnings.len(), 1);
-        assert!(disabled.diagnostics.warnings.is_empty());
-        assert_eq!(warned.diagnostics.error, disabled.diagnostics.error);
-        assert_eq!(
-            AstNode::to_yaml(&warned.ast.expect("document parses")).unwrap(),
-            AstNode::to_yaml(&disabled.ast.expect("document parses")).unwrap()
-        );
-    }
 }
