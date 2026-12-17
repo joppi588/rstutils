@@ -8,12 +8,7 @@ use crate::token::{TokenCategory as TC, TokenKind as TK};
 use crate::token_stream::TokenStream;
 use crate::ParserConfig;
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
-use rstu_diagnostics::{Code, Diagnostic, UnexpectedTokenContext};
-
-pub(crate) fn is_definition_list_item(stream: &TokenStream) -> bool {
-    return stream.kind_at_cursor().is(TC::DEFINITION_LIST)
-        && stream.kind_at_nextline() == TK::Indent;
-}
+use rstu_diagnostics::{Code, Diagnostic};
 
 pub(crate) fn parse_definition_list(
     stream: &mut TokenStream,
@@ -21,7 +16,8 @@ pub(crate) fn parse_definition_list(
 ) -> Result<NodeRef, Diagnostic> {
     let list = AstNode::new_ref(NodeClass::DefinitionList);
 
-    while is_definition_list_item(stream) {
+    while stream.kind_at_cursor().is(TC::DEFINITION_LIST) && stream.kind_at_nextline() == TK::Indent
+    {
         let item = parse_definition_list_item(stream, config)?;
         list.push_child(item);
         if stream.kind_at_cursor() == TK::BlankLine {
@@ -70,53 +66,29 @@ fn parse_definition_list_item(
     Ok(item)
 }
 
-fn is_term_text(kind: TK) -> bool {
-    kind.is(&[
-        TC::PLAIN,
-        &[
-            TK::BulletListMarker,
-            TK::Field,
-            TK::EnumeratedListMarker,
-            TK::LiteralBlockMinimized,
-        ],
-    ]
-    .concat())
-}
-
 fn parse_term_or_classifier(stream: &mut TokenStream, node: &NodeRef) -> Result<(), Diagnostic> {
+    let mut text = String::new();
     loop {
         let kind = stream.kind_at_cursor();
         if matches!(kind, TK::NewLine | TK::ClassifierSeparator | TK::EoF) {
+            push_nonempty_text(&mut text, node);
             break;
         }
         if let Some(inline) = parse_inline_markup(stream)? {
+            push_nonempty_text(&mut text, node);
             node.push_child(inline);
             continue;
         }
-        if !is_term_text(kind) {
-            return Err(Diagnostic::new(
-                Code::UnexpectedToken,
-                stream.position_at_cursor(),
-                stream.position_at_cursor_end(),
-                &[
-                    &UnexpectedTokenContext::DefinitionList,
-                    &"Plain text, bullet list marker, enumerated list marker, field or ::",
-                    &kind,
-                ],
-            ));
-        }
-        let mut text = String::new();
-        while {
-            let kind = stream.kind_at_cursor();
-            kind != TK::NewLine && is_term_text(kind)
-        } {
-            text.push_str(&stream.consume().lexeme);
-        }
-        if !text.is_empty() {
-            let plain_text = AstNode::new_ref(NodeClass::PlainText);
-            plain_text.with_attr("text", text);
-            node.push_child(plain_text);
-        }
+        text.push_str(&stream.consume().lexeme);
     }
     Ok(())
+}
+
+fn push_nonempty_text(text: &mut String, node: &NodeRef) {
+    if !text.is_empty() {
+        let plain_text = AstNode::new_ref(NodeClass::PlainText);
+        plain_text.with_attr("text", text.to_owned());
+        node.push_child(plain_text);
+    }
+    *text = String::new();
 }
