@@ -444,7 +444,7 @@ version = "0.0.23"
 dependencies = [
  "rstu_config",
  "rstu_diagnostics",
- "rstu_parser",
+ "rstu_lexer",
 ]
 
 [[package]]
@@ -490,6 +490,7 @@ dependencies = [
  "log",
  "regex",
  "rstest",
+ "rstu_analyzer",
  "rstu_ast",
  "rstu_config",
  "rstu_diagnostics",

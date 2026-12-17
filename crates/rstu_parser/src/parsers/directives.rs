@@ -97,9 +97,8 @@ fn parse_directive_header(stream: &mut TokenStream, directive: &NodeRef) {
 #[cfg(test)]
 mod tests {
     use super::parse_directive;
-    use crate::lexer::tokenize;
     use crate::ParserConfig;
-    use rstu_lexer::tokenize_with_defaults;
+    use rstu_lexer::tokenize;
 
     #[test]
     fn parse_substitution_directive_marker() {

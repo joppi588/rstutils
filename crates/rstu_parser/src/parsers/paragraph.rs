@@ -70,9 +70,8 @@ fn parse_plain(stream: &mut TokenStream) -> NodeRef {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::lexer::tokenize;
     use crate::parsers::with_hanging_indent;
-    use rstu_lexer::tokenize_with_defaults;
+    use rstu_lexer::tokenize;
 
     /// GIVEN a paragraph consisting of a base line and an indented continuation line
     /// WHEN parse_paragraph is invoked with the expected hanging indent width

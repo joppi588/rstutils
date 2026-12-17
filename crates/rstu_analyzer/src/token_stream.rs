@@ -4,8 +4,8 @@
 
 use rstu_diagnostics::{Code, Diagnostic, Diagnostics};
 
-use rstu_parser::token::TokenKind;
-use rstu_parser::token_stream::TokenStream;
+use rstu_lexer::token::TokenKind;
+use rstu_lexer::token_stream::TokenStream;
 
 pub fn diagnose_indentation(
     stream: &TokenStream,
@@ -71,7 +71,7 @@ pub fn diagnose_indentation(
 mod tests {
     use super::*;
     use rstu_diagnostics::Position;
-    use rstu_parser::lexer::tokenize;
+    use rstu_lexer::tokenize;
 
     fn warnings(input: &str, threshold: usize) -> Diagnostics {
         let mut diagnostics = Diagnostics::default();

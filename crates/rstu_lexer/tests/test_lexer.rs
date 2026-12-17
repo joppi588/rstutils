@@ -5,6 +5,7 @@
 use rstu_diagnostics::Position;
 use rstu_lexer::token::{Token, TokenKind as TK};
 use rstu_lexer::token_stream::TokenStream;
+use rstu_lexer::tokenize;
 use std::fs;
 use std::path::Path;
 

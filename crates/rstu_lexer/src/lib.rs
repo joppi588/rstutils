@@ -88,14 +88,6 @@ pub fn tokenize(input: &str) -> TokenStream {
     tokens
 }
 
-pub fn tokenize_with_defaults(input: &str) -> TokenStream {
-    tokenize(
-        input,
-        &ParserConfig::default(),
-        &mut rstu_diagnostics::Diagnostics::default(),
-    )
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

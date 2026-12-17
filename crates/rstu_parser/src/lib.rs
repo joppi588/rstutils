@@ -39,11 +39,13 @@ pub use rstu_config::{Config, ParserConfig};
 pub use rstu_diagnostics::{Code, Diagnostic, Diagnostics, Position};
 
 use crate::preprocess::normalize_source;
+use rstu_analyzer::token_stream::diagnose_indentation;
 use rstu_diagnostics::UnexpectedTokenContext;
 use rstu_lexer::token::{TokenCategory as TC, TokenKind as TK};
+use rstu_lexer::token_stream::TokenStream;
 use rstu_lexer::tokenize;
-use token_stream::TokenStream;
-
+use std::cell::RefCell;
+use std::rc::Rc;
 pub struct ParseOutput {
     /// The complete AST on success; absent after a fatal parse error.
     pub ast: Option<NodeRef>,
