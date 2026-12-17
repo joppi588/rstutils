@@ -39,7 +39,7 @@ pub use rstu_config::{Config, ParserConfig};
 pub use rstu_diagnostics::{Code, Diagnostic, Diagnostics, Position};
 
 use crate::preprocess::normalize_source;
-use rstu_analyzer::token_stream::diagnose_indentation;
+use rstu_analyzer::token_stream::small_indentation;
 use rstu_diagnostics::UnexpectedTokenContext;
 use rstu_lexer::token::{TokenCategory as TC, TokenKind as TK};
 use rstu_lexer::token_stream::TokenStream;
@@ -63,7 +63,7 @@ pub fn parse(input: &str, config: &ParserConfig) -> ParseOutput {
     let input = normalize_source(input);
     let mut diagnostics = Diagnostics::default();
     let mut stream = tokenize(&input);
-    diagnose_indentation(&stream, config.min_indent, &mut diagnostics);
+    small_indentation(&stream, config.min_indent, &mut diagnostics);
     let doc = AstNode::new_ref(NodeClass::Document);
 
     if let Err(error) = parse_body_element(&mut stream, &doc.clone(), config) {

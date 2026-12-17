@@ -7,11 +7,7 @@ use rstu_diagnostics::{Code, Diagnostic, Diagnostics};
 use rstu_lexer::token::TokenKind;
 use rstu_lexer::token_stream::TokenStream;
 
-pub fn diagnose_indentation(
-    stream: &TokenStream,
-    min_indent: usize,
-    diagnostics: &mut Diagnostics,
-) {
+pub fn small_indentation(stream: &TokenStream, min_indent: usize, diagnostics: &mut Diagnostics) {
     let mut indentation = 0;
     for index in 0..stream.len() {
         let token = stream.token_at(index);
@@ -26,39 +22,20 @@ pub fn diagnose_indentation(
                         Code::RelativeIndentTooSmall,
                         start,
                         start + width,
-                        &[&width, &min_indent],
+                        &[&width],
                     ));
                 }
                 indentation += width;
             }
             TokenKind::Dedent => {
                 indentation -= width;
-                // The lexer places its synthetic EOF closure immediately before EoF.
-                let eof_closure =
-                    index + 2 == stream.len() && stream.token_at(index + 1).kind == TokenKind::EoF;
-                if width <= min_indent && !eof_closure {
+                if width <= min_indent {
                     let mut start = position + indentation;
-                    for following in index + 1..stream.len() {
-                        let following_token = stream.token_at(following);
-                        if matches!(
-                            following_token.kind,
-                            TokenKind::BlankLine | TokenKind::NewLine | TokenKind::Dedent
-                        ) {
-                            continue;
-                        }
-                        if following_token.kind != TokenKind::EoF {
-                            let following_position = stream.position_at(following);
-                            if following_position.line > start.line {
-                                start = following_position + indentation;
-                            }
-                        }
-                        break;
-                    }
                     diagnostics.push_warning(Diagnostic::new(
                         Code::RelativeDedentTooSmall,
                         start,
-                        start,
-                        &[&width, &min_indent],
+                        start + width,
+                        &[&width],
                     ));
                 }
             }
@@ -75,7 +52,7 @@ mod tests {
 
     fn warnings(input: &str, threshold: usize) -> Diagnostics {
         let mut diagnostics = Diagnostics::default();
-        diagnose_indentation(&tokenize(input), threshold, &mut diagnostics);
+        small_indentation(&tokenize(input), threshold, &mut diagnostics);
         diagnostics
     }
 
@@ -170,7 +147,7 @@ mod tests {
         stream.consume();
         let original = stream.clone();
         let mut diagnostics = Diagnostics::default();
-        diagnose_indentation(&stream, 1, &mut diagnostics);
+        small_indentation(&stream, 1, &mut diagnostics);
         assert_eq!(stream, original);
     }
 }

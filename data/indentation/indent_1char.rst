@@ -12,4 +12,4 @@ Finally dedented.
 .. figure::
   :width: 3px
 
-   The field above has a wrong indent.
+  The field above has a wrong indent.
