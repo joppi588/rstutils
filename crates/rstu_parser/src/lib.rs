@@ -15,9 +15,6 @@ mod preprocess;
 #[cfg(test)]
 #[path = "../tests/common/mod.rs"]
 pub mod test_common;
-use std::cell::RefCell;
-use std::rc::Rc;
-
 use parsers::block_quote::parse_block_quote;
 use parsers::comments::parse_comment;
 use parsers::definition_list::parse_definition_list;

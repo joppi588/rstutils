@@ -439,6 +439,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "rstu_analyzer"
+version = "0.0.23"
+dependencies = [
+ "rstu_config",
+ "rstu_diagnostics",
+ "rstu_parser",
+]
+
+[[package]]
 name = "rstu_ast"
 version = "0.0.23"
 dependencies = [
