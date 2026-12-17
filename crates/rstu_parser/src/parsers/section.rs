@@ -2,10 +2,10 @@
 //
 // SPDX-License-Identifier: MIT
 use crate::parsers::paragraph::parse_paragraph;
-use crate::token::TokenKind as TK;
-use crate::token_stream::TokenStream;
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 use rstu_diagnostics::{Code, Diagnostic};
+use rstu_token::token::TokenKind as TK;
+use rstu_token::token_stream::TokenStream;
 
 pub fn parse_section_header(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     let section = AstNode::new_ref(NodeClass::Section);

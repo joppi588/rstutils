@@ -3,10 +3,10 @@
 // SPDX-License-Identifier: MIT
 use crate::parsers::hyperlink_reference::{parse_reference_expression, parse_reference_token};
 use crate::parsers::targets::parse_inline_target;
-use crate::token::{TokenCategory as TC, TokenKind as TK};
-use crate::token_stream::TokenStream;
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 use rstu_diagnostics::{Code, Diagnostic};
+use rstu_token::token::{TokenCategory as TC, TokenKind as TK};
+use rstu_token::token_stream::TokenStream;
 
 pub(crate) fn parse_inline_markup(stream: &mut TokenStream) -> Result<Option<NodeRef>, Diagnostic> {
     let node = match stream.kind_at_cursor() {

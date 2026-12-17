@@ -4,9 +4,9 @@
 
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 
-use crate::token::TokenKind as TK;
-use crate::token_stream::TokenStream;
 use rstu_diagnostics::Diagnostic;
+use rstu_token::token::TokenKind as TK;
+use rstu_token::token_stream::TokenStream;
 use std::debug_assert_matches;
 
 pub(crate) fn parse_doctest_block(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {

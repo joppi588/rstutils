@@ -10,9 +10,11 @@ repository.workspace = true
 [dependencies]
 log = "0.4"
 regex = "1"
+rstu_analyzer.workspace = true
 rstu_ast.workspace = true
 rstu_config.workspace = true
 rstu_diagnostics.workspace = true
+rstu_token.workspace = true
 textwrap = { version = "0.16.4", default-features = false }
 
 [dev-dependencies]

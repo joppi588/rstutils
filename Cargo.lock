@@ -470,12 +470,24 @@ dependencies = [
  "log",
  "regex",
  "rstest",
+ "rstu_analyzer",
  "rstu_ast",
  "rstu_config",
  "rstu_diagnostics",
+ "rstu_token",
  "serde-saphyr",
  "serde_json",
  "textwrap",
+]
+
+[[package]]
+name = "rstu_token"
+version = "0.0.23"
+dependencies = [
+ "log",
+ "regex",
+ "rstest",
+ "rstu_diagnostics",
 ]
 
 [[package]]

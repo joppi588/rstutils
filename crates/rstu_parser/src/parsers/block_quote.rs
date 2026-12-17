@@ -5,10 +5,10 @@
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 
 use crate::parsers::block::parse_block;
-use crate::token::TokenKind as TK;
-use crate::token_stream::TokenStream;
 use crate::ParserConfig;
 use rstu_diagnostics::{Code, Diagnostic};
+use rstu_token::token::TokenKind as TK;
+use rstu_token::token_stream::TokenStream;
 use std::debug_assert_matches;
 
 pub(crate) fn parse_block_quote(

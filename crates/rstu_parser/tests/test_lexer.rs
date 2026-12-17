@@ -2,8 +2,8 @@
 //
 // SPDX-License-Identifier: MIT
 
-use rstu_parser::token::TokenKind as TK;
-use rstu_parser::token_stream::TokenStream;
+use rstu_token::token::TokenKind as TK;
+use rstu_token::token_stream::TokenStream;
 use std::fs;
 use std::path::Path;
 #[path = "common/mod.rs"]

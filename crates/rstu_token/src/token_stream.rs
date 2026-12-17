@@ -86,7 +86,7 @@ impl TokenStream {
         self.consume_text_until(&[TokenKind::NewLine]) + &self.consume().lexeme
     }
 
-    pub(crate) fn consume_indented_text_until(&mut self, stop_kinds: &[TokenKind]) -> String {
+    pub fn consume_indented_text_until(&mut self, stop_kinds: &[TokenKind]) -> String {
         let mut rel_indent = 0;
         let mut text = String::new();
         loop {

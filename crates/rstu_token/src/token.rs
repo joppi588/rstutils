@@ -176,12 +176,12 @@ static OPTION: &str = concat!(
 );
 // Option parsing, Parser:
 // Regexes with match groups are only used in the parser, but not the lexer (performance)
-pub(crate) static SHORT_OPTIONS_MATCH: LazyLock<Regex> =
+pub static SHORT_OPTIONS_MATCH: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^\s?([\-\+][a-z]{1})([ =]?)(.*)$").unwrap());
-pub(crate) static LONG_OPTIONS_MATCH: LazyLock<Regex> = LazyLock::new(|| {
+pub static LONG_OPTIONS_MATCH: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"^\s?(\-\-[a-z][a-z0-9]*(?:[\-_][a-z][a-z0-9]*)*)([ =]?)(.*)$").unwrap()
 });
-pub(crate) static DOS_OPTIONS_MATCH: LazyLock<Regex> =
+pub static DOS_OPTIONS_MATCH: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^\s?(/[A-Z]+)([ =]?)([a-z]*)$").unwrap());
 
 macro_rules! compiled_regex {

@@ -3,11 +3,11 @@
 // SPDX-License-Identifier: MIT
 
 use crate::parse_body_element;
-use crate::token::{Token, TokenKind as TK};
-use crate::token_stream::TokenStream;
 use crate::ParserConfig;
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 use rstu_diagnostics::Diagnostic;
+use rstu_token::token::{Token, TokenKind as TK};
+use rstu_token::token_stream::TokenStream;
 
 pub(crate) fn parse_block(
     stream: &mut TokenStream,

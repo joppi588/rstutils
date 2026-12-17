@@ -1,0 +1,16 @@
+[package]
+name = "rstu_token"
+version.workspace = true
+description = "Token and token stream types for rstu."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+log = "0.4"
+regex = "1"
+rstu_diagnostics.workspace = true
+
+[dev-dependencies]
+rstest = "0.24"

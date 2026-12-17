@@ -13,11 +13,11 @@ pub(crate) use field::parse_field_list;
 pub(crate) use option::parse_option_list;
 
 use super::block::parse_block;
-use crate::token::{Token, TokenKind as TK};
-use crate::token_stream::TokenStream;
 use crate::ParserConfig;
 use rstu_ast::{NodeRef, NodeRefExt};
 use rstu_diagnostics::{Code, Diagnostic};
+use rstu_token::token::{Token, TokenKind as TK};
+use rstu_token::token_stream::TokenStream;
 
 fn parse_item_body(
     stream: &mut TokenStream,

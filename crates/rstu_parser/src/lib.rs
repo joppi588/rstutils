@@ -10,7 +10,6 @@ macro_rules! space {
     };
 }
 
-pub mod lexer;
 mod parsers;
 mod preprocess;
 #[cfg(test)]
@@ -36,17 +35,19 @@ use parsers::tables::{parse_grid_table, parse_simple_table};
 use parsers::targets::parse_hyperlink_target;
 use parsers::transition::parse_transition;
 use parsers::with_hanging_indent;
-pub mod token;
-pub mod token_stream;
+pub use rstu_token::{lexer, token, token_stream};
+use std::cell::RefCell;
+use std::rc::Rc;
 
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 pub use rstu_config::{Config, ParserConfig};
 pub use rstu_diagnostics::{Code, Diagnostic, Diagnostics, Position};
 
-use crate::lexer::tokenize;
 use crate::preprocess::normalize_source;
-use crate::token::{TokenCategory as TC, TokenKind as TK};
+use rstu_analyzer::token_stream::diagnose_indentation;
 use rstu_diagnostics::UnexpectedTokenContext;
+use rstu_token::lexer::tokenize;
+use rstu_token::token::{TokenCategory as TC, TokenKind as TK};
 use token_stream::TokenStream;
 
 pub struct ParseOutput {
@@ -237,8 +238,8 @@ pub fn parse_body_element(
 #[cfg(test)]
 mod tests {
     use super::{parse, parse_with_defaults, Code, NodeRef, ParseOutput, ParserConfig};
-    use crate::token_stream::Position;
     use rstu_ast::AstNode;
+    use rstu_token::token_stream::Position;
 
     fn ast(output: ParseOutput) -> NodeRef {
         assert!(output.diagnostics.error.is_none());

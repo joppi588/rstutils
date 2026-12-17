@@ -7,10 +7,10 @@ use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 use crate::parse_body_element;
 use crate::parsers::lists::parse_field_list;
 use crate::parsers::normalize_name;
-use crate::token::{Token, TokenKind as TK};
-use crate::token_stream::TokenStream;
 use crate::ParserConfig;
 use rstu_diagnostics::Diagnostic;
+use rstu_token::token::{Token, TokenKind as TK};
+use rstu_token::token_stream::TokenStream;
 use std::debug_assert_matches;
 
 pub(crate) fn parse_directive(
@@ -99,6 +99,7 @@ mod tests {
     use super::parse_directive;
     use crate::test_common::tokenize_with_defaults;
     use crate::ParserConfig;
+    use rstu_token::lexer::tokenize;
 
     #[test]
     fn parse_substitution_directive_marker() {

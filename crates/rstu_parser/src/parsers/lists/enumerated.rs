@@ -3,11 +3,11 @@
 // SPDX-License-Identifier: MIT
 
 use super::{consume_trailing_blank_lines, parse_item_body};
-use crate::token::TokenKind as TK;
-use crate::token_stream::{Position, TokenStream};
 use crate::ParserConfig;
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 use rstu_diagnostics::{Code, Diagnostic};
+use rstu_token::token::TokenKind as TK;
+use rstu_token::token_stream::{Position, TokenStream};
 use std::debug_assert_matches;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
