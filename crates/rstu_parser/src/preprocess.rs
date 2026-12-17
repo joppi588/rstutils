@@ -16,7 +16,7 @@ pub(super) fn normalize_source(input: &str) -> String {
             None => (line, ""),
         };
         let mut expanded = String::with_capacity(content.len());
-        let mut column = 0;
+        let mut column: usize = 0;
         for character in content.chars() {
             if character == '\t' {
                 let width = TAB_WIDTH - column % TAB_WIDTH;
@@ -28,6 +28,9 @@ pub(super) fn normalize_source(input: &str) -> String {
             }
         }
         output.push_str(expanded.trim_end_matches(' '));
+        if output.ends_with("\\") {
+            output.push_str(" ");
+        }
         output.push_str(ending);
     }
 
@@ -71,5 +74,9 @@ mod tests {
         assert_eq!(normalize_source(""), "\n");
         assert_eq!(normalize_source("text\n\n"), "text\n\n");
         assert_eq!(normalize_source("text"), "text\n");
+        assert_eq!(
+            normalize_source("escaped\\ (blank)\\\n"),
+            "escaped\\ (blank)\\ \n"
+        );
     }
 }
