@@ -97,13 +97,13 @@ fn parse_directive_header(stream: &mut TokenStream, directive: &NodeRef) {
 #[cfg(test)]
 mod tests {
     use super::parse_directive;
+    use crate::lexer::tokenize;
     use crate::ParserConfig;
     use rstu_lexer::tokenize_with_defaults;
 
     #[test]
     fn parse_substitution_directive_marker() {
-        let mut stream =
-            tokenize_with_defaults(".. |name\\ with  spaces| custom:directive:: target\n");
+        let mut stream = tokenize(".. |name\\ with  spaces| custom:directive:: target\n");
         stream.consume(); //synthetic blank line
 
         let directive = parse_directive(&mut stream, &ParserConfig::default()).unwrap();

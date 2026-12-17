@@ -8,7 +8,6 @@ use rstu_lexer::token_stream::TokenStream;
 use std::fs;
 use std::path::Path;
 
-use rstu_lexer::tokenize_with_defaults;
 #[test]
 fn tokenize_ok_mixed_lorem_ipsum_file() {
     let path =
@@ -87,10 +86,7 @@ fn tokenize_ok_mixed_lorem_ipsum_file() {
         (TK::EoF, ""),
     ]);
 
-    assert_eq!(
-        tokenize_with_defaults(&contents).tokens(),
-        expected.tokens()
-    );
+    assert_eq!(tokenize(&contents).tokens(), expected.tokens());
 }
 
 #[test]
@@ -127,10 +123,7 @@ fn tokenize_ok_indentation() {
         (TK::EoF, ""),
     ]);
 
-    assert_eq!(
-        tokenize_with_defaults(&contents).tokens(),
-        expected.tokens()
-    );
+    assert_eq!(tokenize(&contents).tokens(), expected.tokens());
 }
 
 #[test]
@@ -157,10 +150,7 @@ fn tokenize_ok_indentation_2blanklines() {
         (TK::EoF, ""),
     ]);
 
-    assert_eq!(
-        tokenize_with_defaults(&contents).tokens(),
-        expected.tokens()
-    );
+    assert_eq!(tokenize(&contents).tokens(), expected.tokens());
 }
 
 // GIVEN Dedent following two blank lines:
@@ -223,7 +213,7 @@ fn tokenize_punctuation_bullet_list() {
         (TK::EoF, ""),
     ]);
 
-    assert_eq!(tokenize_with_defaults(contents).tokens(), expected.tokens());
+    assert_eq!(tokenize(contents).tokens(), expected.tokens());
 }
 
 #[test]
@@ -247,5 +237,5 @@ fn tokenize_block_quote_attribution_marker() {
         (TK::EoF, ""),
     ]);
 
-    assert_eq!(tokenize_with_defaults(contents).tokens(), expected.tokens());
+    assert_eq!(tokenize(contents).tokens(), expected.tokens());
 }

@@ -63,7 +63,8 @@ pub fn parse_with_defaults(input: &str) -> ParseOutput {
 pub fn parse(input: &str, config: &ParserConfig) -> ParseOutput {
     let input = normalize_source(input);
     let mut diagnostics = Diagnostics::default();
-    let mut stream = tokenize(&input, config, &mut diagnostics);
+    let mut stream = tokenize(&input);
+    diagnose_indentation(&stream, config.min_indent, &mut diagnostics);
     let doc = AstNode::new_ref(NodeClass::Document);
 
     if let Err(error) = parse_body_element(&mut stream, &doc.clone(), config) {
@@ -300,12 +301,12 @@ mod tests {
     }
 
     #[test]
-    fn parse_failure_preserves_earlier_lexer_warnings() {
+    fn parse_failure_preserves_earlier_indentation_warnings() {
         let config = ParserConfig {
-            indent_grace: 1,
+            min_indent: 1,
             ..ParserConfig::default()
         };
-        let output = parse("paragraph\n `unclosed", &config);
+        let output = parse("term\n `unclosed", &config);
 
         assert!(output.ast.is_none());
         assert_eq!(
@@ -314,7 +315,28 @@ mod tests {
         );
         assert_eq!(
             output.diagnostics.warnings[0].code,
-            Code::RelativeIndentIgnored
+            Code::RelativeIndentTooSmall
+        );
+    }
+
+    #[test]
+    fn changing_min_indent_only_changes_diagnostics() {
+        let input = "term\n definition\n";
+        let warned = parse_with_defaults(input);
+        let disabled = parse(
+            input,
+            &ParserConfig {
+                min_indent: 0,
+                ..ParserConfig::default()
+            },
+        );
+
+        assert_eq!(warned.diagnostics.warnings.len(), 1);
+        assert!(disabled.diagnostics.warnings.is_empty());
+        assert_eq!(warned.diagnostics.error, disabled.diagnostics.error);
+        assert_eq!(
+            AstNode::to_yaml(&warned.ast.expect("document parses")).unwrap(),
+            AstNode::to_yaml(&disabled.ast.expect("document parses")).unwrap()
         );
     }
 }

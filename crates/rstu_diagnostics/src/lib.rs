@@ -192,10 +192,10 @@ mod tests {
     fn diagnostics_hold_one_error_and_multiple_warnings() {
         let mut diagnostics = Diagnostics::default();
         diagnostics.push_warning(Diagnostic::new(
-            Code::RelativeIndentIgnored,
+            Code::RelativeIndentTooSmall,
             Position::default(),
             Position::default(),
-            &[&2],
+            &[&2, &2],
         ));
         diagnostics.set_error(Diagnostic::new(
             Code::UnexpectedIndent,
