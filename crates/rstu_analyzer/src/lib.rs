@@ -4,4 +4,4 @@
 
 pub mod token_stream;
 
-pub use token_stream::small_indentation;
+pub use token_stream::analyze;

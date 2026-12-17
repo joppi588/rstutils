@@ -4,10 +4,15 @@
 
 use rstu_diagnostics::{Code, Diagnostic, Diagnostics};
 
+use rstu_config::ParserConfig;
 use rstu_lexer::token::TokenKind;
 use rstu_lexer::token_stream::TokenStream;
 
-pub fn small_indentation(stream: &TokenStream, min_indent: usize, diagnostics: &mut Diagnostics) {
+pub fn analyze(stream: &TokenStream, config: &ParserConfig, diagnostics: &mut Diagnostics) {
+    small_indentation(stream, config.min_indent, diagnostics);
+}
+
+fn small_indentation(stream: &TokenStream, min_indent: usize, diagnostics: &mut Diagnostics) {
     let mut indentation = 0;
     for index in 0..stream.len() {
         let token = stream.token_at(index);
