@@ -11,6 +11,26 @@ use test_parser::rst_err;
 use test_parser::rst_vs_yaml;
 
 #[rstest]
+#[case::s00("simple_tables_00")]
+#[case::s01("simple_tables_01")]
+#[case::s02("simple_tables_02")]
+#[case::s03("simple_tables_03")]
+#[case::s04("simple_tables_04")]
+#[case::s05("simple_tables_05")]
+#[case::s06("simple_tables_06")]
+#[case::s07("simple_tables_07")]
+#[case::s14("simple_tables_14")]
+#[case::s15("simple_tables_15")]
+// #[case::s16("simple_tables_16")] // TODO: #525
+// #[case::s18("simple_tables_18")]
+// #[case::s19("simple_tables_19")]
+#[case::s21("simple_tables_21")]
+#[case::s22("simple_tables_22")]
+fn ok_tables_simple(#[case] test_case: &str) {
+    rst_vs_yaml!("tables", test_case);
+}
+
+#[rstest]
 #[case::g00("grid_tables_00")]
 #[case::g01("grid_tables_01")]
 #[case::g06("grid_tables_06")]
@@ -28,21 +48,7 @@ use test_parser::rst_vs_yaml;
 // #[case::g21("grid_tables_21")]
 // #[case::g22("grid_tables_22")]
 #[case::g23("grid_tables_23")]
-#[case::s00("simple_tables_00")]
-#[case::s01("simple_tables_01")]
-#[case::s02("simple_tables_02")]
-#[case::s03("simple_tables_03")]
-#[case::s04("simple_tables_04")]
-#[case::s05("simple_tables_05")]
-#[case::s06("simple_tables_06")]
-#[case::s07("simple_tables_07")]
-#[case::s14("simple_tables_14")]
-#[case::s15("simple_tables_15")]
-// #[case::s16("simple_tables_16")] // TODO: #525
-// #[case::s18("simple_tables_18")]
-// #[case::s19("simple_tables_19")]
-#[case::s21("simple_tables_21")]
-fn ok_tables(#[case] test_case: &str) {
+fn ok_tables_grid(#[case] test_case: &str) {
     rst_vs_yaml!("tables", test_case);
 }
 

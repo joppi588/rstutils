@@ -1,0 +1,60 @@
+class: Document
+children:
+- class: SimpleTable
+  children:
+  - class: TableRow
+    children:
+    - class: TableCell
+      attributes:
+        raw: 1      Table
+- class: BlankLine
+- class: Section
+  attributes:
+    marker_len: 14
+    marker_len_opening: 14
+    section_marker: "="
+  children:
+  - class: Title
+    attributes:
+      indent: 2
+    children:
+    - class: Paragraph
+      children:
+      - class: PlainText
+        attributes:
+          text: "section 1\n"
+  - class: BlankLine
+    attributes:
+      count: 3
+  - class: SimpleTable
+    children:
+    - class: TableRow
+      children:
+      - class: TableCell
+        attributes:
+          raw: 2      Table
+          title: "true"
+    - class: TableRow
+      children:
+      - class: TableCell
+        attributes:
+          raw: "3"
+      - class: TableCell
+        attributes:
+          raw: Cell
+  - class: BlankLine
+- class: Section
+  attributes:
+    marker_len: 15
+    marker_len_opening: 15
+    section_marker: "="
+  children:
+  - class: Title
+    attributes:
+      indent: 2
+    children:
+    - class: Paragraph
+      children:
+      - class: PlainText
+        attributes:
+          text: "section 2\n"
