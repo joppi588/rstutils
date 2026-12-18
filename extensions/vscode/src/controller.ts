@@ -1,5 +1,5 @@
 import { Check } from "./process";
-import { ParserDiagnostic } from "./protocol";
+import { ParserDiagnostic } from "./diagnosticBridge";
 
 export interface DocumentSnapshot {
   uri: string;

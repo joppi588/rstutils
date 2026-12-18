@@ -1,23 +1,33 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { parseResponse, sourceRange } = require("../dist/protocol");
+const { parseResponse, sourceRange } = require("../dist/diagnosticBridge");
 
 test("validates diagnostic shape and exit status", () => {
   const warning = {
     severity: "warning", code: "W001", message: "Warning",
+    posStart: { line: 1, column: 1 },
+    posEnd: { line: 1, column: 2 },
+  };
+  const error = {
+    severity: "error", code: "E006", message: "Error",
+    posStart: { line: 2, column: 4 },
+    posEnd: { line: 2, column: 8 },
+  };
+  const warningJson = {
+    severity: "warning", code: "W001", message: "Warning",
     pos_start: { line: 1, column: 1 },
     pos_end: { line: 1, column: 2 },
   };
-  const error = {
+  const errorJson = {
     severity: "error", code: "E006", message: "Error",
     pos_start: { line: 2, column: 4 },
     pos_end: { line: 2, column: 8 },
   };
-  assert.deepEqual(parseResponse(JSON.stringify({ diagnostics: [warning, error] }), 1), [warning, error]);
-  assert.throws(() => parseResponse(JSON.stringify({ diagnostics: [error] }), 0), /exit status/);
+  assert.deepEqual(parseResponse(JSON.stringify({ diagnostics: [warningJson, errorJson] }), 1), [warning, error]);
+  assert.throws(() => parseResponse(JSON.stringify({ diagnostics: [errorJson] }), 0), /exit status/);
   assert.throws(() => parseResponse('{"diagnostics":[{"severity":"error"}]}', 1), /malformed/);
   assert.throws(() => parseResponse(JSON.stringify({
-    diagnostics: [{ ...error, pos_end: { line: 2, column: "8" } }],
+    diagnostics: [{ ...errorJson, pos_end: { line: 2, column: "8" } }],
   }), 1), /malformed/);
   assert.throws(() => parseResponse("not json", 0));
 });

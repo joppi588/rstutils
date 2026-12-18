@@ -7,8 +7,8 @@ export interface ParserDiagnostic {
   severity: "warning" | "error";
   code: string;
   message: string;
-  pos_start: ParserPosition;
-  pos_end: ParserPosition;
+  posStart: ParserPosition;
+  posEnd: ParserPosition;
 }
 
 export interface SourceRange {
@@ -42,8 +42,8 @@ export function parseResponse(output: string, exitCode: number): ParserDiagnosti
       severity: item.severity,
       code: item.code,
       message: item.message,
-      pos_start: item.pos_start,
-      pos_end: item.pos_end,
+      posStart: item.pos_start,
+      posEnd: item.pos_end,
     });
   }
   if ((exitCode === 1) !== diagnostics.some((diagnostic) => diagnostic.severity === "error")) {

@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { runCheck } = require("../dist/process");
-const { sourceRange } = require("../dist/protocol");
+const { sourceRange } = require("../dist/diagnosticBridge");
 
 test("real parser bridge preserves diagnostics and maps unsaved Unicode text", { skip: !process.env.RSTU_BIN }, async () => {
   const text = "😀\t`unclosed";
@@ -10,8 +10,8 @@ test("real parser bridge preserves diagnostics and maps unsaved Unicode text", {
   assert.equal(error.severity, "error");
   assert.deepEqual(sourceRange(
     text,
-    error.pos_start,
-    error.pos_end,
+    error.posStart,
+    error.posEnd,
   ), {
     start: { line: 0, character: 3 }, end: { line: 0, character: 12 },
   });

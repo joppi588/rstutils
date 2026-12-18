@@ -1,7 +1,7 @@
 import * as vscode from "vscode";
 import { Controller, DocumentSnapshot } from "./controller";
 import { runCheck } from "./process";
-import { sourceRange } from "./protocol";
+import { sourceRange } from "./diagnosticBridge";
 
 function isRst(document: vscode.TextDocument): boolean {
   return document.languageId === "restructuredtext" || document.languageId === "rst" ||
@@ -42,8 +42,8 @@ export function activate(context: vscode.ExtensionContext): void {
       const converted = diagnostics.map((diagnostic) => {
         const range = sourceRange(
           document.text,
-          diagnostic.pos_start,
-          diagnostic.pos_end,
+          diagnostic.posStart,
+          diagnostic.posEnd,
         );
         const result = new vscode.Diagnostic(
           new vscode.Range(range.start.line, range.start.character, range.end.line, range.end.character),

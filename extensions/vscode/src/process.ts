@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { parseResponse, ParserDiagnostic } from "./protocol";
+import { parseResponse, ParserDiagnostic } from "./diagnosticBridge";
 
 export interface Check {
   result: Promise<ParserDiagnostic[]>;
