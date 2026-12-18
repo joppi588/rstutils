@@ -167,7 +167,7 @@ fn tokenize_dedent_position() {
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/indentation/dedent_blankline.rst");
     let contents = fs::read_to_string(path).expect("failed to read test file");
 
-    let token_stream = tokenize_with_defaults(&contents);
+    let token_stream = tokenize(&contents);
     let expected_stream = TokenStream::new(
         [
             ((0, 1), TK::BlankLine, "\n"),
