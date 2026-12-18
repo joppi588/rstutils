@@ -172,9 +172,10 @@ fn tokenize_ok_indentation_2blanklines() {
 // THEN Dedent is placed before the blank line, position points after the blank line.
 #[test]
 fn tokenize_dedent_position() {
-    let contents = "   indented\n\n\n  dedented1\n\ndedented2\n";
+    let path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/indentation/dedent_blankline.rst");
+    let contents = fs::read_to_string(path).expect("failed to read test file");
 
-    // TODO: Model second case
     let token_stream = tokenize_with_defaults(&contents);
     let expected_stream = TokenStream::new(
         [
