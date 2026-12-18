@@ -51,7 +51,6 @@ fn check_stdin(input: &str) -> Output {
 /// WHEN running `rstu check - --output json`
 /// THEN the JSON reports a warning and fatal error and the command exits with status 1
 #[test]
-#[ignore = "W001 disabled"]
 fn check_reads_stdin_and_reports_warnings_and_fatal_error() {
     let output = check_stdin("paragraph\n `unclosed");
     assert_eq!(output.status.code(), Some(1));
