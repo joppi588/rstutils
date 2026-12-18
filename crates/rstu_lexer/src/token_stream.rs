@@ -207,6 +207,26 @@ impl TokenStream {
         self.tokens[self.cursor].0.lexeme = new_lexeme;
     }
 
+    pub(crate) fn split_suffix_at_cursor(&mut self, suffix: &str, suffix_kind: TokenKind) -> bool {
+        let Some(token) = self.tokens.get(self.cursor) else {
+            return false;
+        };
+        let Some(prefix) = token.0.lexeme.strip_suffix(suffix) else {
+            return false;
+        };
+        if prefix.is_empty() || suffix.is_empty() {
+            return false;
+        }
+
+        let suffix_position = self.position_at_cursor() + prefix.chars().count();
+        self.tokens[self.cursor].0.lexeme = prefix.to_owned();
+        self.tokens.insert(
+            self.cursor + 1,
+            (Token::new(suffix_kind, suffix), suffix_position),
+        );
+        true
+    }
+
     pub fn take_at_cursor(&mut self) -> Token {
         self.take_at(self.cursor)
     }
@@ -334,6 +354,31 @@ mod tests {
 
         assert_eq!(stream.position_at(0), Position { line: 4, column: 2 });
         assert_eq!(stream.position_at(1), Position { line: 4, column: 2 });
+    }
+
+    /// GIVEN a token whose suffix should become a separate delimiter
+    /// WHEN the current token is split
+    /// THEN both token lexemes and the delimiter position are preserved
+    #[test]
+    fn split_suffix_at_cursor_preserves_delimiter_position() {
+        let mut stream = TokenStream::new(vec![(
+            Token::new(TokenKind::Uri, "example:**"),
+            Position { line: 2, column: 4 },
+        )]);
+
+        assert!(stream.split_suffix_at_cursor("**", TokenKind::StrongEnd));
+
+        assert_eq!(stream.token_at(0), Token::new(TokenKind::Uri, "example:"));
+        assert_eq!(stream.token_at(1), Token::new(TokenKind::StrongEnd, "**"));
+        assert_eq!(stream.position_at(0), Position { line: 2, column: 4 });
+        assert_eq!(
+            stream.position_at(1),
+            Position {
+                line: 2,
+                column: 12
+            }
+        );
+        assert_eq!(stream.kind_at_cursor(), TokenKind::Uri);
     }
 
     /// GIVEN an empty stream or an index past the end

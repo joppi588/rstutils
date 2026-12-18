@@ -112,9 +112,7 @@ pub(crate) fn parse_strong(stream: &mut TokenStream) -> Result<NodeRef, Diagnost
 
     let pos_start = stream.position_at_cursor();
     stream.consume();
-    let text =
-        // In some cases, both StrongStart and StrongEnd tokens match, and the lexer selects StrongStart then.
-        stream.consume_text_until(&[&[TK::StrongEnd, TK::StrongStart], TC::PARAGRAPH_END].concat());
+    let text = consume_text_until_markup_end(stream, TK::StrongEnd, TK::StrongStart, "**");
     let pos_line_end = stream.position_at_eol();
     let end_token = stream.consume();
     if !matches!(end_token.kind, TK::StrongEnd | TK::StrongStart) {
@@ -133,8 +131,7 @@ pub(crate) fn parse_emphasis(stream: &mut TokenStream) -> Result<NodeRef, Diagno
 
     let pos_start = stream.position_at_cursor();
     stream.consume();
-    let text = stream
-        .consume_text_until(&[&[TK::EmphasisEnd, TK::EmphasisStart], TC::PARAGRAPH_END].concat());
+    let text = consume_text_until_markup_end(stream, TK::EmphasisEnd, TK::EmphasisStart, "*");
     let pos_line_end = stream.position_at_eol();
     let end_token = stream.consume();
     if !matches!(end_token.kind, TK::EmphasisEnd | TK::EmphasisStart) {
@@ -146,6 +143,128 @@ pub(crate) fn parse_emphasis(stream: &mut TokenStream) -> Result<NodeRef, Diagno
         ));
     }
     Ok(AstNode::new_ref(NodeClass::Emphasis).with_attr("text", text))
+}
+
+fn consume_text_until_markup_end(
+    stream: &mut TokenStream,
+    end_kind: TK,
+    start_kind: TK,
+    delimiter: &str,
+) -> String {
+    let mut stop_kinds = vec![end_kind, start_kind];
+    stop_kinds.extend_from_slice(TC::PARAGRAPH_END);
+
+    let mut text = String::new();
+    loop {
+        let kind = stream.kind_at_cursor();
+        if kind.is(&stop_kinds) {
+            break;
+        }
+
+        if kind == TK::Uri && split_uri_markup_end(stream, end_kind, delimiter) {
+            text.push_str(&stream.consume().lexeme);
+            break;
+        }
+
+        text.push_str(&stream.consume().lexeme);
+    }
+    text
+}
+
+fn split_uri_markup_end(stream: &mut TokenStream, end_kind: TK, delimiter: &str) -> bool {
+    let uri = stream.token_at_cursor().lexeme;
+    let Some(uri_prefix) = uri.strip_suffix(delimiter) else {
+        return false;
+    };
+    let Some(before_delimiter) = uri_prefix.chars().next_back() else {
+        return false;
+    };
+    let next_token = stream.token_peek_relative(1);
+    // The lexer uses its final synthetic newline as URI boundary context but does not emit it.
+    let Some(after_delimiter) = next_token
+        .lexeme
+        .chars()
+        .next()
+        .or_else(|| (next_token.kind == TK::EoF).then_some('\n'))
+    else {
+        return false;
+    };
+
+    let candidate = format!("{before_delimiter}{delimiter}{after_delimiter}");
+    if !end_kind.regex().is_match(&candidate) {
+        return false;
+    }
+
+    stream.split_suffix_at_cursor(delimiter, end_kind)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{parse_emphasis, parse_strong};
+    use crate::test_common::tokenize_with_defaults;
+    use crate::token::TokenKind as TK;
+    use rstu_ast::NodeClass;
+
+    fn stream_at_markup(input: &str, kind: TK) -> crate::token_stream::TokenStream {
+        let mut stream = tokenize_with_defaults(input);
+        while stream.kind_at_cursor() != kind {
+            assert_ne!(stream.kind_at_cursor(), TK::EoF);
+            stream.consume();
+        }
+        stream
+    }
+
+    /// GIVEN a URI token that includes a strong closing delimiter
+    /// WHEN strong markup is parsed
+    /// THEN the delimiter closes strong text and is excluded from its content
+    #[test]
+    fn strong_closes_on_uri_suffix() {
+        let mut stream = stream_at_markup("**example:**", TK::StrongStart);
+        assert_eq!(
+            stream
+                .tokens()
+                .iter()
+                .find(|token| token.kind == TK::Uri)
+                .map(|token| token.lexeme.as_str()),
+            Some("example:**")
+        );
+
+        let strong = parse_strong(&mut stream).unwrap();
+
+        assert_eq!(strong.borrow().class, NodeClass::Strong);
+        assert_eq!(
+            strong.borrow().attributes.get_str("text").as_deref(),
+            Some("example:")
+        );
+    }
+
+    /// GIVEN a URI token that includes an emphasis closing delimiter
+    /// WHEN emphasis markup is parsed
+    /// THEN the delimiter closes emphasis and is excluded from its content
+    #[test]
+    fn emphasis_closes_on_uri_suffix() {
+        let mut stream = stream_at_markup("*example:*", TK::EmphasisStart);
+
+        let emphasis = parse_emphasis(&mut stream).unwrap();
+
+        assert_eq!(emphasis.borrow().class, NodeClass::Emphasis);
+        assert_eq!(
+            emphasis.borrow().attributes.get_str("text").as_deref(),
+            Some("example:")
+        );
+    }
+
+    /// GIVEN a URI token followed by punctuation that cannot close strong markup
+    /// WHEN strong markup is parsed
+    /// THEN the asterisks remain URI text and the closing delimiter is reported missing
+    #[test]
+    fn uri_suffix_does_not_close_markup_before_invalid_boundary() {
+        let mut stream = stream_at_markup("**example:**^", TK::StrongStart);
+
+        let error = parse_strong(&mut stream).unwrap_err();
+
+        assert_eq!(error.code, crate::Code::InlineMissingClosing);
+    }
 }
 
 pub(crate) fn parse_inline_literal(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {

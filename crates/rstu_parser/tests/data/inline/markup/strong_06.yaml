@@ -2,6 +2,15 @@ class: Document
 children:
 - class: Paragraph
   children:
+  - class: Strong
+    attributes:
+      text: "Example:"
+  - class: PlainText
+    attributes:
+      text: "\n"
+- class: BlankLine
+- class: Paragraph
+  children:
   - class: PlainText
     attributes:
       text: "This "
