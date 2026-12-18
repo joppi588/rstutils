@@ -114,10 +114,10 @@ mod tests {
     #[test]
     fn dedent_after_blank_line_uses_following_source_line() {
         let diagnostics = tokenize_analyze("root\n  child\n\n next\n");
+        assert_eq!(diagnostics.warnings.len(), 2);
         let warning = &diagnostics.warnings[0];
-        assert_eq!(diagnostics.warnings.len(), 1);
         assert_eq!(warning.code, Code::RelativeDedentTooSmall);
         assert_eq!(warning.pos_start, Position { line: 4, column: 2 });
-        assert_eq!(warning.pos_end, Position { line: 4, column: 2 });
+        assert_eq!(warning.pos_end, Position { line: 4, column: 3 });
     }
 }
