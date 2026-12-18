@@ -195,7 +195,7 @@ mod tests {
             Code::RelativeIndentTooSmall,
             Position::default(),
             Position::default(),
-            &[&2, &2],
+            &[&2],
         ));
         diagnostics.set_error(Diagnostic::new(
             Code::UnexpectedIndent,

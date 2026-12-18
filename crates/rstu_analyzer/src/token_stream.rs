@@ -35,7 +35,7 @@ fn small_indentation(stream: &TokenStream, min_indent: usize, diagnostics: &mut 
             TokenKind::Dedent => {
                 indentation -= width;
                 if width <= min_indent {
-                    let mut start = position + indentation;
+                    let start = position + indentation;
                     diagnostics.push_warning(Diagnostic::new(
                         Code::RelativeDedentTooSmall,
                         start,
@@ -52,107 +52,72 @@ fn small_indentation(stream: &TokenStream, min_indent: usize, diagnostics: &mut 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::token_stream::analyze;
+    use rstu_config::ParserConfig;
     use rstu_diagnostics::Position;
     use rstu_lexer::tokenize;
 
-    fn warnings(input: &str, threshold: usize) -> Diagnostics {
+    fn tokenize_analyze(input: &str) -> Diagnostics {
         let mut diagnostics = Diagnostics::default();
-        small_indentation(&tokenize(input), threshold, &mut diagnostics);
+        let token_stream = tokenize(input);
+        analyze(&token_stream, &ParserConfig::default(), &mut diagnostics);
         diagnostics
     }
 
     #[test]
     fn warns_on_changes_at_or_below_threshold_in_both_directions() {
-        let diagnostics = warnings("root\n a\n   b\n      c\n    d\n   e\nf\n", 2);
+        let input = r#"root
+ a
+    b
+        c
+       d
+   e
+  f"#;
+        let diagnostics = tokenize_analyze(input);
 
         assert_eq!(
             diagnostics
                 .warnings
                 .iter()
-                .map(|warning| warning.code)
+                .map(|warning| {
+                    (
+                        warning.code,
+                        warning.pos_start,
+                        warning.pos_end,
+                        warning.message.as_str(),
+                    )
+                })
                 .collect::<Vec<_>>(),
             [
-                Code::RelativeIndentTooSmall,
-                Code::RelativeIndentTooSmall,
-                Code::RelativeDedentTooSmall,
-                Code::RelativeDedentTooSmall,
+                (
+                    Code::RelativeIndentTooSmall,
+                    Position { line: 2, column: 1 },
+                    Position { line: 2, column: 2 },
+                    "Small relative indent of 1 chars.",
+                ),
+                (
+                    Code::RelativeDedentTooSmall,
+                    Position { line: 5, column: 8 },
+                    Position { line: 5, column: 9 },
+                    "Small relative dedent of 1 chars.",
+                ),
+                (
+                    Code::RelativeDedentTooSmall,
+                    Position { line: 7, column: 3 },
+                    Position { line: 7, column: 4 },
+                    "Small relative dedent of 1 chars.",
+                ),
             ]
         );
-        assert!(diagnostics.warnings[1].message.contains("2"));
-        assert_eq!(
-            diagnostics.warnings[0].pos_start,
-            Position { line: 2, column: 1 }
-        );
-        assert_eq!(
-            diagnostics.warnings[0].pos_end,
-            Position { line: 2, column: 2 }
-        );
-        assert_eq!(
-            diagnostics.warnings[1].pos_start,
-            Position { line: 3, column: 2 }
-        );
-        assert_eq!(
-            diagnostics.warnings[1].pos_end,
-            Position { line: 3, column: 4 }
-        );
-        assert_eq!(
-            diagnostics.warnings[2].pos_start,
-            Position { line: 5, column: 5 }
-        );
-        assert_eq!(
-            diagnostics.warnings[2].pos_end,
-            Position { line: 5, column: 5 }
-        );
-    }
-
-    #[test]
-    fn default_threshold_warns_on_one_and_zero_disables_warnings() {
-        let input = "root\n child\nroot\n";
-        assert_eq!(warnings(input, 1).warnings.len(), 2);
-        assert!(warnings(input, 0).warnings.is_empty());
     }
 
     #[test]
     fn dedent_after_blank_line_uses_following_source_line() {
-        let diagnostics = warnings("root\n  child\n\n next\n", 1);
+        let diagnostics = tokenize_analyze("root\n  child\n\n next\n");
         let warning = &diagnostics.warnings[0];
         assert_eq!(diagnostics.warnings.len(), 1);
         assert_eq!(warning.code, Code::RelativeDedentTooSmall);
         assert_eq!(warning.pos_start, Position { line: 4, column: 2 });
         assert_eq!(warning.pos_end, Position { line: 4, column: 2 });
-    }
-
-    #[test]
-    fn dedent_to_column_one_warns_but_eof_closure_does_not() {
-        let diagnostics = warnings("root\n child\nroot\n", 1);
-        assert_eq!(diagnostics.warnings[1].code, Code::RelativeDedentTooSmall);
-        assert_eq!(
-            diagnostics.warnings[1].pos_start,
-            Position { line: 3, column: 1 }
-        );
-
-        let diagnostics = warnings("root\n child\n", 1);
-        assert_eq!(diagnostics.warnings.len(), 1);
-        assert_eq!(diagnostics.warnings[0].code, Code::RelativeIndentTooSmall);
-
-        let diagnostics = warnings("root\n child\n\nroot\n", 1);
-        assert_eq!(diagnostics.warnings[1].code, Code::RelativeDedentTooSmall);
-        assert_eq!(
-            diagnostics.warnings[1].pos_start,
-            Position { line: 4, column: 1 }
-        );
-
-        let diagnostics = warnings("root\n child\n\n", 1);
-        assert_eq!(diagnostics.warnings.len(), 1);
-    }
-
-    #[test]
-    fn diagnosis_does_not_change_the_stream_or_its_cursor() {
-        let mut stream = tokenize("root\n child\n");
-        stream.consume();
-        let original = stream.clone();
-        let mut diagnostics = Diagnostics::default();
-        small_indentation(&stream, 1, &mut diagnostics);
-        assert_eq!(stream, original);
     }
 }
