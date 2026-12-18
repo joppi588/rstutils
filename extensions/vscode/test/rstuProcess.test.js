@@ -3,7 +3,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const os = require("node:os");
 const path = require("node:path");
-const { DEFAULT_RSTU_PROCESS_CONFIG, runRstuCheck } = require("../dist/rstuProcess");
+const { runRstuCheck } = require("../dist/rstuProcess");
+const { DEFAULT_RSTU_PROCESS_CONFIG } = require("../dist/rstuConfiguration");
 const { sourceRange } = require("../dist/diagnosticBridge");
 
 async function createExecutable(t, script) {

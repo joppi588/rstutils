@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 import { Controller, DocumentSnapshot } from "./controller";
-import { DEFAULT_RSTU_PROCESS_CONFIG, runRstuCheck } from "./rstuProcess";
+import { runRstuCheck } from "./rstuProcess";
+import { readRstuProcessConfig } from "./rstuConfiguration";
 import { sourceRange } from "./diagnosticBridge";
 
 function isRst(document: vscode.TextDocument): boolean {
@@ -18,27 +19,10 @@ export function activate(context: vscode.ExtensionContext): void {
   let lastError: string | undefined;
   let activeUri: string | undefined;
   const controller = new Controller({
-    start: (text) => {
-      const settings = vscode.workspace.getConfiguration("rstu");
-      return runRstuCheck(text, {
-        executablePath: settings.get<string>(
-          "executablePath",
-          DEFAULT_RSTU_PROCESS_CONFIG.executablePath,
-        ),
-        maxStdoutLength: settings.get<number>(
-          "maxStdoutLength",
-          DEFAULT_RSTU_PROCESS_CONFIG.maxStdoutLength,
-        ),
-        maxStderrLength: settings.get<number>(
-          "maxStderrLength",
-          DEFAULT_RSTU_PROCESS_CONFIG.maxStderrLength,
-        ),
-        timeoutMs: settings.get<number>(
-          "timeoutMs",
-          DEFAULT_RSTU_PROCESS_CONFIG.timeoutMs,
-        ),
-      });
-    },
+    start: (text) => runRstuCheck(
+      text,
+      readRstuProcessConfig(vscode.workspace.getConfiguration("rstu")),
+    ),
     clear: () => collection.clear(),
     recovered: () => { lastError = undefined; },
     error: (error) => {
