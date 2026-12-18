@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 const DEFAULT_RST_DIRECTIVES: &[&str] = &["figure", "note", "image"];
-const INDENT_GRACE: usize = 1;
+const INDENT_GRACE: usize = 0;
 
 fn default_rst_directives() -> Vec<String> {
     DEFAULT_RST_DIRECTIVES

@@ -2,7 +2,8 @@
 //
 // SPDX-License-Identifier: MIT
 
-use rstu_lexer::token::TokenKind as TK;
+use rstu_diagnostics::Position;
+use rstu_lexer::token::{Token, TokenKind as TK};
 use rstu_lexer::token_stream::TokenStream;
 use std::fs;
 use std::path::Path;
@@ -160,6 +161,51 @@ fn tokenize_ok_indentation_2blanklines() {
         tokenize_with_defaults(&contents).tokens(),
         expected.tokens()
     );
+}
+
+// GIVEN Dedent following two blank lines:
+//    indented
+//
+//
+// dedented
+// WHEN Tokens are extracted
+// THEN Dedent is placed before the blank line, position points after the blank line.
+#[test]
+fn tokenize_dedent_position() {
+    let path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/indentation/dedent_blankline.rst");
+    let contents = fs::read_to_string(path).expect("failed to read test file");
+
+    let token_stream = tokenize_with_defaults(&contents);
+    let expected_stream = TokenStream::new(
+        [
+            ((0, 1), TK::BlankLine, "\n"),
+            ((1, 1), TK::Indent, "   "),
+            ((1, 4), TK::Word, "indented"),
+            ((1, 12), TK::NewLine, "\n"),
+            ((4, 1), TK::Dedent, " "),
+            ((2, 1), TK::BlankLine, "\n\n"),
+            ((4, 3), TK::Word, "dedented1"),
+            ((4, 12), TK::NewLine, "\n"),
+            ((6, 1), TK::Dedent, "  "),
+            ((5, 1), TK::BlankLine, "\n"),
+            ((6, 1), TK::Word, "dedented2"),
+            ((6, 10), TK::NewLine, "\n"),
+            ((7, 1), TK::EoF, ""),
+        ]
+        .iter()
+        .map(|(pos, kind, lexeme)| {
+            (
+                Token::new(*kind, *lexeme),
+                Position {
+                    line: pos.0,
+                    column: pos.1,
+                },
+            )
+        })
+        .collect(),
+    );
+    assert_eq!(token_stream, expected_stream);
 }
 
 #[test]
