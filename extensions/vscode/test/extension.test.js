@@ -29,7 +29,9 @@ test("publishes active-editor diagnostics and clears them after switching", { sk
       onDidChangeActiveTextEditor: event("editor"),
     },
     workspace: {
-      getConfiguration: () => ({ get: () => process.env.RSTU_BIN }),
+      getConfiguration: () => ({
+        get: (key, fallback) => key === "executablePath" ? process.env.RSTU_BIN : fallback,
+      }),
       onDidChangeTextDocument: event("change"),
       onDidCloseTextDocument: event("close"),
       onDidOpenTextDocument: event("open"),

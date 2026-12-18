@@ -1,11 +1,24 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { runRstuCheck } = require("../dist/rstuProcess");
+const fs = require("node:fs/promises");
+const os = require("node:os");
+const path = require("node:path");
+const { DEFAULT_RSTU_PROCESS_CONFIG, runRstuCheck } = require("../dist/rstuProcess");
 const { sourceRange } = require("../dist/diagnosticBridge");
 
+async function createExecutable(t, script) {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), "rstu-process-test-"));
+  t.after(() => fs.rm(directory, { recursive: true, force: true }));
+  const executable = path.join(directory, "fake-rstu");
+  await fs.writeFile(executable, `#!/bin/sh\n${script}\n`);
+  await fs.chmod(executable, 0o755);
+  return executable;
+}
+
 test("real parser bridge preserves diagnostics and maps unsaved Unicode text", { skip: !process.env.RSTU_BIN }, async () => {
+  const config = { ...DEFAULT_RSTU_PROCESS_CONFIG, executablePath: process.env.RSTU_BIN };
   const text = "😀\t`unclosed";
-  const diagnostics = await runRstuCheck(process.env.RSTU_BIN, text).result;
+  const diagnostics = await runRstuCheck(text, config).result;
   const error = diagnostics.find((diagnostic) => diagnostic.code === "E006");
   assert.equal(error.severity, "error");
   assert.deepEqual(sourceRange(
@@ -15,12 +28,53 @@ test("real parser bridge preserves diagnostics and maps unsaved Unicode text", {
   ), {
     start: { line: 0, character: 3 }, end: { line: 0, character: 12 },
   });
-  const warnings = await runRstuCheck(process.env.RSTU_BIN, "paragraph\n `unclosed").result;
+  const warnings = await runRstuCheck("paragraph\n `unclosed", config).result;
   assert.ok(warnings.some((diagnostic) => diagnostic.severity === "warning"));
   assert.ok(warnings.some((diagnostic) => diagnostic.severity === "error"));
-  assert.deepEqual(await runRstuCheck(process.env.RSTU_BIN, "Hello\n").result, []);
+  assert.deepEqual(await runRstuCheck("Hello\n", config).result, []);
 });
 
 test("missing executable is an operational failure", async () => {
-  await assert.rejects(runRstuCheck("/nonexistent/rstu-executable", "text").result);
+  const config = {
+    ...DEFAULT_RSTU_PROCESS_CONFIG,
+    executablePath: "/nonexistent/rstu-executable",
+  };
+  await assert.rejects(runRstuCheck("text", config).result);
+});
+
+test("enforces configured stdout and stderr byte limits", { skip: process.platform === "win32" }, async (t) => {
+  const stdoutExecutable = await createExecutable(t, "cat >/dev/null; printf '12345'");
+  const stdoutConfig = {
+    ...DEFAULT_RSTU_PROCESS_CONFIG,
+    executablePath: stdoutExecutable,
+    maxStdoutLength: 4,
+    timeoutMs: 1000,
+  };
+  await assert.rejects(
+    runRstuCheck("", stdoutConfig).result,
+    /rstu output exceeded 4 bytes/,
+  );
+  const stderrExecutable = await createExecutable(t, "cat >/dev/null; printf '12345' >&2");
+  const stderrConfig = {
+    ...DEFAULT_RSTU_PROCESS_CONFIG,
+    executablePath: stderrExecutable,
+    maxStderrLength: 4,
+    timeoutMs: 1000,
+  };
+  await assert.rejects(
+    runRstuCheck("", stderrConfig).result,
+    /rstu error output exceeded 4 bytes/,
+  );
+});
+
+test("enforces the configured process timeout", { skip: process.platform === "win32" }, async (t) => {
+  const executable = await createExecutable(t, "exec sleep 2");
+  await assert.rejects(
+    runRstuCheck("", {
+      ...DEFAULT_RSTU_PROCESS_CONFIG,
+      executablePath: executable,
+      timeoutMs: 50,
+    }).result,
+    /rstu check timed out after 50 ms/,
+  );
 });

@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import { Controller, DocumentSnapshot } from "./controller";
-import { runRstuCheck } from "./rstuProcess";
+import { DEFAULT_RSTU_PROCESS_CONFIG, runRstuCheck } from "./rstuProcess";
 import { sourceRange } from "./diagnosticBridge";
 
 function isRst(document: vscode.TextDocument): boolean {
@@ -18,10 +18,27 @@ export function activate(context: vscode.ExtensionContext): void {
   let lastError: string | undefined;
   let activeUri: string | undefined;
   const controller = new Controller({
-    start: (text) => runRstuCheck(
-      vscode.workspace.getConfiguration("rstu").get<string>("executablePath", "rstu"),
-      text,
-    ),
+    start: (text) => {
+      const settings = vscode.workspace.getConfiguration("rstu");
+      return runRstuCheck(text, {
+        executablePath: settings.get<string>(
+          "executablePath",
+          DEFAULT_RSTU_PROCESS_CONFIG.executablePath,
+        ),
+        maxStdoutLength: settings.get<number>(
+          "maxStdoutLength",
+          DEFAULT_RSTU_PROCESS_CONFIG.maxStdoutLength,
+        ),
+        maxStderrLength: settings.get<number>(
+          "maxStderrLength",
+          DEFAULT_RSTU_PROCESS_CONFIG.maxStderrLength,
+        ),
+        timeoutMs: settings.get<number>(
+          "timeoutMs",
+          DEFAULT_RSTU_PROCESS_CONFIG.timeoutMs,
+        ),
+      });
+    },
     clear: () => collection.clear(),
     recovered: () => { lastError = undefined; },
     error: (error) => {
@@ -86,7 +103,7 @@ export function activate(context: vscode.ExtensionContext): void {
       }
     }),
     vscode.workspace.onDidChangeConfiguration((event) => {
-      if (event.affectsConfiguration("rstu.executablePath")) activateEditor();
+      if (event.affectsConfiguration("rstu")) activateEditor();
     }),
   );
   activateEditor();

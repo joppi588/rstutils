@@ -6,8 +6,31 @@ export interface RstuCheck {
   cancel(): void;
 }
 
-export function runRstuCheck(executable: string, text: string): RstuCheck {
-  const child = spawn(executable, ["check", "-", "--output", "json"], {
+export interface RstuProcessConfig {
+  executablePath: string;
+  maxStdoutLength: number;
+  maxStderrLength: number;
+  timeoutMs: number;
+}
+
+export const DEFAULT_RSTU_PROCESS_CONFIG: RstuProcessConfig = {
+  executablePath: "rstu",
+  maxStdoutLength: 8 * 1024 * 1024,
+  maxStderrLength: 1024 * 1024,
+  timeoutMs: 10_000,
+};
+
+export function runRstuCheck(
+  text: string,
+  config: RstuProcessConfig = DEFAULT_RSTU_PROCESS_CONFIG,
+): RstuCheck {
+  if (typeof config.executablePath !== "string" || config.executablePath.length === 0 ||
+    !Number.isSafeInteger(config.maxStdoutLength) || config.maxStdoutLength < 0 ||
+    !Number.isSafeInteger(config.maxStderrLength) || config.maxStderrLength < 0 ||
+    !Number.isSafeInteger(config.timeoutMs) || config.timeoutMs <= 0) {
+    throw new Error("Invalid rstu process configuration");
+  }
+  const child = spawn(config.executablePath, ["check", "-", "--output", "json"], {
     shell: false,
     stdio: ["pipe", "pipe", "pipe"],
   });
@@ -15,25 +38,34 @@ export function runRstuCheck(executable: string, text: string): RstuCheck {
     let stdout = "";
     let stderr = "";
     let failure: Error | undefined;
+    let stdoutLength = 0;
+    let stderrLength = 0;
+    const timeout = setTimeout(() => {
+      failure ??= new Error(`rstu check timed out after ${config.timeoutMs} ms`);
+      child.kill();
+    }, config.timeoutMs);
     child.stdout.setEncoding("utf8");
     child.stderr.setEncoding("utf8");
     child.stdout.on("data", (chunk: string) => {
       stdout += chunk;
-      if (stdout.length > 8 * 1024 * 1024) {
-        failure = new Error("rstu output exceeded 8 MiB");
+      stdoutLength += Buffer.byteLength(chunk, "utf8");
+      if (stdoutLength > config.maxStdoutLength && !failure) {
+        failure = new Error(`rstu output exceeded ${config.maxStdoutLength} bytes`);
         child.kill();
       }
     });
     child.stderr.on("data", (chunk: string) => {
       stderr += chunk;
-      if (stderr.length > 1024 * 1024) {
-        failure = new Error("rstu error output exceeded 1 MiB");
+      stderrLength += Buffer.byteLength(chunk, "utf8");
+      if (stderrLength > config.maxStderrLength && !failure) {
+        failure = new Error(`rstu error output exceeded ${config.maxStderrLength} bytes`);
         child.kill();
       }
     });
     child.on("error", (error) => { failure = error; });
     child.stdin.on("error", (error) => { failure ??= error; });
     child.on("close", (code, signal) => {
+      clearTimeout(timeout);
       if (failure) {
         reject(failure);
       } else if (code !== 0 && code !== 1) {
