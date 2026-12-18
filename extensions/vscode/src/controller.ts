@@ -1,4 +1,4 @@
-import { Check } from "./process";
+import { RstuCheck } from "./rstuProcess";
 import { ParserDiagnostic } from "./diagnosticBridge";
 
 export interface DocumentSnapshot {
@@ -8,7 +8,7 @@ export interface DocumentSnapshot {
 }
 
 export interface CheckHost {
-  start(text: string): Check;
+  start(text: string): RstuCheck;
   publish(document: DocumentSnapshot, diagnostics: ParserDiagnostic[]): void;
   clear(): void;
   error(error: unknown): void;
@@ -18,7 +18,7 @@ export interface CheckHost {
 export class Controller {
   private active: DocumentSnapshot | undefined;
   private timer: ReturnType<typeof setTimeout> | undefined;
-  private running: Check | undefined;
+  private running: RstuCheck | undefined;
   private generation = 0;
 
   constructor(private readonly host: CheckHost) {}

@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import { Controller, DocumentSnapshot } from "./controller";
-import { runCheck } from "./process";
+import { runRstuCheck } from "./rstuProcess";
 import { sourceRange } from "./diagnosticBridge";
 
 function isRst(document: vscode.TextDocument): boolean {
@@ -18,7 +18,7 @@ export function activate(context: vscode.ExtensionContext): void {
   let lastError: string | undefined;
   let activeUri: string | undefined;
   const controller = new Controller({
-    start: (text) => runCheck(
+    start: (text) => runRstuCheck(
       vscode.workspace.getConfiguration("rstu").get<string>("executablePath", "rstu"),
       text,
     ),

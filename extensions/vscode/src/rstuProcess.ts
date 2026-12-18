@@ -1,12 +1,12 @@
 import { spawn } from "node:child_process";
 import { parseResponse, ParserDiagnostic } from "./diagnosticBridge";
 
-export interface Check {
+export interface RstuCheck {
   result: Promise<ParserDiagnostic[]>;
   cancel(): void;
 }
 
-export function runCheck(executable: string, text: string): Check {
+export function runRstuCheck(executable: string, text: string): RstuCheck {
   const child = spawn(executable, ["check", "-", "--output", "json"], {
     shell: false,
     stdio: ["pipe", "pipe", "pipe"],
