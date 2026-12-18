@@ -1,0 +1,13 @@
+[package]
+name = "rstu_analyzer"
+version.workspace = true
+description = "Analysis and linting tools for rstu."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+rstu_config.workspace = true
+rstu_diagnostics.workspace = true
+rstu_lexer.workspace = true

@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 const DEFAULT_RST_DIRECTIVES: &[&str] = &["figure", "note", "image"];
-const INDENT_GRACE: usize = 0;
+const MIN_INDENT: usize = 1;
 
 fn default_rst_directives() -> Vec<String> {
     DEFAULT_RST_DIRECTIVES
@@ -12,19 +12,20 @@ fn default_rst_directives() -> Vec<String> {
         .collect()
 }
 
-/// Configuration for the few places where parsing depends on user settings (currently directives only).
+/// Configuration for parsing and diagnostics.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParserConfig {
     /// Names of directives whose body is parsed as rst.
     pub rst_directives: Vec<String>,
-    pub indent_grace: usize,
+    /// Warn if indentation changes less than min_indent
+    pub min_indent: usize,
 }
 
 impl Default for ParserConfig {
     fn default() -> Self {
         Self {
             rst_directives: default_rst_directives(),
-            indent_grace: INDENT_GRACE,
+            min_indent: MIN_INDENT,
         }
     }
 }
@@ -54,12 +55,12 @@ mod tests {
     fn custom_config_uses_provided_directives() {
         let config = ParserConfig {
             rst_directives: vec!["custom".to_string(), "directive".to_string()],
-            indent_grace: 5,
+            min_indent: 5,
         };
         assert!(config.is_rst_directive("custom"));
         assert!(config.is_rst_directive("directive"));
         assert!(!config.is_rst_directive("figure"));
-        assert_eq!(config.indent_grace, 5);
+        assert_eq!(config.min_indent, 5);
     }
 
     #[test]

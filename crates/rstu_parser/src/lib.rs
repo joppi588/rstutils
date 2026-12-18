@@ -15,9 +15,6 @@ mod preprocess;
 #[cfg(test)]
 #[path = "../tests/common/mod.rs"]
 pub mod test_common;
-use std::cell::RefCell;
-use std::rc::Rc;
-
 use parsers::block_quote::parse_block_quote;
 use parsers::comments::parse_comment;
 use parsers::definition_list::parse_definition_list;
@@ -42,11 +39,13 @@ pub use rstu_config::{Config, ParserConfig};
 pub use rstu_diagnostics::{Code, Diagnostic, Diagnostics, Position};
 
 use crate::preprocess::normalize_source;
+use rstu_analyzer;
 use rstu_diagnostics::UnexpectedTokenContext;
 use rstu_lexer::token::{TokenCategory as TC, TokenKind as TK};
+use rstu_lexer::token_stream::TokenStream;
 use rstu_lexer::tokenize;
-use token_stream::TokenStream;
-
+use std::cell::RefCell;
+use std::rc::Rc;
 pub struct ParseOutput {
     /// The complete AST on success; absent after a fatal parse error.
     pub ast: Option<NodeRef>,
@@ -63,7 +62,9 @@ pub fn parse_with_defaults(input: &str) -> ParseOutput {
 pub fn parse(input: &str, config: &ParserConfig) -> ParseOutput {
     let input = normalize_source(input);
     let mut diagnostics = Diagnostics::default();
-    let mut stream = tokenize(&input, config, &mut diagnostics);
+    let mut stream = tokenize(&input);
+    rstu_analyzer::token_stream::analyze(&stream, config, &mut diagnostics);
+
     let doc = AstNode::new_ref(NodeClass::Document);
 
     if let Err(error) = parse_body_element(&mut stream, &doc.clone(), config) {
@@ -300,12 +301,12 @@ mod tests {
     }
 
     #[test]
-    fn parse_failure_preserves_earlier_lexer_warnings() {
+    fn parse_failure_preserves_earlier_indentation_warnings() {
         let config = ParserConfig {
-            indent_grace: 1,
+            min_indent: 1,
             ..ParserConfig::default()
         };
-        let output = parse("paragraph\n `unclosed", &config);
+        let output = parse("term\n `unclosed", &config);
 
         assert!(output.ast.is_none());
         assert_eq!(
@@ -314,7 +315,7 @@ mod tests {
         );
         assert_eq!(
             output.diagnostics.warnings[0].code,
-            Code::RelativeIndentIgnored
+            Code::RelativeIndentTooSmall
         );
     }
 }

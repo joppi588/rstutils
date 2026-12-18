@@ -5,10 +5,10 @@
 use rstu_diagnostics::Position;
 use rstu_lexer::token::{Token, TokenKind as TK};
 use rstu_lexer::token_stream::TokenStream;
+use rstu_lexer::tokenize;
 use std::fs;
 use std::path::Path;
 
-use rstu_lexer::tokenize_with_defaults;
 #[test]
 fn tokenize_ok_mixed_lorem_ipsum_file() {
     let path =
@@ -87,10 +87,7 @@ fn tokenize_ok_mixed_lorem_ipsum_file() {
         (TK::EoF, ""),
     ]);
 
-    assert_eq!(
-        tokenize_with_defaults(&contents).tokens(),
-        expected.tokens()
-    );
+    assert_eq!(tokenize(&contents).tokens(), expected.tokens());
 }
 
 #[test]
@@ -127,10 +124,7 @@ fn tokenize_ok_indentation() {
         (TK::EoF, ""),
     ]);
 
-    assert_eq!(
-        tokenize_with_defaults(&contents).tokens(),
-        expected.tokens()
-    );
+    assert_eq!(tokenize(&contents).tokens(), expected.tokens());
 }
 
 #[test]
@@ -157,10 +151,7 @@ fn tokenize_ok_indentation_2blanklines() {
         (TK::EoF, ""),
     ]);
 
-    assert_eq!(
-        tokenize_with_defaults(&contents).tokens(),
-        expected.tokens()
-    );
+    assert_eq!(tokenize(&contents).tokens(), expected.tokens());
 }
 
 // GIVEN Dedent following two blank lines:
@@ -176,7 +167,7 @@ fn tokenize_dedent_position() {
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/indentation/dedent_blankline.rst");
     let contents = fs::read_to_string(path).expect("failed to read test file");
 
-    let token_stream = tokenize_with_defaults(&contents);
+    let token_stream = tokenize(&contents);
     let expected_stream = TokenStream::new(
         [
             ((0, 1), TK::BlankLine, "\n"),
@@ -223,7 +214,7 @@ fn tokenize_punctuation_bullet_list() {
         (TK::EoF, ""),
     ]);
 
-    assert_eq!(tokenize_with_defaults(contents).tokens(), expected.tokens());
+    assert_eq!(tokenize(contents).tokens(), expected.tokens());
 }
 
 #[test]
@@ -247,5 +238,5 @@ fn tokenize_block_quote_attribution_marker() {
         (TK::EoF, ""),
     ]);
 
-    assert_eq!(tokenize_with_defaults(contents).tokens(), expected.tokens());
+    assert_eq!(tokenize(contents).tokens(), expected.tokens());
 }

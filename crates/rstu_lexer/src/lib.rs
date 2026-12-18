@@ -2,9 +2,6 @@
 //
 // SPDX-License-Identifier: MIT
 
-use rstu_config::ParserConfig;
-use rstu_diagnostics::{Code, Diagnostic, Diagnostics};
-
 use crate::token::{Token, TokenCategory as TC, TokenKind as TK};
 use crate::token_stream::{Position, TokenStream};
 macro_rules! space {
@@ -15,7 +12,7 @@ macro_rules! space {
 
 pub mod token;
 pub mod token_stream;
-pub fn tokenize(input: &str, config: &ParserConfig, diagnostics: &mut Diagnostics) -> TokenStream {
+pub fn tokenize(input: &str) -> TokenStream {
     let input = format!("\n\n{input}\n"); // leading blank line
     let mut tokens = TokenStream::new(Vec::new());
     let mut last_token_kind = TK::BlankLine;
@@ -45,10 +42,10 @@ pub fn tokenize(input: &str, config: &ParserConfig, diagnostics: &mut Diagnostic
             (TK::Indent, _) => {
                 let new_indent = lexeme.len();
 
-                if new_indent > current_indent + config.indent_grace {
+                if new_indent > current_indent {
                     let indent_token = Token::indent(new_indent - current_indent);
                     tokens.push(indent_token, position);
-                } else if new_indent + config.indent_grace < current_indent {
+                } else if new_indent < current_indent {
                     let dedent_token = Token::dedent(current_indent - new_indent);
                     if last_token_kind == TK::BlankLine {
                         tokens.insert_at_w_position(tokens.len() - 1, dedent_token, position);
@@ -56,29 +53,11 @@ pub fn tokenize(input: &str, config: &ParserConfig, diagnostics: &mut Diagnostic
                         tokens.push(dedent_token, position);
                     }
                 }
-                if config.indent_grace > 0 && new_indent == current_indent + config.indent_grace {
-                    diagnostics.push_warning(Diagnostic::new(
-                        Code::RelativeIndentIgnored,
-                        position,
-                        position + lexeme.chars().count(),
-                        &[&config.indent_grace],
-                    ));
-                } else if config.indent_grace > 0
-                    && new_indent + config.indent_grace == current_indent
-                {
-                    diagnostics.push_warning(Diagnostic::new(
-                        Code::RelativeDedentIgnored,
-                        position,
-                        position + lexeme.chars().count(),
-                        &[&config.indent_grace],
-                    ));
-                } else {
-                    current_indent = new_indent;
-                };
+                current_indent = new_indent;
             }
             (_, TK::NewLine) => {
                 // Not indented
-                if current_indent > config.indent_grace {
+                if current_indent > 0 {
                     let dedent_token = Token::dedent(current_indent);
                     tokens.push(dedent_token, position);
                 }
@@ -87,7 +66,7 @@ pub fn tokenize(input: &str, config: &ParserConfig, diagnostics: &mut Diagnostic
             }
             (_, TK::BlankLine) => {
                 // Not indented, insert dedent before blankline
-                if current_indent > config.indent_grace {
+                if current_indent > 0 {
                     let dedent_token = Token::dedent(current_indent);
                     tokens.insert_at_w_position(tokens.len() - 1, dedent_token, position);
                 }
@@ -109,46 +88,10 @@ pub fn tokenize(input: &str, config: &ParserConfig, diagnostics: &mut Diagnostic
     tokens
 }
 
-pub fn tokenize_with_defaults(input: &str) -> TokenStream {
-    tokenize(
-        input,
-        &ParserConfig::default(),
-        &mut rstu_diagnostics::Diagnostics::default(),
-    )
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::token_stream::TokenStream;
-
-    #[test]
-    fn tokenize_collects_relative_indent_and_dedent_warnings() {
-        let config = ParserConfig {
-            indent_grace: 1,
-            ..ParserConfig::default()
-        };
-        let mut diagnostics = Diagnostics::default();
-
-        tokenize(
-            "line\n nested\n   indented\n  dedented\n",
-            &config,
-            &mut diagnostics,
-        );
-
-        assert_eq!(
-            diagnostics
-                .warnings
-                .iter()
-                .map(|warning| warning.code)
-                .collect::<Vec<_>>(),
-            [Code::RelativeIndentIgnored, Code::RelativeDedentIgnored]
-        );
-        assert!(diagnostics
-            .warnings
-            .iter()
-            .all(|warning| warning.message.contains('1')));
-    }
 
     #[test]
     fn tokenize_spaces_words() {
@@ -162,7 +105,7 @@ mod tests {
             (TK::EoF, ""),
         ]);
 
-        assert_eq!(tokenize_with_defaults(input).tokens(), expected.tokens());
+        assert_eq!(tokenize(input).tokens(), expected.tokens());
     }
 
     #[test]
@@ -182,7 +125,7 @@ mod tests {
             (TK::EoF, ""),
         ]);
 
-        assert_eq!(tokenize_with_defaults(input).tokens(), expected.tokens());
+        assert_eq!(tokenize(input).tokens(), expected.tokens());
     }
 
     #[test]
@@ -197,12 +140,12 @@ mod tests {
             (TK::EoF, ""),
         ]);
 
-        assert_eq!(tokenize_with_defaults(input).tokens(), expected.tokens());
+        assert_eq!(tokenize(input).tokens(), expected.tokens());
     }
 
     #[test]
     fn tokenize_grid_table_boundaries() {
-        let tokens = tokenize_with_defaults("+---+---+\n| a | b |\n+===+===+\n");
+        let tokens = tokenize("+---+---+\n| a | b |\n+===+===+\n");
         let boundary_kinds = tokens
             .tokens()
             .iter()
@@ -251,7 +194,7 @@ mod tests {
             (TK::EoF, ""),
         ]);
 
-        assert_eq!(tokenize_with_defaults(input).tokens(), expected.tokens());
+        assert_eq!(tokenize(input).tokens(), expected.tokens());
     }
 
     #[test]
@@ -270,11 +213,11 @@ mod tests {
             (TK::EoF, ""),
         ]);
 
-        assert_eq!(tokenize_with_defaults(input).tokens(), expected.tokens());
+        assert_eq!(tokenize(input).tokens(), expected.tokens());
     }
 
     fn located(input: &str) -> Vec<(TK, usize, usize)> {
-        let stream = tokenize_with_defaults(input);
+        let stream = tokenize(input);
         stream
             .tokens()
             .iter()

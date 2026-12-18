@@ -67,6 +67,6 @@ diagnostic_catalog! {
     error TargetHyperlinkMalformed = "E022" [] => "Malformed hyperlink target.",
     error UnexpectedIndent = "E023" [] => "Unexpected indentation",
     error UnexpectedToken = "E024" [context, expected, found] => "({context}) Expected {expected}, found {found}",
-    warning RelativeIndentIgnored = "W001" [amount] => "Ignoring relative indent of {amount}",
-    warning RelativeDedentIgnored = "W002" [amount] => "Ignoring relative dedent of {amount}",
+    warning RelativeIndentTooSmall = "W001" [amount] => "Small relative indent of {amount} chars.",
+    warning RelativeDedentTooSmall = "W002" [amount] => "Small relative dedent of {amount} chars.",
 }
