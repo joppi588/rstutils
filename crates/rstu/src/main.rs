@@ -43,6 +43,7 @@ enum Commands {
 enum OutputFormat {
     JSON,
     YAML,
+    RST
 }
 
 #[derive(Clone, Debug, ValueEnum)]
@@ -184,6 +185,12 @@ fn main() {
                     eprintln!("error: failed to serialize {file}: {error}");
                     std::process::exit(1);
                 }),
+                        OutputFormat::RST => {
+                            rstu_ast::AstNode::to_rst(&document).unwrap_or_else(|error| {
+                                eprintln!("error: failed to serialize {file}: {error}");
+                                std::process::exit(1);
+                            })
+                        }
             };
             print!("{serialized}");
         }
