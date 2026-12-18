@@ -5,48 +5,50 @@ const { parseResponse, sourceRange } = require("../dist/protocol");
 test("validates diagnostic shape and exit status", () => {
   const warning = {
     severity: "warning", code: "W001", message: "Warning",
-    start_line: 1, start_column: 1, end_line: 1, end_column: 2,
+    pos_start: { line: 1, column: 1 },
+    pos_end: { line: 1, column: 2 },
   };
   const error = {
     severity: "error", code: "E006", message: "Error",
-    start_line: 2, start_column: 4, end_line: 2, end_column: 8,
+    pos_start: { line: 2, column: 4 },
+    pos_end: { line: 2, column: 8 },
   };
   assert.deepEqual(parseResponse(JSON.stringify({ diagnostics: [warning, error] }), 1), [warning, error]);
   assert.throws(() => parseResponse(JSON.stringify({ diagnostics: [error] }), 0), /exit status/);
   assert.throws(() => parseResponse('{"diagnostics":[{"severity":"error"}]}', 1), /malformed/);
   assert.throws(() => parseResponse(JSON.stringify({
-    diagnostics: [{ ...error, end_column: "8" }],
+    diagnostics: [{ ...error, pos_end: { line: 2, column: "8" } }],
   }), 1), /malformed/);
   assert.throws(() => parseResponse("not json", 0));
 });
 
 test("maps start and end positions to UTF-16 ranges, including tabs and surrogate pairs", () => {
   const text = "😀\t`x";
-  assert.deepEqual(sourceRange(text, 1, 1, 1, 2), {
+  assert.deepEqual(sourceRange(text, { line: 1, column: 1 }, { line: 1, column: 2 }), {
     start: { line: 0, character: 0 }, end: { line: 0, character: 2 },
   });
-  assert.deepEqual(sourceRange(text, 1, 5, 1, 9), {
+  assert.deepEqual(sourceRange(text, { line: 1, column: 5 }, { line: 1, column: 9 }), {
     start: { line: 0, character: 2 }, end: { line: 0, character: 3 },
   });
-  assert.deepEqual(sourceRange(text, 1, 9, 1, 10), {
+  assert.deepEqual(sourceRange(text, { line: 1, column: 9 }, { line: 1, column: 10 }), {
     start: { line: 0, character: 3 }, end: { line: 0, character: 4 },
   });
-  assert.deepEqual(sourceRange("one\ntwo", 1, 2, 2, 2), {
+  assert.deepEqual(sourceRange("one\ntwo", { line: 1, column: 2 }, { line: 2, column: 2 }), {
     start: { line: 0, character: 1 }, end: { line: 1, character: 1 },
   });
 });
 
 test("maps synthetic lines, EOF, CRLF and trimmed trailing whitespace", () => {
-  assert.deepEqual(sourceRange("a \t\r\nlast", 1, 2, 1, 4), {
+  assert.deepEqual(sourceRange("a \t\r\nlast", { line: 1, column: 2 }, { line: 1, column: 4 }), {
     start: { line: 0, character: 1 }, end: { line: 0, character: 1 },
   });
-  assert.deepEqual(sourceRange("a \t\r\nlast", 2, 1, 2, 2), {
+  assert.deepEqual(sourceRange("a \t\r\nlast", { line: 2, column: 1 }, { line: 2, column: 2 }), {
     start: { line: 1, character: 0 }, end: { line: 1, character: 1 },
   });
-  assert.deepEqual(sourceRange("last", 2, 1, 2, 1), {
+  assert.deepEqual(sourceRange("last", { line: 2, column: 1 }, { line: 2, column: 1 }), {
     start: { line: 0, character: 4 }, end: { line: 0, character: 4 },
   });
-  assert.deepEqual(sourceRange("", 0, 1, 0, 1), {
+  assert.deepEqual(sourceRange("", { line: 0, column: 1 }, { line: 0, column: 1 }), {
     start: { line: 0, character: 0 }, end: { line: 0, character: 0 },
   });
 });

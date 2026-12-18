@@ -1,11 +1,14 @@
+export interface ParserPosition {
+  line: number;
+  column: number;
+}
+
 export interface ParserDiagnostic {
   severity: "warning" | "error";
   code: string;
   message: string;
-  start_line: number;
-  start_column: number;
-  end_line: number;
-  end_column: number;
+  pos_start: ParserPosition;
+  pos_end: ParserPosition;
 }
 
 export interface SourceRange {
@@ -21,24 +24,26 @@ export function parseResponse(output: string, exitCode: number): ParserDiagnosti
   }
   const diagnostics: ParserDiagnostic[] = [];
   for (const item of parsed.diagnostics) {
+    const positionIsValid = (position: unknown): position is ParserPosition =>
+      typeof position === "object" && position !== null &&
+      "line" in position && "column" in position &&
+      typeof position.line === "number" &&
+      Number.isSafeInteger(position.line) && position.line >= 0 &&
+      typeof position.column === "number" &&
+      Number.isSafeInteger(position.column) && position.column >= 1;
     if (typeof item !== "object" || item === null ||
       (item.severity !== "error" && item.severity !== "warning") ||
       typeof item.code !== "string" || item.code.length === 0 ||
       typeof item.message !== "string" ||
-      !Number.isSafeInteger(item.start_line) || item.start_line < 0 ||
-      !Number.isSafeInteger(item.start_column) || item.start_column < 1 ||
-      !Number.isSafeInteger(item.end_line) || item.end_line < 0 ||
-      !Number.isSafeInteger(item.end_column) || item.end_column < 1) {
+      !positionIsValid(item.pos_start) || !positionIsValid(item.pos_end)) {
       throw new Error("Invalid rstu JSON response: malformed diagnostic");
     }
     diagnostics.push({
       severity: item.severity,
       code: item.code,
       message: item.message,
-      start_line: item.start_line,
-      start_column: item.start_column,
-      end_line: item.end_line,
-      end_column: item.end_column,
+      pos_start: item.pos_start,
+      pos_end: item.pos_end,
     });
   }
   if ((exitCode === 1) !== diagnostics.some((diagnostic) => diagnostic.severity === "error")) {
@@ -49,10 +54,8 @@ export function parseResponse(output: string, exitCode: number): ParserDiagnosti
 
 export function sourceRange(
   text: string,
-  startLine: number,
-  startColumn: number,
-  endLine: number,
-  endColumn: number,
+  posStart: ParserPosition,
+  posEnd: ParserPosition,
 ): SourceRange {
   const lines = text.split("\n");
   const positionAt = (line: number, column: number, isEnd: boolean) => {
@@ -83,7 +86,7 @@ export function sourceRange(
     return { line: row, character: offset };
   };
   return {
-    start: positionAt(startLine, startColumn, false),
-    end: positionAt(endLine, endColumn, true),
+    start: positionAt(posStart.line, posStart.column, false),
+    end: positionAt(posEnd.line, posEnd.column, true),
   };
 }
