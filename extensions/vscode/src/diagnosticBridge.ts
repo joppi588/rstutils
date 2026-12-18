@@ -36,7 +36,9 @@ export function parseResponse(output: string, exitCode: number): ParserDiagnosti
       typeof item.code !== "string" || item.code.length === 0 ||
       typeof item.message !== "string" ||
       !positionIsValid(item.pos_start) || !positionIsValid(item.pos_end)) {
-      throw new Error("Invalid rstu JSON response: malformed diagnostic");
+      throw new Error(
+        `Invalid rstu JSON response: malformed diagnostic: ${JSON.stringify(item)}`,
+      );
     }
     diagnostics.push({
       severity: item.severity,

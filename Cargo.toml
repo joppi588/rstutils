@@ -3,16 +3,16 @@ members = ["crates/*"]
 resolver = "2"
 
 [workspace.package]
-version = "0.0.23"
+version = "0.0.24"
 edition = "2024"
 rust-version = "1.97"
 license = "MIT"
 repository = "https://github.com/joppi588/rstutils"
 
 [workspace.dependencies]
-rstu_analyzer = { version = "0.0.23", path = "crates/rstu_analyzer" }
-rstu_ast = { version = "0.0.23", path = "crates/rstu_ast" }
-rstu_config = { version = "0.0.23", path = "crates/rstu_config" }
-rstu_diagnostics = { version = "0.0.23", path = "crates/rstu_diagnostics" }
-rstu_parser = { version = "0.0.23", path = "crates/rstu_parser" }
-rstu_lexer = { version = "0.0.23", path = "crates/rstu_lexer" }
+rstu_analyzer = { version = "0.0.24", path = "crates/rstu_analyzer" }
+rstu_ast = { version = "0.0.24", path = "crates/rstu_ast" }
+rstu_config = { version = "0.0.24", path = "crates/rstu_config" }
+rstu_diagnostics = { version = "0.0.24", path = "crates/rstu_diagnostics" }
+rstu_parser = { version = "0.0.24", path = "crates/rstu_parser" }
+rstu_lexer = { version = "0.0.24", path = "crates/rstu_lexer" }
