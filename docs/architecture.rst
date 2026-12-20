@@ -60,7 +60,7 @@ The tokenizer and parser share information, e.g. the knowledge that a bullet lis
 **Ambiguous tokenization:**
 
 Token might change their meanings depending on the context.
-For example, in ``**example:**``, the URI matcher can include the final ``**``, even though it closes strong markup.
+For example, in ``**ftp://**``, the URI matcher can include the final ``**``, even though it closes strong markup.
 
 Option 1: Shrink the context captured by the token and shift processing to the parser.
 
@@ -73,6 +73,8 @@ This keeps the lexer stateless and limits the special handling to the parser con
 The parser then can modify the `token stream`_ accordingly.
 
 Option 4: Preserve competing tokenization paths.
+
+Option 5: Accept the limitation. In the above example, hyperlinks in strong format are simply not accepted.
 
 Token stream
 ~~~~~~~~~~~~~~~

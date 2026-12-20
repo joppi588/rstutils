@@ -1,4 +1,4 @@
-**Example:**
+Markup strong **Example:**
 
 This **works**.
 This **works?** Yes!

@@ -1,0 +1,22 @@
+<document source="test data">
+    <paragraph>
+        Markup strong
+        <strong>
+            Example:
+    <paragraph>
+        This
+        <strong>
+            works
+        .
+        This
+        <strong>
+            works?
+         Yes!
+        This
+        <strong>
+            works as well
+        ? Yes!
+        This
+        <strong>
+            works as well.
+        ? Should.
