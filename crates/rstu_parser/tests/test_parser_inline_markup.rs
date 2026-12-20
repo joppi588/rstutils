@@ -31,8 +31,10 @@ fn ok_inline_markup(#[case] test_case: &str) {
 }
 
 #[rstest]
-#[case::e03("emphasis_03", PE::RoleReferenceMismatch)]
-#[case::e03("emphasis_04", PE::RoleReferenceMismatch)]
+#[case::e03("emphasis_03", PE::InlineMissingClosing)]
+#[case::e03("emphasis_04", PE::InlineMissingClosing)]
+#[case::s03("strong_03", PE::InlineMissingClosing)]
+#[case::s05("strong_05", PE::InlineMissingClosing)]
 fn err_inline_markup(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("inline/reference", test_case, expected_error);
 }
@@ -60,7 +62,3 @@ fn ok_literal(#[case] test_case: &str) {
 fn err_literal(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("inline/markup", test_case, expected_error);
 }
-
-// TODO: Err cases
-// #[case::strong("strong_03")]
-// #[case::strong("strong_05")]
