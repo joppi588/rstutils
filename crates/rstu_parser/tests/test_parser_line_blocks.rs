@@ -33,7 +33,7 @@ fn ok_line_block(#[case] test_case: &str) {
 #[rstest]
 #[case::l05("line_block_05", PE::UnexpectedToken)]
 #[case::l13("line_block_13", PE::UnexpectedToken)]
-#[case::l14("line_block_14", PE::InlineMissingClosing)]
+#[case::l14("line_block_14", PE::EmphasisMissingClosing)]
 fn err_line_block(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("line_blocks", test_case, expected_error);
 }
