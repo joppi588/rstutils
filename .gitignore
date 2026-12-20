@@ -1,5 +1,6 @@
 .reuse
 docutils
+.venv
 
 # Added by cargo
 target
