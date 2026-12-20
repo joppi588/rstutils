@@ -59,17 +59,18 @@ The tokenizer and parser share information, e.g. the knowledge that a bullet lis
 
 **Ambiguous tokenization:**
 
-The URI token may consume characters that are also inline markup delimiters. For example, in ``**example:**``, the URI matcher can include the final ``**``, even though it closes strong markup.
+Token might change their meanings depending on the context.
+For example, in ``**example:**``, the URI matcher can include the final ``**``, even though it closes strong markup.
 
-Option 1: Resolve the ambiguity in the parser.
+Option 1: Shrink the context captured by the token and shift processing to the parser.
+
+Option 2: Resolve the ambiguity in the parser.
 
 While parsing text, recognize when an ambiguous token should be interpreted differently and update the token stream.
 This keeps the lexer stateless and limits the special handling to the parser context where the delimiter has meaning.
 The parser then can modify the `token stream`_ accordingly.
 
-Option 2: Preserve competing tokenization paths.
-
-The lexer could retain alternative tokenizations, such as a complete URI token versus ordinary text followed by a strong-end token. The parser would select the path that fits its context. Because alternatives may start and end at different positions, this requires a token lattice or equivalent branching/backtracking mechanism rather than simply choosing among token kinds at one cursor.
+Option 3: Preserve competing tokenization paths.
 
 Decision: Use Option 1. It addresses the known ambiguity locally and avoids adding general branching to tokenization and parsing. Option 2 remains a possible direction if similar context-dependent tokenization ambiguities become common.
 
