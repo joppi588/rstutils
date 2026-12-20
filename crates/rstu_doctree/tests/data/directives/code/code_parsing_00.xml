@@ -1,0 +1,14 @@
+<document source="test data">
+    <literal_block classes="code python3 testclass" xml:space="preserve">
+
+        <inline classes="name builtin">
+            print
+        <inline classes="punctuation">
+            (
+        <inline classes="literal string single">
+            'hello world'
+        <inline classes="punctuation">
+            )
+
+        <inline classes="comment single">
+            # to stdout

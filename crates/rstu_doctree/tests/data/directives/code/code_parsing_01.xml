@@ -1,0 +1,46 @@
+<document source="test data">
+    <literal_block classes="code python3 testclass" ids="my-function" names="my_function" xml:space="preserve">
+        <inline classes="ln">
+             7
+        <inline classes="keyword">
+            def
+
+        <inline classes="name function">
+            my_function
+        <inline classes="punctuation">
+            ():
+
+        <inline classes="ln">
+             8
+
+        <inline classes="literal string doc">
+            '''Test the lexer.
+        <inline classes="ln">
+             9
+        <inline classes="literal string doc">
+                '''
+
+        <inline classes="ln">
+            10
+
+        <inline classes="ln">
+            11
+
+        <inline classes="comment single">
+            # and now for something completely different
+
+        <inline classes="ln">
+            12
+
+        <inline classes="name builtin">
+            print
+        <inline classes="punctuation">
+            (
+        <inline classes="literal number integer">
+            8
+        <inline classes="operator">
+            /
+        <inline classes="literal number integer">
+            2
+        <inline classes="punctuation">
+            )

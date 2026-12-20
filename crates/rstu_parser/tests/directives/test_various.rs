@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 use rstest::rstest;
-#[path = "common/mod.rs"]
+#[path = "../common/mod.rs"]
 mod test_parser;
 use test_parser::rst_vs_yaml;
 
@@ -17,5 +17,5 @@ use test_parser::rst_vs_yaml;
 #[case::d06("note_then_paragraph")]
 #[case::d07("raw_content_unlisted")]
 fn ok_directive(#[case] test_case: &str) {
-    rst_vs_yaml!("directives", test_case)
+    rst_vs_yaml!("directives/various", test_case)
 }
