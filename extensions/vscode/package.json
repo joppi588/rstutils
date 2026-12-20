@@ -1,8 +1,8 @@
 {
   "name": "rstu",
   "displayName": "RST Utils",
-  "description": "Parser diagnostics for reStructuredText.",
-  "version": "0.0.24",
+  "description": "Diagnostics for reStructuredText.",
+  "version": "0.0.25",
   "publisher": "jschmaehling",
   "license": "MIT",
   "repository": "https://github.com/joppi588/rstutils",
