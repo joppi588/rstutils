@@ -31,12 +31,12 @@ fn ok_inline_markup(#[case] test_case: &str) {
 }
 
 #[rstest]
-#[case::e03("emphasis_03", PE::InlineMissingClosing)]
-#[case::e03("emphasis_04", PE::InlineMissingClosing)]
-#[case::s03("strong_03", PE::InlineMissingClosing)]
-#[case::s05("strong_05", PE::InlineMissingClosing)]
+#[case::e03("emphasis_03", PE::EmphasisMissingClosing)]
+#[case::e04("emphasis_04", PE::EmphasisMissingClosing)]
+#[case::s03("strong_03", PE::StrongMissingClosing)]
+#[case::s05("strong_05", PE::StrongMissingClosing)]
 fn err_inline_markup(#[case] test_case: &str, #[case] expected_error: PE) {
-    rst_err!("inline/reference", test_case, expected_error);
+    rst_err!("inline/markup", test_case, expected_error);
 }
 
 #[rstest]
