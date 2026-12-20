@@ -69,7 +69,6 @@ pub(crate) fn parse_prefix_role(stream: &mut TokenStream) -> Result<NodeRef, Dia
     let pos_start = stream.position_at_cursor();
     let token = stream.consume();
     let text = stream.consume_text_until(&[TC::BACKQUOTE, &[TK::EoF]].concat());
-    let pos_end = stream.position_at_cursor();
     let end_token = stream.consume();
 
     match end_token.kind {
@@ -77,7 +76,7 @@ pub(crate) fn parse_prefix_role(stream: &mut TokenStream) -> Result<NodeRef, Dia
             return Err(Diagnostic::new(
                 Code::RolePrefixAndPostfix,
                 pos_start,
-                pos_end,
+                stream.position_at_cursor(),
                 &[],
             ));
         }
@@ -85,7 +84,7 @@ pub(crate) fn parse_prefix_role(stream: &mut TokenStream) -> Result<NodeRef, Dia
             return Err(Diagnostic::new(
                 Code::RoleReferenceMismatch,
                 pos_start,
-                pos_end,
+                stream.position_at_cursor(),
                 &[],
             ));
         }
