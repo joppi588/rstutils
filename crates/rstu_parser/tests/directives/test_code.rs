@@ -16,6 +16,7 @@ use test_parser::rst_vs_yaml;
 #[case::c02("code_02")]
 #[case::c03("code_03")]
 #[case::c04("code_04")]
+#[case::c04("code_05")]
 #[case::cp00("code_parsing_00")]
 #[case::cp01("code_parsing_01")]
 #[case::cp02("code_parsing_02")]
@@ -27,7 +28,6 @@ fn ok_code(#[case] test_case: &str) {
 }
 
 #[rstest]
-#[case::c05("code_05", PE::UnexpectedToken)]
 fn err_code(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("directives/code", test_case, expected_error);
 }

@@ -1,0 +1,12 @@
+class: Document
+children:
+- class: Directive
+  attributes:
+    directive_type: code
+  children:
+  - class: BlankLine
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "Empty code directive followed by a paragraph\n"

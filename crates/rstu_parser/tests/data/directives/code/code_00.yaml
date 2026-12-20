@@ -1,0 +1,11 @@
+class: Document
+children:
+- class: Directive
+  attributes:
+    directive_type: code
+    indent: 3
+  children:
+  - class: BlankLine
+  - class: RawContent
+    attributes:
+      text: "This is a code block.\n"
