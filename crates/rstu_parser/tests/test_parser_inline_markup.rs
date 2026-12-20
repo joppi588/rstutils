@@ -21,10 +21,10 @@ fn ok_inline_variants() {
 #[case::emphasis("emphasis_02")]
 #[case::emphasis("emphasis_05")]
 #[case::emphasis("emphasis_06")]
-#[case::strong("strong_00")]
-#[case::strong("strong_01")]
-#[case::strong("strong_02")]
-#[case::strong("strong_06")]
+#[case::s00("strong_00")]
+#[case::s01("strong_01")]
+#[case::s02("strong_02")]
+#[case::s06("strong_06")]
 // #[case::strong("strong_04")] TODO: #439
 fn ok_inline_markup(#[case] test_case: &str) {
     rst_vs_yaml!("inline/markup", test_case)

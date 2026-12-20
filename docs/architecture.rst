@@ -63,7 +63,9 @@ The URI token may consume characters that are also inline markup delimiters. For
 
 Option 1: Resolve the ambiguity in the parser.
 
-While parsing strong/emphasized text, recognize when a URI token ends with a valid ``**``/``*`` closing delimiter and split it into URI text and a strong-end delimiter. This keeps the lexer stateless and limits the special handling to the parser context where the delimiter has meaning.
+While parsing text, recognize when an ambiguous token should be interpreted differently and update the token stream.
+This keeps the lexer stateless and limits the special handling to the parser context where the delimiter has meaning.
+The parser then can modify the `token stream`_ accordingly.
 
 Option 2: Preserve competing tokenization paths.
 
