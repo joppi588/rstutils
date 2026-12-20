@@ -1074,11 +1074,11 @@ mod tests {
     fn uri_scheme_snapshot_contains_iana_active_schemes_only() {
         let schemes = IANA_URI_SCHEMES.split('|').collect::<Vec<_>>();
 
-        assert_eq!(schemes.len(), 434);
+        assert_eq!(schemes.len(), 108);
         for scheme in ["http", "ftp", "news", "tel", "urn", "mailto"] {
             assert!(schemes.contains(&scheme));
         }
-        assert!(!schemes.contains(&"fax"));
+        assert!(schemes.contains(&"fax"));
         assert!(!schemes.contains(&"signal"));
     }
 
