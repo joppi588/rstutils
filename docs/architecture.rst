@@ -64,15 +64,15 @@ For example, in ``**example:**``, the URI matcher can include the final ``**``, 
 
 Option 1: Shrink the context captured by the token and shift processing to the parser.
 
-Option 2: Resolve the ambiguity in the parser.
+Option 2: Create special extra tokens making the ambiguities explicit.
+
+Option 3: Resolve the ambiguity in the parser.
 
 While parsing text, recognize when an ambiguous token should be interpreted differently and update the token stream.
 This keeps the lexer stateless and limits the special handling to the parser context where the delimiter has meaning.
 The parser then can modify the `token stream`_ accordingly.
 
-Option 3: Preserve competing tokenization paths.
-
-Decision: Use Option 1. It addresses the known ambiguity locally and avoids adding general branching to tokenization and parsing. Option 2 remains a possible direction if similar context-dependent tokenization ambiguities become common.
+Option 4: Preserve competing tokenization paths.
 
 Token stream
 ~~~~~~~~~~~~~~~
