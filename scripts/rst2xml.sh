@@ -28,5 +28,17 @@ case "$(realpath -m -- "$output")" in
     *) echo "Output must be inside $output_dir" >&2; exit 1 ;;
 esac
 mkdir -p -- "$(dirname -- "$output")"
-uv run --locked --project "$root" rst2xml "$source" "$output"
+uv run --locked --project "$root" python -c '
+import sys
+from pathlib import Path
+from docutils.frontend import get_default_settings
+from docutils.parsers.rst import Parser
+from docutils.utils import new_document
+
+settings = get_default_settings(Parser)
+settings.legacy_ids = False
+document = new_document("test data", settings)
+Parser().parse(Path(sys.argv[1]).read_text(encoding="utf-8"), document)
+print(document.pformat(), end="")
+' "$source" > "$output"
 echo "$output"
