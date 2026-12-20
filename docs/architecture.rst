@@ -59,17 +59,22 @@ The tokenizer and parser share information, e.g. the knowledge that a bullet lis
 
 **Ambiguous tokenization:**
 
-The URI token may consume characters that are also inline markup delimiters. For example, in ``**example:**``, the URI matcher can include the final ``**``, even though it closes strong markup.
+Token might change their meanings depending on the context.
+For example, in ``**ftp://**``, the URI matcher can include the final ``**``, even though it closes strong markup.
 
-Option 1: Resolve the ambiguity in the parser.
+Option 1: Shrink the context captured by the token and shift processing to the parser.
 
-While parsing strong/emphasized text, recognize when a URI token ends with a valid ``**``/``*`` closing delimiter and split it into URI text and a strong-end delimiter. This keeps the lexer stateless and limits the special handling to the parser context where the delimiter has meaning.
+Option 2: Create special extra tokens making the ambiguities explicit.
 
-Option 2: Preserve competing tokenization paths.
+Option 3: Resolve the ambiguity in the parser.
 
-The lexer could retain alternative tokenizations, such as a complete URI token versus ordinary text followed by a strong-end token. The parser would select the path that fits its context. Because alternatives may start and end at different positions, this requires a token lattice or equivalent branching/backtracking mechanism rather than simply choosing among token kinds at one cursor.
+While parsing text, recognize when an ambiguous token should be interpreted differently and update the token stream.
+This keeps the lexer stateless and limits the special handling to the parser context where the delimiter has meaning.
+The parser then can modify the `token stream`_ accordingly.
 
-Decision: Use Option 1. It addresses the known ambiguity locally and avoids adding general branching to tokenization and parsing. Option 2 remains a possible direction if similar context-dependent tokenization ambiguities become common.
+Option 4: Preserve competing tokenization paths.
+
+Option 5: Accept the limitation. In the above example, hyperlinks in strong format are simply not accepted.
 
 Token stream
 ~~~~~~~~~~~~~~~

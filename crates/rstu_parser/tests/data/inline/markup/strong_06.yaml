@@ -4,6 +4,18 @@ children:
   children:
   - class: PlainText
     attributes:
+      text: "Markup strong "
+  - class: Strong
+    attributes:
+      text: "Example:"
+  - class: PlainText
+    attributes:
+      text: "\n"
+- class: BlankLine
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
       text: "This "
   - class: Strong
     attributes:
