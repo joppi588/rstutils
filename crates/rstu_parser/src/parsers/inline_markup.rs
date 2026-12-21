@@ -118,10 +118,10 @@ pub(crate) fn parse_strong(stream: &mut TokenStream) -> Result<NodeRef, Diagnost
     let end_token = stream.consume();
     if !matches!(end_token.kind, TK::StrongEnd | TK::StrongStart) {
         return Err(Diagnostic::new(
-            Code::InlineMissingClosing,
+            Code::StrongMissingClosing,
             pos_start,
             pos_line_end,
-            &[&TK::StrongStart],
+            &[],
         ));
     }
     Ok(AstNode::new_ref(NodeClass::Strong).with_attr("text", text))
@@ -138,10 +138,10 @@ pub(crate) fn parse_emphasis(stream: &mut TokenStream) -> Result<NodeRef, Diagno
     let end_token = stream.consume();
     if !matches!(end_token.kind, TK::EmphasisEnd | TK::EmphasisStart) {
         return Err(Diagnostic::new(
-            Code::InlineMissingClosing,
+            Code::EmphasisMissingClosing,
             pos_start,
             pos_line_end,
-            &[&TK::EmphasisStart],
+            &[],
         ));
     }
     Ok(AstNode::new_ref(NodeClass::Emphasis).with_attr("text", text))

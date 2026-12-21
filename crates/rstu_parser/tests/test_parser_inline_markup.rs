@@ -16,11 +16,11 @@ fn ok_inline_variants() {
 }
 
 #[rstest]
-#[case::emphasis("emphasis_00")]
-#[case::emphasis("emphasis_01")]
-#[case::emphasis("emphasis_02")]
-#[case::emphasis("emphasis_05")]
-#[case::emphasis("emphasis_06")]
+#[case::e00("emphasis_00")]
+#[case::e02("emphasis_01")]
+#[case::e03("emphasis_02")]
+#[case::e05("emphasis_05")]
+#[case::e06("emphasis_06")]
 #[case::s00("strong_00")]
 #[case::s01("strong_01")]
 #[case::s02("strong_02")]
@@ -28,6 +28,15 @@ fn ok_inline_variants() {
 // #[case::strong("strong_04")] TODO: #439
 fn ok_inline_markup(#[case] test_case: &str) {
     rst_vs_yaml!("inline/markup", test_case)
+}
+
+#[rstest]
+#[case::e03("emphasis_03", PE::EmphasisMissingClosing)]
+#[case::e04("emphasis_04", PE::EmphasisMissingClosing)]
+#[case::s03("strong_03", PE::StrongMissingClosing)]
+#[case::s05("strong_05", PE::StrongMissingClosing)]
+fn err_inline_markup(#[case] test_case: &str, #[case] expected_error: PE) {
+    rst_err!("inline/markup", test_case, expected_error);
 }
 
 #[rstest]
@@ -53,9 +62,3 @@ fn ok_literal(#[case] test_case: &str) {
 fn err_literal(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("inline/markup", test_case, expected_error);
 }
-
-// TODO: Err cases
-// #[case::emphasis("emphasis_03")]
-// #[case::emphasis("emphasis_04")]
-// #[case::strong("strong_03")]
-// #[case::strong("strong_05")]
