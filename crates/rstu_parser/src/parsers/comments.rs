@@ -50,7 +50,7 @@ pub(crate) fn parse_comment(stream: &mut TokenStream) -> Result<NodeRef, Diagnos
         text.push_str(&stream.consume_indented_text_until(&[TK::EoF]));
         let dedent = stream.token_at_cursor().len();
         if dedent > base_indent {
-            stream.update_at_cursor(space!(dedent - base_indent));
+            stream.update_at_cursor(rstu_lexer::spaces(dedent - base_indent));
         };
         if dedent == base_indent {
             stream.consume(); // all dedent

@@ -4,12 +4,6 @@
 
 extern crate self as rstu_parser;
 
-macro_rules! space {
-    ($width:expr) => {
-        " ".repeat($width)
-    };
-}
-
 mod parsers;
 mod preprocess;
 #[cfg(test)]
