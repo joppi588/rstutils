@@ -12,7 +12,7 @@ Use this workflow to turn a concrete failing parser test into a minimal parser f
 1. Identify the exact test and fixture.
    - The user will provide the fixture name.
    - Read the test function, its `#[case]` entries, and the relevant helper in `crates/rstu_parser/tests/common/mod.rs`.
-   - Find the `.rst` input and expected `.yaml` under `crates/rstu_parser/tests/data/`.
+   - Find the `.rst` input under `data/` and expected `.yaml` under `crates/rstu_parser/tests/expected_yaml/`.
    - Hint: Check the pinned test file.
 
 2. Identify the problem

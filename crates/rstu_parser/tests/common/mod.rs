@@ -198,7 +198,7 @@ macro_rules! rst_vs_yaml {
             rstu_ast::AstNode::to_yaml(&ast).expect("failed to serialize parse output to yaml");
 
         let expected_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("tests/data")
+            .join("tests/expected_yaml")
             .join($directory)
             .join(format!("{}.yaml", $test_case));
         let expected_yaml = std::fs::read_to_string(&expected_path)
