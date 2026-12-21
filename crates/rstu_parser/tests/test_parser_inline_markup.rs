@@ -17,15 +17,15 @@ fn ok_inline_variants() {
 
 #[rstest]
 #[case::e00("emphasis_00")]
-#[case::e02("emphasis_01")]
-#[case::e03("emphasis_02")]
+#[case::e01("emphasis_01")]
+#[case::e02("emphasis_02")]
 #[case::e05("emphasis_05")]
 #[case::e06("emphasis_06")]
 #[case::s00("strong_00")]
 #[case::s01("strong_01")]
 #[case::s02("strong_02")]
+#[case::s04("strong_04")]
 #[case::s06("strong_06")]
-// #[case::strong("strong_04")] TODO: #439
 fn ok_inline_markup(#[case] test_case: &str) {
     rst_vs_yaml!("inline/markup", test_case)
 }
