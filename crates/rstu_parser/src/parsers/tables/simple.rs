@@ -6,7 +6,7 @@ use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 
 use rstu_diagnostics::{Code, Diagnostic};
 use rstu_lexer::token::TokenKind as TK;
-use rstu_lexer::token_stream::{Position, TokenStream};
+use rstu_lexer::token_stream::TokenStream;
 
 pub(crate) fn parse_simple_table(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     debug_assert_eq!(stream.kind_at_cursor(), TK::SimpleTableLine2);
@@ -28,7 +28,9 @@ pub(crate) fn parse_simple_table(stream: &mut TokenStream) -> Result<NodeRef, Di
             {
                 let column_boundaries =
                     simple_table_column_boundaries(&stream.consume().lexeme, start_column);
-                if let Some(row) = parse_row(&row_text, &column_boundaries, &position, false)? {
+                if let Some(row) = parse_row(&row_text, &column_boundaries, false)
+                    .map_err(|code| Diagnostic::new(code, position, position, &[]))?
+                {
                     simple_table.push_child(row);
                 }
                 stream.consume_newline();
@@ -40,7 +42,9 @@ pub(crate) fn parse_simple_table(stream: &mut TokenStream) -> Result<NodeRef, Di
                 has_title = true;
                 let column_boundaries =
                     simple_table_column_boundaries(&stream.consume().lexeme, start_column);
-                if let Some(row) = parse_row(&row_text, &column_boundaries, &position, true)? {
+                if let Some(row) = parse_row(&row_text, &column_boundaries, true)
+                    .map_err(|code| Diagnostic::new(code, position, position, &[]))?
+                {
                     simple_table.push_child(row);
                 }
                 row_text = String::new();
@@ -51,7 +55,9 @@ pub(crate) fn parse_simple_table(stream: &mut TokenStream) -> Result<NodeRef, Di
             {
                 let column_boundaries =
                     simple_table_column_boundaries(&stream.consume().lexeme, start_column);
-                if let Some(row) = parse_row(&row_text, &column_boundaries, &position, false)? {
+                if let Some(row) = parse_row(&row_text, &column_boundaries, false)
+                    .map_err(|code| Diagnostic::new(code, position, position, &[]))?
+                {
                     simple_table.push_child(row);
                 }
                 row_text = String::new();
@@ -77,7 +83,9 @@ pub(crate) fn parse_simple_table(stream: &mut TokenStream) -> Result<NodeRef, Di
             }
             _ => {
                 if !row_text.is_empty() {
-                    if let Some(row) = parse_row(&row_text, &grid, &position, false)? {
+                    if let Some(row) = parse_row(&row_text, &grid, false)
+                        .map_err(|code| Diagnostic::new(code, position, position, &[]))?
+                    {
                         simple_table.push_child(row);
                     }
                 }
@@ -106,14 +114,12 @@ fn simple_table_column_boundaries(definition: &str, start_column: usize) -> Vec<
 fn parse_row(
     content: &str,
     column_boundaries: &[(usize, usize)],
-    position: &Position,
     is_title: bool,
-) -> Result<Option<NodeRef>, Diagnostic> {
+) -> Result<Option<NodeRef>, Code> {
     let Some(&(base, _)) = column_boundaries.first() else {
         return Ok(None);
     };
     let last = column_boundaries.len() - 1;
-    let mismatch = || Diagnostic::new(Code::SimpleTableColumnMismatch, *position, *position, &[]); // TODO : Return None and map to error, add the position upstream.
     let mut texts: Vec<Vec<String>> = vec![Vec::new(); column_boundaries.len()];
 
     for line in content.lines() {
@@ -128,7 +134,7 @@ fn parse_row(
             let (start, end) = (start - base, end - base);
             // Text between the previous column and this one belongs to no cell.
             if !slice(cursor, start).trim().is_empty() {
-                return Err(mismatch());
+                return Err(Code::SimpleTableColumnMismatch);
             }
             let cell_end = if i == last { chars.len() } else { end };
             texts[i].push(slice(start, cell_end).trim().to_string());

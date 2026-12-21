@@ -428,7 +428,7 @@ dependencies = [
 
 [[package]]
 name = "rstu"
-version = "0.0.24"
+version = "0.0.25"
 dependencies = [
  "clap",
  "env_logger",
@@ -440,7 +440,7 @@ dependencies = [
 
 [[package]]
 name = "rstu_analyzer"
-version = "0.0.24"
+version = "0.0.25"
 dependencies = [
  "rstu_config",
  "rstu_diagnostics",
@@ -449,7 +449,7 @@ dependencies = [
 
 [[package]]
 name = "rstu_ast"
-version = "0.0.24"
+version = "0.0.25"
 dependencies = [
  "serde",
  "serde-saphyr",
@@ -458,15 +458,15 @@ dependencies = [
 
 [[package]]
 name = "rstu_config"
-version = "0.0.24"
+version = "0.0.25"
 
 [[package]]
 name = "rstu_diagnostics"
-version = "0.0.24"
+version = "0.0.25"
 
 [[package]]
 name = "rstu_doctree"
-version = "0.0.24"
+version = "0.0.25"
 dependencies = [
  "serde",
  "serde_json",
@@ -474,7 +474,7 @@ dependencies = [
 
 [[package]]
 name = "rstu_lexer"
-version = "0.0.24"
+version = "0.0.25"
 dependencies = [
  "log",
  "regex",
@@ -485,7 +485,7 @@ dependencies = [
 
 [[package]]
 name = "rstu_parser"
-version = "0.0.24"
+version = "0.0.25"
 dependencies = [
  "log",
  "regex",
