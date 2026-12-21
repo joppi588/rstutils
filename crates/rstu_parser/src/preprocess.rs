@@ -20,7 +20,7 @@ pub(super) fn normalize_source(input: &str) -> String {
         for character in content.chars() {
             if character == '\t' {
                 let width = TAB_WIDTH - column % TAB_WIDTH;
-                expanded.push_str(&space!(width));
+                expanded.push_str(&rstu_lexer::spaces(width));
                 column += width;
             } else {
                 expanded.push(character);

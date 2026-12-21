@@ -101,17 +101,17 @@ impl TokenStream {
                 kind if kind.is(stop_kinds) => break,
                 TokenKind::Indent => {
                     rel_indent += self.consume().len();
-                    text.push_str(&space!(rel_indent));
+                    text.push_str(&crate::spaces(rel_indent));
                 }
                 TokenKind::Dedent => {
                     let dedent = self.token_at_cursor().len();
                     if dedent > rel_indent {
-                        self.update_at_cursor(space!(dedent - rel_indent));
+                        self.update_at_cursor(crate::spaces(dedent - rel_indent));
                         break;
                     }
                     self.consume();
                     rel_indent -= dedent;
-                    text.push_str(&space!(rel_indent));
+                    text.push_str(&crate::spaces(rel_indent));
                 }
                 _ => text.push_str(&self.consume().lexeme),
             }

@@ -236,11 +236,11 @@ impl Token {
     }
 
     pub fn indent(width: usize) -> Self {
-        Self::new(TokenKind::Indent, space!(width))
+        Self::new(TokenKind::Indent, crate::spaces(width))
     }
 
     pub fn dedent(width: usize) -> Self {
-        Self::new(TokenKind::Dedent, space!(width))
+        Self::new(TokenKind::Dedent, crate::spaces(width))
     }
 
     pub fn len(&self) -> usize {

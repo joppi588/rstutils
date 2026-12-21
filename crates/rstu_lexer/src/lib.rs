@@ -4,14 +4,14 @@
 
 use crate::token::{Token, TokenCategory as TC, TokenKind as TK};
 use crate::token_stream::{Position, TokenStream};
-macro_rules! space {
-    ($width:expr) => {
-        " ".repeat($width)
-    };
-}
 
 pub mod token;
 pub mod token_stream;
+
+pub fn spaces(width: usize) -> String {
+    " ".repeat(width)
+}
+
 pub fn tokenize(input: &str) -> TokenStream {
     let input = format!("\n\n{input}\n"); // leading blank line
     let mut tokens = TokenStream::new(Vec::new());
