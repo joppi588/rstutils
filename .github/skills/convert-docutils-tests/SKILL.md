@@ -14,7 +14,7 @@ For each test file, create two new rust test function types:
     Expected error: If the parsing result has a system_message, create a test case expecting an error
     Ok: Otherwise assert that the parsing result matches the yaml fixture
 For each test case in the test file, create a rst fixture, and a test case for rstest.
-Store the fixtures in rstutils/crates/rstu_parser/tests/data
+Store RST input fixtures in rstutils/data and expected YAML fixtures in rstutils/crates/rstu_parser/tests/expected_yaml.
 Delete test functions without associated test cases.
 
 Comment out test cases that use features not implemented so far.

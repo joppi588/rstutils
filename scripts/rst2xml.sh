@@ -8,7 +8,7 @@ fi
 
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 data_dir="$root/data"
-output_dir="$root/crates/rstu_doctree/tests/data"
+output_dir="$root/crates/rstu_doctree/tests/expected_xml"
 
 case "$1" in
     /*) source=$1 ;;

@@ -7,4 +7,4 @@ Apply https://www.conventionalcommits.org/en/v1.0.0/ on PR level.
 Bugs (I expect a lot in this phase)
 - Parser:
   * Check the test cases translated from docutils for mistakes.
-  * Add a test case in rstu_parser/tests/data and explain the expected behavior, ideally as a yaml fixture.
+  * Add a test case as rst file in data  and explain the expected behavior, ideally as a yaml fixture in rstu_parser/tests/expected_yaml.
