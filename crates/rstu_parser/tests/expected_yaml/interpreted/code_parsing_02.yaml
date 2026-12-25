@@ -18,15 +18,9 @@ children:
       attributes:
         fieldname: language
       children:
-      - class: Block
+      - class: RawContent
         attributes:
-          indent: 11
-        children:
-        - class: Paragraph
-          children:
-          - class: PlainText
-            attributes:
-              text: "none\n"
+          text: none
 - class: BlankLine
 - class: Paragraph
   children:

@@ -24,6 +24,7 @@ pub(crate) mod section;
 pub(crate) mod tables;
 pub(crate) mod targets;
 pub(crate) mod transition;
+pub(crate) mod units;
 use regex::Regex;
 use std::sync::LazyLock;
 
