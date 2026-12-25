@@ -12,51 +12,6 @@ children:
     attributes:
       fieldname: Author
     children:
-    - class: Block
+    - class: RawContent
       attributes:
-        indent: 9
-      children:
-      - class: Paragraph
-        children:
-        - class: PlainText
-          attributes:
-            text: "Me\n"
-  - class: FieldListItem
-    attributes:
-      fieldname: Version
-    children:
-    - class: Block
-      attributes:
-        indent: 10
-      children:
-      - class: Paragraph
-        children:
-        - class: PlainText
-          attributes:
-            text: "1\n"
-  - class: FieldListItem
-    attributes:
-      fieldname: Date
-    children:
-    - class: Block
-      attributes:
-        indent: 7
-      children:
-      - class: Paragraph
-        children:
-        - class: PlainText
-          attributes:
-            text: "2001-08-11\n"
-  - class: FieldListItem
-    attributes:
-      fieldname: Parameter i
-    children:
-    - class: Block
-      attributes:
-        indent: 14
-      children:
-      - class: Paragraph
-        children:
-        - class: PlainText
-          attributes:
-            text: "integer\n"
+        text: " Me\n:Version: 1\n:Date: 2001-08-11\n:Parameter i: integer\n"

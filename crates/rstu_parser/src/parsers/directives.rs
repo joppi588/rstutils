@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
+use rstu_config::parser::DirectiveContentType;
 
 use crate::parse_body_element;
 use crate::parsers::lists::parse_field_list;
@@ -32,12 +33,12 @@ pub(crate) fn parse_directive(
         let indent = stream.consume().len();
         directive.with_attr("indent", indent);
         if stream.kind_at_cursor() == TK::Field {
-            directive.push_child(parse_field_list(stream, config)?);
+            directive.push_child(parse_field_list(stream, config, directive_type.as_deref())?);
         }
 
         while stream.kind_at_cursor() != TK::Dedent {
             let dir_name = directive_type.as_deref().unwrap_or_default();
-            if config.is_rst_directive(dir_name) {
+            if config.directive_content_mode(dir_name) == DirectiveContentType::Rst {
                 parse_body_element(stream, &mut directive, config)?;
             } else {
                 let raw = AstNode::new_ref(NodeClass::RawContent);

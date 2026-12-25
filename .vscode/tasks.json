@@ -7,9 +7,12 @@
       "command": "bash",
       "args": [
         "${workspaceFolder}/scripts/rst2yaml.sh",
-        "${relativeFile}",
+        "${file}",
         "--prefer-block-scalars=false"
       ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
       "group": {
         "kind": "build",
         "isDefault": true

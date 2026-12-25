@@ -69,6 +69,8 @@ diagnostic_catalog! {
     error UnexpectedToken = "E024" [context, expected, found] => "({context}) Expected {expected}, found {found}",
     error StrongMissingClosing = "E025" [] => "Inline markup (strong, **) is not closed.",
     error EmphasisMissingClosing = "E026" [] => "Inline markup (emphasis, *) is not closed.",
+    error InvalidNumber = "E027" [text] => "Invalid number \"{text}\".",
+    error InvalidPixel = "E028" [text] => "Invalid pixel value \"{text}\"; expected a positive integer followed by px.",
     warning RelativeIndentTooSmall = "W001" [amount] => "Small relative indent of {amount} chars.",
     warning RelativeDedentTooSmall = "W002" [amount] => "Small relative dedent of {amount} chars.",
 }

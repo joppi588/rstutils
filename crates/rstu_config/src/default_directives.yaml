@@ -1,0 +1,17 @@
+- name: figure
+  content_type: rst
+- name: image
+  content_type: rst
+  fields:
+    - alt: rst
+    - height: rst
+    - width: rst
+    - scale: rst
+- name: note
+  content_type: rst
+- name: role
+  content_type: raw
+- name: rubric
+  content_type: rst
+  fields:
+    - name: rst
