@@ -20,7 +20,7 @@ children:
       children:
       - class: RawContent
         attributes:
-          text: testclass
+          text: " testclass\n"
 - class: BlankLine
 - class: Paragraph
   children:

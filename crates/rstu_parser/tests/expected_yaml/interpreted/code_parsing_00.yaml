@@ -14,7 +14,7 @@ children:
       children:
       - class: RawContent
         attributes:
-          text: latex
+          text: " latex\n"
 - class: BlankLine
 - class: Paragraph
   children:
