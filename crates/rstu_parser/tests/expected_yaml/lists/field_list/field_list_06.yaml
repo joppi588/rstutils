@@ -4,8 +4,7 @@ children:
   children:
   - class: PlainText
     attributes:
-      text: |
-        Nested field lists on one line:
+      text: "Nested field lists on one line:\n"
 - class: BlankLine
 - class: FieldList
   children:
@@ -74,8 +73,7 @@ children:
                     children:
                     - class: PlainText
                       attributes:
-                        text: |
-                          body
+                        text: "body\n"
               - class: FieldListItem
                 attributes:
                   fieldname: field7
@@ -88,8 +86,7 @@ children:
                     children:
                     - class: PlainText
                       attributes:
-                        text: |
-                          body
+                        text: "body\n"
         - class: FieldListItem
           attributes:
             fieldname: field8
@@ -102,8 +99,7 @@ children:
               children:
               - class: PlainText
                 attributes:
-                  text: |
-                    body
+                  text: "body\n"
         - class: FieldListItem
           attributes:
             fieldname: field9
@@ -116,6 +112,4 @@ children:
               children:
               - class: PlainText
                 attributes:
-                  text: |
-                    body line 1
-                    body line 2
+                  text: "body line 1\nbody line 2\n"

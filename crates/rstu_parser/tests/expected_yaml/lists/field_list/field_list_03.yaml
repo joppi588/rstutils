@@ -1,64 +1,62 @@
 class: Document
 children:
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "One-paragraph, multi-liners, not lined up:\n"
+- class: BlankLine
 - class: FieldList
   children:
   - class: FieldListItem
     attributes:
-      fieldname: url
+      fieldname: Authors
     children:
     - class: Block
       attributes:
-        indent: 6
+        indent: 2
       children:
       - class: Paragraph
         children:
-        - class: Reference
-          attributes:
-            refuri: http://waste.paper.com/bin2/shreddered
-            raw: http://waste.paper.com/bin2/shreddered
         - class: PlainText
           attributes:
-            text: |+
-
+            text: "Me,\nMyself,\nand I\n"
   - class: FieldListItem
     attributes:
-      fieldname: script
+      fieldname: Version
     children:
     - class: Block
       attributes:
-        indent: 9
+        indent: 2
       children:
       - class: Paragraph
         children:
         - class: PlainText
           attributes:
-            text: |
-              tests/python_script.py
+            text: "1\nor so\n"
   - class: FieldListItem
     attributes:
-      fieldname: code_reference
+      fieldname: Date
     children:
     - class: Block
       attributes:
-        indent: 17
+        indent: 2
       children:
       - class: Paragraph
         children:
         - class: PlainText
           attributes:
-            text: |
-              test_python_script::Line1
+            text: "2001-08-11\n(Saturday)\n"
   - class: FieldListItem
     attributes:
-      fieldname: json
+      fieldname: Parameter i
     children:
     - class: Block
       attributes:
-        indent: 7
+        indent: 2
       children:
       - class: Paragraph
         children:
         - class: PlainText
           attributes:
-            text: |
-              {test: [name],test_data: [tests/data/file1.dat,tests/data_file2.dat]}
+            text: "counter\n(integer)\n"

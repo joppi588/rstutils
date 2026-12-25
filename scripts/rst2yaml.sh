@@ -11,19 +11,32 @@ usage() {
 input=$1
 shift
 
+script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+root=$(cd -- "$script_dir/.." && pwd -P)
+manifest_path="$root/Cargo.toml"
+
 if [[ $# -gt 0 && $1 != -* ]]; then
     output=$1
     shift
-elif [[ $input == *.* ]]; then
-    output="crates/rstu_parser/tests/${input%.*}.yaml"
 else
-    output="crates/rstu_parser/tests/${input}.yaml"
+    data_dir="$root/data"
+    output_dir="$root/crates/rstu_parser/tests/expected_yaml"
+    input=$(realpath -e -- "$input")
+    case "$input" in
+        "$data_dir/"*.rst) [[ -f "$input" ]] || { echo "Not a file: $input" >&2; exit 1; } ;;
+        *) echo "Default output requires an .rst file inside $data_dir; specify an output path for other inputs" >&2; exit 1 ;;
+    esac
+    output="$output_dir/${input#"$data_dir"/}"
+    output="${output%.rst}.yaml"
+    case "$(realpath -m -- "$output")" in
+        "$(realpath -m -- "$output_dir")/"*) ;;
+        *) echo "Output must be inside $output_dir" >&2; exit 1 ;;
+    esac
+    mkdir -p -- "$(dirname -- "$output")"
 fi
 
 rstu_options=("$@")
 
-script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-manifest_path="$script_dir/../Cargo.toml"
 temporary_output=$(mktemp "${output}.tmp.XXXXXX")
 trap 'rm -f -- "$temporary_output"' EXIT
 
