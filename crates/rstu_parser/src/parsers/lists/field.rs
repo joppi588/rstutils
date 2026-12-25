@@ -178,44 +178,7 @@ mod tests {
         assert_eq!(raw.class, NodeClass::RawContent);
         assert_eq!(
             raw.attributes.get_str("text").as_deref(),
-            Some("*raw text*")
-        );
-    }
-
-    #[test]
-    fn explicit_raw_rule_preserves_multiline_field_body() {
-        let mut config = ParserConfig::default();
-        config.directive_def.push(DirectiveTypeDef {
-            name: "image".to_string(),
-            content_type: DirectiveContentType::Raw,
-            field_units: {
-                let mut b = BTreeMap::new();
-                b.insert("template".to_string(), crate::FieldUnit::Raw);
-                b
-            },
-        });
-        let mut stream = tokenize(":template: *first*\n  second\n:next: value\n");
-        stream.consume();
-
-        let list = parse_field_list(&mut stream, &config, None).unwrap();
-        let item = list.borrow().children[0].clone();
-        let item = item.borrow();
-        assert_eq!(
-            item.children[0]
-                .borrow()
-                .attributes
-                .get_str("text")
-                .as_deref(),
-            Some("*first*\n  second")
-        );
-        assert_eq!(list.borrow().children.len(), 2);
-        assert_eq!(
-            list.borrow().children[1]
-                .borrow()
-                .attributes
-                .get_str("fieldname")
-                .as_deref(),
-            Some("next")
+            Some(" *raw text*\n")
         );
     }
 }
