@@ -102,23 +102,23 @@ fn err_enumerated_list(#[case] test_case: &str, #[case] expected_error: PE) {
 // #[case::e06("todo/enumerated_06")]
 
 #[rstest]
-#[case::f01("01_bodies_next_line")]
-#[case::f02("02_multiline_aligned")]
-#[case::f03("03_multiline_not_lined_up")]
-#[case::f04("04_multiple_arguments")]
-#[case::f05("05_multiple_body_elements")]
-#[case::f06("06_nested_one_line")]
-#[case::f07("07_field_list")]
-#[case::f08("08_oneliners_no_blank")]
-#[case::f09("09_complex_field_bodies")]
-#[case::f12("field_12")]
+#[case::f01("field_list_01")]
+#[case::f02("field_list_02")]
+#[case::f03("field_list_03")]
+#[case::f04("field_list_04")]
+#[case::f05("field_list_05")]
+#[case::f06("field_list_06")]
+#[case::f07("field_list_07")]
+#[case::f08("field_list_08")]
+#[case::f09("field_list_09")]
+#[case::f12("field_list_12")]
 // TODO: NOT IMPLEMENTED:
-// #[case::f12("12_inline_markup_in_name")]
-// #[case::f13("13_bad_inline_markup")]
-// #[case::f14("14_edge_cases")]
-// #[case::f15("15_embedded_colons_comment_split")]
-// #[case::f16("16_embedded_colons_interpreted_text")]
-// #[case::f17("17_oneliners")]
+// #[case::f12("field_list_12")]
+// #[case::f13("field_list_13")]
+// #[case::f14("field_list_14")]
+// #[case::f15("field_list_15")]
+// #[case::f16("field_list_16")]
+// #[case::f17("field_list_17")]
 fn ok_field_list(#[case] test_case: &str) {
     // GIVEN field-list examples
     // WHEN we parse and compare them against YAML snapshots
@@ -128,8 +128,8 @@ fn ok_field_list(#[case] test_case: &str) {
 }
 
 #[rstest]
-#[case::f10("10_empty_item_no_blank", PE::ListEnd)]
-#[case::f11("11_list_end_no_blank", PE::ListEnd)]
+#[case::f10("field_list_10", PE::ListEnd)]
+#[case::f11("field_list_11", PE::ListEnd)]
 fn err_field_list(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("lists/field_list", test_case, expected_error);
 }
