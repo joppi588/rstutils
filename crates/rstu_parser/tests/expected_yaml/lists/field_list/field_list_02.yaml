@@ -12,51 +12,31 @@ children:
     attributes:
       fieldname: Authors
     children:
-    - class: Block
+    - class: RawContent
       attributes:
-        indent: 10
-      children:
-      - class: Paragraph
-        children:
-        - class: PlainText
-          attributes:
-            text: "Me,\nMyself,\nand I\n"
+        hanging_indent: 10
+        text: " Me,\nMyself,\nand I\n"
   - class: FieldListItem
     attributes:
       fieldname: Version
     children:
-    - class: Block
+    - class: RawContent
       attributes:
-        indent: 10
-      children:
-      - class: Paragraph
-        children:
-        - class: PlainText
-          attributes:
-            text: "1\nor so\n"
+        hanging_indent: 10
+        text: " 1\nor so\n"
   - class: FieldListItem
     attributes:
       fieldname: Date
     children:
-    - class: Block
+    - class: RawContent
       attributes:
-        indent: 7
-      children:
-      - class: Paragraph
-        children:
-        - class: PlainText
-          attributes:
-            text: "2001-08-11\n(Saturday)\n"
+        hanging_indent: 7
+        text: " 2001-08-11\n(Saturday)\n"
   - class: FieldListItem
     attributes:
       fieldname: Parameter i
     children:
-    - class: Block
+    - class: RawContent
       attributes:
-        indent: 14
-      children:
-      - class: Paragraph
-        children:
-        - class: PlainText
-          attributes:
-            text: "counter\n(integer)\n"
+        hanging_indent: 14
+        text: " counter\n(integer)\n"

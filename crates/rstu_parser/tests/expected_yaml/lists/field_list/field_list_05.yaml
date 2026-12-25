@@ -12,123 +12,16 @@ children:
     attributes:
       fieldname: Authors
     children:
-    - class: Block
+    - class: RawContent
       attributes:
-        indent: 10
-      children:
-      - class: BulletList
-        children:
-        - class: BulletListItem
-          attributes:
-            marker: '-'
-          children:
-          - class: Block
-            attributes:
-              indent: 2
-            children:
-            - class: Paragraph
-              children:
-              - class: PlainText
-                attributes:
-                  text: "Me\n"
-        - class: BulletListItem
-          attributes:
-            marker: '-'
-          children:
-          - class: Block
-            attributes:
-              indent: 2
-            children:
-            - class: Paragraph
-              children:
-              - class: PlainText
-                attributes:
-                  text: "Myself\n"
-        - class: BulletListItem
-          attributes:
-            marker: '-'
-          children:
-          - class: Block
-            attributes:
-              indent: 2
-            children:
-            - class: Paragraph
-              children:
-              - class: PlainText
-                attributes:
-                  text: "I\n"
+        hanging_indent: 10
+        text: " - Me\n- Myself\n- I\n"
   - class: BlankLine
   - class: FieldListItem
     attributes:
       fieldname: Abstract
     children:
-    - class: Block
+    - class: RawContent
       attributes:
-        indent: 4
-      children:
-      - class: Paragraph
-        children:
-        - class: PlainText
-          attributes:
-            text: "\nThis is a field list item's body,\ncontaining multiple elements.\n"
-      - class: BlankLine
-      - class: Paragraph
-        children:
-        - class: PlainText
-          attributes:
-            text: "Here's a literal block:\n"
-      - class: LiteralBlock
-        attributes:
-          indent: 4
-          text: "def f(x):\n    return x**2 + x\n"
-          type: FullyMinimized
-        children:
-        - class: BlankLine
-      - class: BlankLine
-      - class: Paragraph
-        children:
-        - class: PlainText
-          attributes:
-            text: "Even nested field lists are possible:\n"
-      - class: BlankLine
-      - class: FieldList
-        children:
-        - class: FieldListItem
-          attributes:
-            fieldname: Date
-          children:
-          - class: Block
-            attributes:
-              indent: 7
-            children:
-            - class: Paragraph
-              children:
-              - class: PlainText
-                attributes:
-                  text: "2001-08-11\n"
-        - class: FieldListItem
-          attributes:
-            fieldname: Day
-          children:
-          - class: Block
-            attributes:
-              indent: 6
-            children:
-            - class: Paragraph
-              children:
-              - class: PlainText
-                attributes:
-                  text: "Saturday\n"
-        - class: FieldListItem
-          attributes:
-            fieldname: Time
-          children:
-          - class: Block
-            attributes:
-              indent: 7
-            children:
-            - class: Paragraph
-              children:
-              - class: PlainText
-                attributes:
-                  text: "15:07\n"
+        hanging_indent: 4
+        text: "\nThis is a field list item's body,\ncontaining multiple elements.\n\nHere's a literal block::\n\n    def f(x):\n        return x**2 + x\n\nEven nested field lists are possible:\n\n:Date: 2001-08-11\n:Day: Saturday\n:Time: 15:07\n"

@@ -6,12 +6,6 @@ children:
     attributes:
       fieldname: Parameter i j k
     children:
-    - class: Block
+    - class: RawContent
       attributes:
-        indent: 18
-      children:
-      - class: Paragraph
-        children:
-        - class: PlainText
-          attributes:
-            text: "multiple arguments\n"
+        text: " multiple arguments\n"
