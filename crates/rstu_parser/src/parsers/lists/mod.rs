@@ -13,7 +13,8 @@ pub(crate) use field::parse_field_list;
 pub(crate) use option::parse_option_list;
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 
-use super::block::{finish_block, parse_block};
+use super::block::parse_block;
+use super::finish_indented_block;
 use crate::ParserConfig;
 use rstu_diagnostics::{Code, Diagnostic};
 use rstu_lexer::token::{Token, TokenKind as TK};
@@ -85,7 +86,7 @@ fn parse_item_body_raw(stream: &mut TokenStream, dedent_len: usize) -> Result<No
     let raw = AstNode::new_ref(NodeClass::RawContent);
     raw.with_attr("indent", indent)
         .with_attr("text", stream.consume_indented_text_until(&[TK::EoF]));
-    finish_block(stream, indent);
+    finish_indented_block(stream, indent);
     Ok(raw)
 }
 

@@ -4,7 +4,7 @@
 use rstu_ast::NodeRefExt;
 
 use rstu_diagnostics::{Code, Diagnostic, UnexpectedTokenContext};
-use rstu_lexer::token::TokenKind as TK;
+use rstu_lexer::token::{Token, TokenKind as TK};
 use rstu_lexer::token_stream::TokenStream;
 
 pub(crate) mod block;
@@ -25,10 +25,24 @@ pub(crate) mod tables;
 pub(crate) mod targets;
 pub(crate) mod transition;
 pub(crate) mod units;
+
 use regex::Regex;
 use std::sync::LazyLock;
 
 static REFERENCE_ESCAPE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\\(?s:(.))|\\$").unwrap());
+
+fn finish_indented_block(stream: &mut TokenStream, indent: usize) {
+    let dedent = stream.consume().len();
+    if dedent != indent {
+        let width = dedent.abs_diff(indent);
+        let rel_indent = if dedent < indent {
+            Token::indent(width)
+        } else {
+            Token::dedent(width)
+        };
+        stream.insert_at_cursor(rel_indent);
+    }
+}
 
 pub(crate) fn with_hanging_indent<F>(
     stream: &mut TokenStream,
