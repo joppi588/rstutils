@@ -6,7 +6,7 @@ use rstest::rstest;
 
 #[path = "common/mod.rs"]
 mod test_parser;
-use rstu_config::parser::parse_directive_types;
+use rstu_config::parser::deserialize_directive_types;
 use test_parser::rst_vs_yaml;
 
 // Nested parsing in the docutils parsers defines a directive supporting nested secion parsing.
@@ -26,8 +26,11 @@ use test_parser::rst_vs_yaml;
 fn ok_nested_parsing(#[case] test_case: &str) {
     // These fixtures check section nesting inside directive bodies, so parse the bodies as rst.
     let mut config = rstu_parser::Config::default();
-    config.parser.directive_def.extend(parse_directive_types(
-        r#"
+    config
+        .parser
+        .directive_def
+        .extend(deserialize_directive_types(
+            r#"
 - name: nested
   content_type: rst
 - name: nested-section
@@ -39,6 +42,6 @@ fn ok_nested_parsing(#[case] test_case: &str) {
 - name: fresh-current
   content_type: rst
 "#,
-    ));
+        ));
     rst_vs_yaml!("nested_parsing", test_case, &config.parser);
 }

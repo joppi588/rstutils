@@ -42,10 +42,10 @@ struct DefaultDirective {
 }
 
 fn default_directive_types() -> Vec<DirectiveTypeDef> {
-    parse_directive_types(include_str!("default_directives.yaml"))
+    deserialize_directive_types(include_str!("default_directives.yaml"))
 }
 
-pub fn parse_directive_types(yaml: &str) -> Vec<DirectiveTypeDef> {
+pub fn deserialize_directive_types(yaml: &str) -> Vec<DirectiveTypeDef> {
     let defaults: Vec<DefaultDirective> =
         serde_saphyr::from_str(yaml).expect("invalid embedded default directives YAML");
     defaults
@@ -167,7 +167,7 @@ mod tests {
   - number: number
   - pixel: pixel
 "#;
-        let directives = parse_directive_types(yaml);
+        let directives = deserialize_directive_types(yaml);
         assert_eq!(directives[0].content_type, DirectiveContentType::Raw);
         let fields = &directives[0].field_units;
         assert_eq!(fields["raw"], FieldUnit::Raw);
@@ -179,7 +179,7 @@ mod tests {
     #[test]
     #[should_panic(expected = "duplicate field \"height\"")]
     fn duplicate_default_fields_are_rejected() {
-        parse_directive_types(
+        deserialize_directive_types(
             "- name: image\n  content_type: rst\n  fields:\n  - height: rst\n  - height: raw\n",
         );
     }
