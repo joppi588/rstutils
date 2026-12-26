@@ -19,15 +19,6 @@ use rstu_diagnostics::{Code, Diagnostic};
 use rstu_lexer::token::{Token, TokenKind as TK};
 use rstu_lexer::token_stream::TokenStream;
 
-fn parse_item_body(
-    stream: &mut TokenStream,
-    dedent_len: usize,
-    config: &ParserConfig,
-) -> Result<NodeRef, Diagnostic> {
-    prepare_item_body(stream, dedent_len)?;
-    parse_block(stream, config)
-}
-
 fn prepare_item_body(stream: &mut TokenStream, dedent_len: usize) -> Result<(), Diagnostic> {
     let mut dedent_len = dedent_len;
 
@@ -79,11 +70,21 @@ fn prepare_item_body(stream: &mut TokenStream, dedent_len: usize) -> Result<(), 
     Ok(())
 }
 
+fn parse_item_body(
+    stream: &mut TokenStream,
+    dedent_len: usize,
+    config: &ParserConfig,
+) -> Result<NodeRef, Diagnostic> {
+    prepare_item_body(stream, dedent_len)?;
+    parse_block(stream, config)
+}
+
 fn parse_item_body_raw(stream: &mut TokenStream, dedent_len: usize) -> Result<NodeRef, Diagnostic> {
     prepare_item_body(stream, dedent_len)?;
     let indent = stream.consume().len();
     let raw = AstNode::new_ref(NodeClass::RawContent);
-    raw.with_attr("text", stream.consume_indented_text_until(&[TK::EoF]));
+    raw.with_attr("indent", indent)
+        .with_attr("text", stream.consume_indented_text_until(&[TK::EoF]));
     finish_block(stream, indent);
     Ok(raw)
 }

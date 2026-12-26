@@ -20,6 +20,7 @@ children:
       children:
       - class: RawContent
         attributes:
+          indent: 8
           text: "testclass\n"
 - class: BlankLine
 - class: Paragraph
