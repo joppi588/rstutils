@@ -23,6 +23,12 @@ pub(crate) fn parse_block(
     while !matches!(stream.kind_at_cursor(), TK::Dedent | TK::EoF) {
         parse_body_element(stream, &mut block, config)?;
     }
+    finish_block(stream, indent);
+
+    Ok(block)
+}
+
+pub(super) fn finish_block(stream: &mut TokenStream, indent: usize) {
     let dedent = stream.consume().len();
     if dedent != indent {
         let width = dedent.abs_diff(indent);
@@ -33,6 +39,4 @@ pub(crate) fn parse_block(
         };
         stream.insert_at_cursor(rel_indent);
     }
-
-    Ok(block)
 }

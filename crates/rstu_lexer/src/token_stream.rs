@@ -138,6 +138,10 @@ impl TokenStream {
             .map_or(TokenKind::EoF, |(token, _)| token.kind)
     }
 
+    pub fn cursor_index(&self) -> usize {
+        self.cursor
+    }
+
     // TODO: Keep this or token_at, but not both
     pub fn token_peek_relative(&self, delta: isize) -> Token {
         let index = self.cursor.checked_add_signed(delta).unwrap_or(usize::MAX);

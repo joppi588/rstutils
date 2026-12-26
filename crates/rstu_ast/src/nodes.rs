@@ -32,6 +32,7 @@ pub enum NodeClass {
     LineBlock,
     Literal,
     LiteralBlock,
+    Value,
     Option,
     OptionGroup,
     OptionList,
