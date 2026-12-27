@@ -97,80 +97,84 @@ pub(crate) fn parse_number_pixel(stream: &mut TokenStream) -> Result<NodeRef, Di
 #[cfg(test)]
 mod tests {
     use super::{parse_number, parse_number_pixel};
+    use rstest::rstest;
     use rstu_ast::NodeClass;
     use rstu_diagnostics::Code;
     use rstu_lexer::{token::TokenKind as TK, tokenize};
 
-    #[test]
-    fn parses_numbers_and_preserves_integer_boundaries() {
-        for (input, expected) in [
-            ("-9223372036854775808", "-9223372036854775808"),
-            ("18446744073709551615", "18446744073709551615"),
-            ("-1.25", "-1.25"),
-            ("1e2", "100"),
-        ] {
-            let mut stream = tokenize(input);
-            stream.consume();
-            let node = parse_number(&mut stream).unwrap();
-            assert_eq!(node.borrow().class, NodeClass::Value);
-            assert_eq!(
-                node.borrow().attributes.get_str("value").as_deref(),
-                Some(expected)
-            );
-            assert_eq!(stream.kind_at_cursor(), TK::EoF);
-        }
+    #[rstest]
+    #[case::signed_min("-9223372036854775808", "-9223372036854775808")]
+    #[case::unsigned_max("18446744073709551615", "18446744073709551615")]
+    #[case::negative_float("-1.25", "-1.25")]
+    #[case::exponent("1e2", "100")]
+    fn parses_numbers_and_preserves_integer_boundaries(
+        #[case] input: &str,
+        #[case] expected: &str,
+    ) {
+        let mut stream = tokenize(input);
+        stream.consume();
+        let node = parse_number(&mut stream).unwrap();
+        assert_eq!(node.borrow().class, NodeClass::Value);
+        assert_eq!(
+            node.borrow().attributes.get_str("value").as_deref(),
+            Some(expected)
+        );
+        assert_eq!(stream.kind_at_cursor(), TK::EoF);
     }
 
-    #[test]
-    fn rejects_invalid_numbers() {
-        for input in ["", "abc", "12px", "1 2", "NaN", "inf", "1e9999"] {
-            let mut stream = tokenize(input);
-            stream.consume();
-            assert_eq!(
-                parse_number(&mut stream).unwrap_err().code,
-                Code::InvalidNumber,
-                "{input:?}"
-            );
-        }
+    #[rstest]
+    #[case::empty("")]
+    #[case::text("abc")]
+    #[case::with_unit("12px")]
+    #[case::multiple_numbers("1 2")]
+    #[case::nan("NaN")]
+    #[case::infinity("inf")]
+    #[case::overflow("1e9999")]
+    fn rejects_invalid_numbers(#[case] input: &str) {
+        let mut stream = tokenize(input);
+        stream.consume();
+        assert_eq!(
+            parse_number(&mut stream).unwrap_err().code,
+            Code::InvalidNumber,
+            "{input:?}"
+        );
     }
 
-    #[test]
-    fn parses_only_positive_integer_pixels() {
-        for (input, expected) in [
-            ("1px", "1"),
-            (" 20 px ", "20"),
-            ("18446744073709551615px", "18446744073709551615"),
-        ] {
-            let mut stream = tokenize(input);
-            stream.consume();
-            let node = parse_number_pixel(&mut stream).unwrap();
-            assert_eq!(node.borrow().class, NodeClass::Value);
-            assert_eq!(
-                node.borrow().attributes.get_str("value").as_deref(),
-                Some(expected)
-            );
-            assert_eq!(
-                node.borrow().attributes.get_str("unit").as_deref(),
-                Some("px")
-            );
-        }
-        for input in [
-            "0px",
-            "-1px",
-            "+1px",
-            "1.5px",
-            "1mm",
-            "1",
-            "1  px",
-            "18446744073709551616px",
-        ] {
-            let mut stream = tokenize(input);
-            stream.consume();
-            assert_eq!(
-                parse_number_pixel(&mut stream).unwrap_err().code,
-                Code::InvalidPixel,
-                "{input:?}"
-            );
-        }
+    #[rstest]
+    #[case::one_pixel("1px", "1")]
+    #[case::whitespace(" 20 px ", "20")]
+    #[case::unsigned_max("18446744073709551615px", "18446744073709551615")]
+    fn parses_only_positive_integer_pixels(#[case] input: &str, #[case] expected: &str) {
+        let mut stream = tokenize(input);
+        stream.consume();
+        let node = parse_number_pixel(&mut stream).unwrap();
+        assert_eq!(node.borrow().class, NodeClass::Value);
+        assert_eq!(
+            node.borrow().attributes.get_str("value").as_deref(),
+            Some(expected)
+        );
+        assert_eq!(
+            node.borrow().attributes.get_str("unit").as_deref(),
+            Some("px")
+        );
+    }
+
+    #[rstest]
+    #[case::zero("0px")]
+    #[case::negative("-1px")]
+    #[case::explicit_positive("+1px")]
+    #[case::decimal("1.5px")]
+    #[case::wrong_unit("1mm")]
+    #[case::missing_unit("1")]
+    #[case::multiple_spaces("1  px")]
+    #[case::overflow("18446744073709551616px")]
+    fn rejects_invalid_pixel_values(#[case] input: &str) {
+        let mut stream = tokenize(input);
+        stream.consume();
+        assert_eq!(
+            parse_number_pixel(&mut stream).unwrap_err().code,
+            Code::InvalidPixel,
+            "{input:?}"
+        );
     }
 }
