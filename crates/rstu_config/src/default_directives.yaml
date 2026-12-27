@@ -4,8 +4,8 @@
   content_type: rst
   fields:
     - alt: rst
-    - height: rst
-    - width: rst
+    - height: pixel
+    - width: pixel
     - scale: rst
 - name: note
   content_type: rst
