@@ -912,74 +912,49 @@ mod tests {
     }
 
     #[rstest]
-    #[case("1.", "1.")]
-    #[case("999.", "999.")]
-    #[case("AB.", "AB.")]
-    #[case("ab.", "ab.")]
-    #[case("IC.", "IC.")]
-    #[case("III.", "III.")]
-    #[case("MMMCMXCIX.", "MMMCMXCIX.")]
-    #[case("mmmcmxcix.", "mmmcmxcix.")]
-    #[case("1)", "1)")]
-    #[case("999)", "999)")]
-    #[case("AB)", "AB)")]
-    #[case("ab)", "ab)")]
-    #[case("IC)", "IC)")]
-    #[case("III)", "III)")]
-    #[case("MMMCMXCIX)", "MMMCMXCIX)")]
-    #[case("mmmcmxcix)", "mmmcmxcix)")]
-    #[case("(1)", "(1)")]
-    #[case("(999)", "(999)")]
-    #[case("(AB)", "(AB)")]
-    #[case("(ab)", "(ab)")]
-    #[case("(IC)", "(IC)")]
-    #[case("(III)", "(III)")]
-    #[case("(MMMCMXCIX)", "(MMMCMXCIX)")]
-    #[case("(mmmcmxcix)", "(mmmcmxcix)")]
-    fn enumerated_list_marker_accepts_supported_values(
-        #[case] marker: &str,
-        #[case] expected: &str,
-    ) {
-        assert_eq!(
-            TK::EnumeratedListMarker.find_lexeme(&format!("\n{marker} item")),
-            Some(expected)
-        );
+    #[case("1")]
+    #[case("999")]
+    #[case("AB")]
+    #[case("ab")]
+    #[case("IC")]
+    #[case("III")]
+    #[case("MMMCMXCIX")]
+    #[case("mmmcmxcix")]
+    fn enumerated_list_marker_accepts_supported_values(#[case] value: &str) {
+        for marker in [
+            format!("{value}."),
+            format!("{value})"),
+            format!("({value})"),
+        ] {
+            assert_eq!(
+                TK::EnumeratedListMarker.find_lexeme(&format!("\n{marker} item")),
+                Some(marker.as_str())
+            );
+        }
     }
 
     #[rstest]
-    #[case(".")]
-    #[case(")")]
-    #[case("()")]
-    #[case("1000.")]
-    #[case("1000)")]
-    #[case("(1000)")]
-    #[case("ABC.")]
-    #[case("ABC)")]
-    #[case("(ABC)")]
-    #[case("abc.")]
-    #[case("abc)")]
-    #[case("(abc)")]
-    #[case("a1.")]
-    #[case("a1)")]
-    #[case("(a1)")]
-    #[case("aB.")]
-    #[case("aB)")]
-    #[case("(aB)")]
-    #[case("iV.")]
-    #[case("iV)")]
-    #[case("(iV)")]
-    #[case("IIII.")]
-    #[case("IIII)")]
-    #[case("(IIII)")]
-    #[case("MMMM.")]
-    #[case("MMMM)")]
-    #[case("(MMMM)")]
-    fn enumerated_list_marker_rejects_unsupported_values(#[case] marker: &str) {
-        assert_eq!(
-            TK::EnumeratedListMarker.find_lexeme(&format!("\n{marker} item")),
-            None,
-            "{marker}"
-        );
+    #[case("")]
+    #[case("1000")]
+    #[case("ABC")]
+    #[case("abc")]
+    #[case("a1")]
+    #[case("aB")]
+    #[case("iV")]
+    #[case("IIII")]
+    #[case("MMMM")]
+    fn enumerated_list_marker_rejects_unsupported_values(#[case] value: &str) {
+        for marker in [
+            format!("{value}."),
+            format!("{value})"),
+            format!("({value})"),
+        ] {
+            assert_eq!(
+                TK::EnumeratedListMarker.find_lexeme(&format!("\n{marker} item")),
+                None,
+                "{marker}"
+            );
+        }
     }
 
     #[test]

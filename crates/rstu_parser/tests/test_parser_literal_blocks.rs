@@ -47,41 +47,13 @@ fn err_literal_blocks(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("literal_blocks", test_case, expected_error);
 }
 
-#[rstest]
-#[case('!')]
-#[case('#')]
-#[case('$')]
-#[case('%')]
-#[case('&')]
-#[case('(')]
-#[case(')')]
-#[case('*')]
-#[case('+')]
-#[case(',')]
-#[case('-')]
-#[case('.')]
-#[case('/')]
-#[case(':')]
-#[case(';')]
-#[case('<')]
-#[case('=')]
-#[case('>')]
-#[case('?')]
-#[case('@')]
-#[case('[')]
-#[case('\\')]
-#[case(']')]
-#[case('^')]
-#[case('_')]
-#[case('`')]
-#[case('{')]
-#[case('|')]
-#[case('}')]
-#[case('~')]
-fn ok_consistent_quoted_literal_markers(#[case] marker: char) {
-    let source = format!("A paragraph::\n\n{marker}first\n{marker}second\n\n");
-    assert!(
-        parse_with_defaults(&source).diagnostics.error.is_none(),
-        "marker {marker:?} should be accepted"
-    );
+#[test]
+fn ok_consistent_quoted_literal_markers() {
+    for marker in "!#$%&'()*+,-./:;<=>?@[\\]^_`{|}~".chars() {
+        let source = format!("A paragraph::\n\n{marker}first\n{marker}second\n\n");
+        assert!(
+            parse_with_defaults(&source).diagnostics.error.is_none(),
+            "marker {marker:?} should be accepted"
+        );
+    }
 }
