@@ -6,11 +6,12 @@ use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 use rstu_config::parser::DirectiveContentType;
 
 use crate::parse_body_element;
+use crate::parsers::finish_indented_block;
 use crate::parsers::lists::parse_field_list;
 use crate::parsers::normalize_name;
 use crate::ParserConfig;
 use rstu_diagnostics::Diagnostic;
-use rstu_lexer::token::{Token, TokenKind as TK};
+use rstu_lexer::token::TokenKind as TK;
 use rstu_lexer::token_stream::TokenStream;
 use std::debug_assert_matches;
 
@@ -46,16 +47,7 @@ pub(crate) fn parse_directive(
                 directive.push_child(raw);
             }
         }
-        let dedent = stream.consume().len();
-        if dedent != indent {
-            let width = dedent.abs_diff(indent);
-            let rel_indent = if dedent < indent {
-                Token::indent(width)
-            } else {
-                Token::dedent(width)
-            };
-            stream.insert_at_cursor(rel_indent);
-        }
+        finish_indented_block(stream, indent);
     }
     Ok(directive)
 }

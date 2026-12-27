@@ -32,6 +32,10 @@ use std::sync::LazyLock;
 static REFERENCE_ESCAPE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\\(?s:(.))|\\$").unwrap());
 
 fn finish_indented_block(stream: &mut TokenStream, indent: usize) {
+    debug_assert!(
+        matches!(stream.kind_at_cursor(), TK::Dedent | TK::EoF),
+        "expected a dedent or end of file when finishing an indented block"
+    );
     let dedent = stream.consume().len();
     if dedent != indent {
         let width = dedent.abs_diff(indent);
