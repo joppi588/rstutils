@@ -1,0 +1,7 @@
+<document source="test data">
+    <image alt=":option2:" uri="a.png">
+    <paragraph>
+        Options are not rst-parsed by default.
+    <image alt="An option
+with unorthodox
+    indentation" uri="b.png">
