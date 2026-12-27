@@ -20,7 +20,7 @@ All of these are believed to be non-critical. A few might be considered bug fixe
   Rationale: Field names are like identifiers.
 - Bullet list:
   Indentation must align with the last paragraph
-  (err/indented_bullet_list, TODO: tbc could be interpreted as a definition list)
+  ([bullet_13.rst](../data/lists/bullet_list/todo/bullet_13.rst), TODO: tbc could be interpreted as a definition list)
 - Block quotes:
   * Attribution markers must be followed by a space to avoid confusion with long options.
   * The parser treats attributions like other body elements.

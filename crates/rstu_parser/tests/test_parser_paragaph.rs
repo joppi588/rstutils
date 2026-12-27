@@ -7,7 +7,7 @@ use rstest::rstest;
 mod test_parser;
 use test_parser::rst_vs_yaml;
 #[rstest]
-#[case("paragraph_w_bullet")]
+#[case("paragraphs_06")]
 #[case::p00("paragraphs_00")]
 #[case::p01("paragraphs_01")]
 #[case::p02("paragraphs_02")]

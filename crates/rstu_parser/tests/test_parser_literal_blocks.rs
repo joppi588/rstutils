@@ -12,7 +12,7 @@ use test_parser::rst_err;
 use test_parser::rst_vs_yaml;
 
 #[rstest]
-#[case("module_function")]
+#[case("literal_blocks_00")]
 #[case::i00("indented_literal_blocks_00")]
 #[case::i01("indented_literal_blocks_01")]
 #[case::i02("indented_literal_blocks_02")]
