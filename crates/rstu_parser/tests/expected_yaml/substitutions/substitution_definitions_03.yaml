@@ -24,28 +24,18 @@ children:
       attributes:
         fieldname: height
       children:
-      - class: Block
+      - class: Value
         attributes:
-          indent: 9
-        children:
-        - class: Paragraph
-          children:
-          - class: PlainText
-            attributes:
-              text: "50\n"
+          unit: px
+          value: 50
     - class: FieldListItem
       attributes:
         fieldname: width
       children:
-      - class: Block
+      - class: Value
         attributes:
-          indent: 8
-        children:
-        - class: Paragraph
-          children:
-          - class: PlainText
-            attributes:
-              text: "100\n"
+          unit: px
+          value: 100
 - class: Directive
   attributes:
     directive_arguments: symbol3.png

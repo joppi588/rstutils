@@ -1,4 +1,4 @@
 .. image:: https://example.com/sample.png
-   :height: 20mm
+   :height: 20px
 
    This image has a caption.

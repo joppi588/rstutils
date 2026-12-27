@@ -2,17 +2,18 @@
 //
 // SPDX-License-Identifier: MIT
 
-use super::{consume_trailing_blank_lines, parse_item_body};
-use crate::ParserConfig;
+use super::{consume_trailing_blank_lines, parse_item_body, parse_item_body_raw};
+use crate::units;
+use crate::{FieldUnit, ParserConfig};
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 use rstu_diagnostics::Diagnostic;
 use rstu_lexer::token::TokenKind as TK;
 use rstu_lexer::token_stream::TokenStream;
 use std::debug_assert_matches;
-
 pub(crate) fn parse_field_list(
     stream: &mut TokenStream,
     config: &ParserConfig,
+    directive: Option<&str>,
 ) -> Result<NodeRef, Diagnostic> {
     debug_assert_matches!(stream.kind_at_cursor(), TK::Field);
 
@@ -27,10 +28,17 @@ pub(crate) fn parse_field_list(
             .and_then(|name| name.strip_suffix(':'))
             .unwrap()
             .to_owned();
-        item.with_attr("fieldname", field_name);
+        item.with_attr("fieldname", field_name.clone());
 
         let dedent_len = field_token.len();
-        item.push_child(parse_item_body(stream, dedent_len, config)?);
+        let field_value = match config.field_value_mode(directive, &field_name) {
+            FieldUnit::Raw => parse_item_body_raw(stream, dedent_len)?,
+            FieldUnit::Rst => parse_item_body(stream, dedent_len, config)?,
+            FieldUnit::Pixel => units::parse_number_pixel(stream)?,
+            FieldUnit::Number => units::parse_number(stream)?,
+        };
+
+        item.push_child(field_value);
         list.push_child(item);
         consume_trailing_blank_lines(stream, &list);
     }

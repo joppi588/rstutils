@@ -11,19 +11,16 @@ pub(crate) use bullet::parse_bullet_list;
 pub(crate) use enumerated::parse_enumerated_list;
 pub(crate) use field::parse_field_list;
 pub(crate) use option::parse_option_list;
+use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 
 use super::block::parse_block;
+use super::finish_indented_block;
 use crate::ParserConfig;
-use rstu_ast::{NodeRef, NodeRefExt};
 use rstu_diagnostics::{Code, Diagnostic};
 use rstu_lexer::token::{Token, TokenKind as TK};
 use rstu_lexer::token_stream::TokenStream;
 
-fn parse_item_body(
-    stream: &mut TokenStream,
-    dedent_len: usize,
-    config: &ParserConfig,
-) -> Result<NodeRef, Diagnostic> {
+fn prepare_item_body(stream: &mut TokenStream, dedent_len: usize) -> Result<(), Diagnostic> {
     let mut dedent_len = dedent_len;
 
     if stream.kind_at_cursor() == TK::Spaces {
@@ -71,7 +68,26 @@ fn parse_item_body(
             }
         },
     }
+    Ok(())
+}
+
+fn parse_item_body(
+    stream: &mut TokenStream,
+    dedent_len: usize,
+    config: &ParserConfig,
+) -> Result<NodeRef, Diagnostic> {
+    prepare_item_body(stream, dedent_len)?;
     parse_block(stream, config)
+}
+
+fn parse_item_body_raw(stream: &mut TokenStream, dedent_len: usize) -> Result<NodeRef, Diagnostic> {
+    prepare_item_body(stream, dedent_len)?;
+    let indent = stream.consume().len();
+    let raw = AstNode::new_ref(NodeClass::RawContent);
+    raw.with_attr("indent", indent)
+        .with_attr("text", stream.consume_indented_text_until(&[TK::EoF]));
+    finish_indented_block(stream, indent);
+    Ok(raw)
 }
 
 fn consume_trailing_blank_lines(stream: &mut TokenStream, list: &NodeRef) {

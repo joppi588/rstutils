@@ -6,8 +6,10 @@ use crate::parse_body_element;
 use crate::ParserConfig;
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 use rstu_diagnostics::Diagnostic;
-use rstu_lexer::token::{Token, TokenKind as TK};
+use rstu_lexer::token::TokenKind as TK;
 use rstu_lexer::token_stream::TokenStream;
+
+use super::finish_indented_block;
 
 pub(crate) fn parse_block(
     stream: &mut TokenStream,
@@ -23,16 +25,7 @@ pub(crate) fn parse_block(
     while !matches!(stream.kind_at_cursor(), TK::Dedent | TK::EoF) {
         parse_body_element(stream, &mut block, config)?;
     }
-    let dedent = stream.consume().len();
-    if dedent != indent {
-        let width = dedent.abs_diff(indent);
-        let rel_indent = if dedent < indent {
-            Token::indent(width)
-        } else {
-            Token::dedent(width)
-        };
-        stream.insert_at_cursor(rel_indent);
-    }
+    finish_indented_block(stream, indent);
 
     Ok(block)
 }

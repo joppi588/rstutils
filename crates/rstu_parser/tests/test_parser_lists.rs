@@ -4,6 +4,7 @@
 
 use rstest::rstest;
 use rstu_parser::Code as PE;
+use rstu_parser::{FieldUnit, ParserConfig};
 
 #[path = "common/mod.rs"]
 mod test_parser;
@@ -120,11 +121,42 @@ fn err_enumerated_list(#[case] test_case: &str, #[case] expected_error: PE) {
 // #[case::f16("field_list_16")]
 // #[case::f17("field_list_17")]
 fn ok_field_list(#[case] test_case: &str) {
-    // GIVEN field-list examples
-    // WHEN we parse and compare them against YAML snapshots
-    // THEN this covers the currently supported compatibility fixtures
-
-    rst_vs_yaml!("lists/field_list", test_case);
+    let config = ParserConfig {
+        free_field_units: [
+            ("Author".into(), FieldUnit::Rst),
+            ("Authors".into(), FieldUnit::Rst),
+            ("Version".into(), FieldUnit::Rst),
+            ("Date".into(), FieldUnit::Rst),
+            ("Parameter i".into(), FieldUnit::Rst),
+            ("Parameter i j k".into(), FieldUnit::Rst),
+            ("Abstract".into(), FieldUnit::Rst),
+            ("Day".into(), FieldUnit::Rst),
+            ("Time".into(), FieldUnit::Rst),
+            ("field1".into(), FieldUnit::Rst),
+            ("field2".into(), FieldUnit::Rst),
+            ("field3".into(), FieldUnit::Rst),
+            ("field4".into(), FieldUnit::Rst),
+            ("field5".into(), FieldUnit::Rst),
+            ("field6".into(), FieldUnit::Rst),
+            ("field7".into(), FieldUnit::Rst),
+            ("field8".into(), FieldUnit::Rst),
+            ("field9".into(), FieldUnit::Rst),
+            ("field_9".into(), FieldUnit::Rst),
+            ("field_10".into(), FieldUnit::Rst),
+            ("long_field_name".into(), FieldUnit::Rst),
+            ("field_2".into(), FieldUnit::Rst),
+            ("field_1".into(), FieldUnit::Rst),
+            ("url".into(), FieldUnit::Rst),
+            ("script".into(), FieldUnit::Rst),
+            ("code_reference".into(), FieldUnit::Rst),
+            ("json".into(), FieldUnit::Rst),
+            ("field-2".into(), FieldUnit::Rst),
+            ("+field+3".into(), FieldUnit::Rst),
+        ]
+        .into(),
+        ..ParserConfig::default()
+    };
+    rst_vs_yaml!("lists/field_list", test_case, &config);
 }
 
 #[rstest]

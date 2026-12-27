@@ -5,6 +5,8 @@
 use rstest::rstest;
 #[path = "common/mod.rs"]
 mod test_parser;
+use rstu_parser::Code as PE;
+use test_parser::rst_err;
 use test_parser::rst_vs_yaml;
 
 #[rstest]
@@ -18,4 +20,16 @@ use test_parser::rst_vs_yaml;
 #[case::d07("directives_07")]
 fn ok_directive(#[case] test_case: &str) {
     rst_vs_yaml!("directives", test_case)
+}
+
+#[rstest]
+#[case::i00("image_00")]
+fn ok_image(#[case] test_case: &str) {
+    rst_vs_yaml!("directives", test_case)
+}
+
+#[rstest]
+#[case::i01("image_01", PE::InvalidPixel)]
+fn err_image(#[case] test_case: &str, #[case] expected_error: PE) {
+    rst_err!("directives", test_case, expected_error);
 }

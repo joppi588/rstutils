@@ -12,28 +12,18 @@ children:
       attributes:
         fieldname: height
       children:
-      - class: Block
+      - class: Value
         attributes:
-          indent: 9
-        children:
-        - class: Paragraph
-          children:
-          - class: PlainText
-            attributes:
-              text: "20mm\n"
+          unit: px
+          value: 20
     - class: FieldListItem
       attributes:
         fieldname: width
       children:
-      - class: Block
+      - class: Value
         attributes:
-          indent: 8
-        children:
-        - class: Paragraph
-          children:
-          - class: PlainText
-            attributes:
-              text: "300px\n"
+          unit: px
+          value: 300
     - class: FieldListItem
       attributes:
         fieldname: scale

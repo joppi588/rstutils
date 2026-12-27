@@ -3,13 +3,15 @@
 // SPDX-License-Identifier: MIT
 
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
+use rstu_config::parser::DirectiveContentType;
 
 use crate::parse_body_element;
+use crate::parsers::finish_indented_block;
 use crate::parsers::lists::parse_field_list;
 use crate::parsers::normalize_name;
 use crate::ParserConfig;
 use rstu_diagnostics::Diagnostic;
-use rstu_lexer::token::{Token, TokenKind as TK};
+use rstu_lexer::token::TokenKind as TK;
 use rstu_lexer::token_stream::TokenStream;
 use std::debug_assert_matches;
 
@@ -32,12 +34,12 @@ pub(crate) fn parse_directive(
         let indent = stream.consume().len();
         directive.with_attr("indent", indent);
         if stream.kind_at_cursor() == TK::Field {
-            directive.push_child(parse_field_list(stream, config)?);
+            directive.push_child(parse_field_list(stream, config, directive_type.as_deref())?);
         }
 
         while stream.kind_at_cursor() != TK::Dedent {
             let dir_name = directive_type.as_deref().unwrap_or_default();
-            if config.is_rst_directive(dir_name) {
+            if config.directive_content_mode(dir_name) == DirectiveContentType::Rst {
                 parse_body_element(stream, &mut directive, config)?;
             } else {
                 let raw = AstNode::new_ref(NodeClass::RawContent);
@@ -45,16 +47,7 @@ pub(crate) fn parse_directive(
                 directive.push_child(raw);
             }
         }
-        let dedent = stream.consume().len();
-        if dedent != indent {
-            let width = dedent.abs_diff(indent);
-            let rel_indent = if dedent < indent {
-                Token::indent(width)
-            } else {
-                Token::dedent(width)
-            };
-            stream.insert_at_cursor(rel_indent);
-        }
+        finish_indented_block(stream, indent);
     }
     Ok(directive)
 }

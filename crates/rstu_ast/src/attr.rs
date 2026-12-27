@@ -9,6 +9,8 @@ use std::ops::Index;
 #[derive(Debug, Clone, PartialEq)]
 pub enum AttributeType {
     Integer(i32),
+    I64(i64),
+    U64(u64),
     Float(f64),
     String(String),
     Usize(usize),
@@ -18,6 +20,8 @@ impl AttributeType {
     pub fn as_str(&self) -> Option<String> {
         match self {
             AttributeType::Integer(value) => Some(value.to_string()),
+            AttributeType::I64(value) => Some(value.to_string()),
+            AttributeType::U64(value) => Some(value.to_string()),
             AttributeType::Float(value) => Some(value.to_string()),
             AttributeType::String(value) => Some(value.clone()),
             AttributeType::Usize(value) => Some(value.to_string()),
@@ -27,6 +31,8 @@ impl AttributeType {
     pub(crate) fn to_json_value(&self) -> Value {
         match self {
             AttributeType::Integer(value) => Value::from(*value),
+            AttributeType::I64(value) => Value::from(*value),
+            AttributeType::U64(value) => Value::from(*value),
             AttributeType::Float(value) => Value::from(*value),
             AttributeType::String(value) => Value::String(value.clone()),
             AttributeType::Usize(value) => Value::from(*value as u64),
@@ -128,19 +134,19 @@ impl_from_unsigned!(u8, u16, u32, usize);
 
 impl From<i64> for AttributeType {
     fn from(value: i64) -> Self {
-        AttributeType::Integer(value as i32)
+        AttributeType::I64(value)
     }
 }
 
 impl From<isize> for AttributeType {
     fn from(value: isize) -> Self {
-        AttributeType::Integer(value as i32)
+        AttributeType::I64(value as i64)
     }
 }
 
 impl From<u64> for AttributeType {
     fn from(value: u64) -> Self {
-        AttributeType::Usize(value as usize)
+        AttributeType::U64(value)
     }
 }
 
