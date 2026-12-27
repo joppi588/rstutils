@@ -1,0 +1,13 @@
+<document source="test data">
+    <literal_block classes="code latex testclass" xml:space="preserve">
+        hello
+        <inline classes="keyword">
+            \emph
+        <inline classes="name builtin">
+            {
+        world
+        <inline classes="name builtin">
+            }
+
+        <inline classes="comment">
+            % emphasize

@@ -1,0 +1,53 @@
+class: Document
+children:
+- class: Directive
+  attributes:
+    directive_arguments: python3
+    directive_type: code
+    indent: 2
+  children:
+  - class: FieldList
+    children:
+    - class: FieldListItem
+      attributes:
+        fieldname: class
+      children:
+      - class: Block
+        attributes:
+          indent: 8
+        children:
+        - class: Paragraph
+          children:
+          - class: PlainText
+            attributes:
+              text: "testclass\n"
+    - class: FieldListItem
+      attributes:
+        fieldname: name
+      children:
+      - class: Block
+        attributes:
+          indent: 7
+        children:
+        - class: Paragraph
+          children:
+          - class: PlainText
+            attributes:
+              text: "my_function\n"
+    - class: FieldListItem
+      attributes:
+        fieldname: number-lines
+      children:
+      - class: Block
+        attributes:
+          indent: 15
+        children:
+        - class: Paragraph
+          children:
+          - class: PlainText
+            attributes:
+              text: "7\n"
+    - class: BlankLine
+  - class: RawContent
+    attributes:
+      text: "def my_function():\n    '''Test the lexer.\n'''\n\n# and now for something completely different\nprint(8/2)\n"

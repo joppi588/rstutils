@@ -1,0 +1,39 @@
+class: Document
+children:
+- class: Directive
+  attributes:
+    directive_type: code
+    indent: 2
+  children:
+  - class: FieldList
+    children:
+    - class: FieldListItem
+      attributes:
+        fieldname: class
+      children:
+      - class: Block
+        attributes:
+          indent: 8
+        children:
+        - class: Paragraph
+          children:
+          - class: PlainText
+            attributes:
+              text: "testclass\n"
+    - class: FieldListItem
+      attributes:
+        fieldname: name
+      children:
+      - class: Block
+        attributes:
+          indent: 7
+        children:
+        - class: Paragraph
+          children:
+          - class: PlainText
+            attributes:
+              text: "without argument\n"
+    - class: BlankLine
+  - class: RawContent
+    attributes:
+      text: "This is a code block with generic options.\n"
