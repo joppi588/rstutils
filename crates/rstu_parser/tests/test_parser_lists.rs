@@ -18,9 +18,9 @@ use test_parser::rst_vs_yaml;
 #[case::b04("bullet_04")]
 #[case::b07("bullet_07")]
 #[case::b09("bullet_09")]
-#[case("bullet_list")]
-#[case("compact_bullet_list")]
-#[case("nested_bullet_list")]
+#[case::b10("bullet_10")]
+#[case::b11("bullet_11")]
+#[case::b12("bullet_12")]
 fn ok_bullet_list(#[case] test_case: &str) {
     rst_vs_yaml!("lists/bullet_list", test_case)
 }
@@ -82,7 +82,7 @@ fn ok_enumerated_list(#[case] test_case: &str) {
 
 #[rstest]
 #[case::e02("enumerated_02", PE::ListEnd)]
-#[case::e14("14_unindented_enumerated_continuation", PE::ListEnd)]
+#[case::e14a("enumerated_14a", PE::ListEnd)]
 #[case::e20("enumerated_20", PE::ListEnd)]
 fn err_enumerated_list(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("lists/enumerated_list", test_case, expected_error);
@@ -167,22 +167,22 @@ fn err_field_list(#[case] test_case: &str, #[case] expected_error: PE) {
 }
 
 #[rstest]
-#[case::o01("01_short_options")]
-#[case::o02("02_long_options")]
-#[case::o03("03_old_gnu_options")]
-#[case::o04("04_vms_dos_options")]
-#[case::o05("05_mixed_options")]
-#[case::o06("06_aliased_options")]
-#[case::o07("07_descriptions_aligned")]
-#[case::o08("08_descriptions_unaligned")]
-#[case::o09("09_descriptions_next_line")]
-#[case::o10("10_multiple_body_elements")]
-#[case::o11("11_empty_item_no_blank")]
-#[case::o12("12_argument_delimiters")]
-// #[case::o13("13_edge_cases")] // TODO: Separate into errors and warnings (-> linter)
-// #[case::o14("14_complex_arguments")]
+#[case::o01("options_list_01")]
+#[case::o02("options_list_02")]
+#[case::o03("options_list_03")]
+#[case::o04("options_list_04")]
+#[case::o05("options_list_05")]
+#[case::o06("options_list_06")]
+#[case::o07("options_list_07")]
+#[case::o08("options_list_08")]
+#[case::o09("options_list_09")]
+#[case::o10("options_list_10")]
+#[case::o11("options_list_11")]
+#[case::o12("options_list_12")]
+// #[case::o13("options_list_13")] // TODO: Separate into errors and warnings (-> linter)
+// #[case::o14("options_list_14")]
 // TODO: Lexer currently panics on the Unicode arrow in this paragraph.
-// #[case::o15("15_incorrect_syntax")]
+// #[case::o15("options_list_15")]
 fn ok_option_list(#[case] test_case: &str) {
     rst_vs_yaml!("lists/option_list", test_case)
 }

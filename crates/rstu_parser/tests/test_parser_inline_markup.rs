@@ -12,7 +12,7 @@ use test_parser::rst_vs_yaml;
 
 #[test]
 fn ok_inline_variants() {
-    rst_vs_yaml!("inline", "inline_variants")
+    rst_vs_yaml!("inline", "inline_00")
 }
 
 #[rstest]

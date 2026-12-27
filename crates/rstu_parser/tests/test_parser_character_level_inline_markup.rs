@@ -24,7 +24,7 @@ use test_parser::rst_vs_yaml;
 #[case::i00("inline_targets_00")]
 #[case::f00("footnote_reference_00")]
 #[case::c00("citation_reference_00")]
-#[case::s00("substitution_references_00")]
+#[case::sr00("substitution_references_00")]
 #[case::m00("markup_recognition_rules_00")]
 #[case::m01("markup_recognition_rules_01")]
 #[case::m02("markup_recognition_rules_02")]
@@ -39,7 +39,7 @@ fn ok_character_level_inline_markup(#[case] test_case: &str) {
 #[rstest]
 #[case::e00("emphasis_00", PE::UnexpectedToken)]
 #[case::l01("literal_01", PE::UnexpectedToken)]
-#[case::s00("standalone_hyperlink_00", PE::UnexpectedToken)]
+#[case::sh00("standalone_hyperlink_00", PE::UnexpectedToken)]
 #[ignore]
 fn err_character_level_inline_markup(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("character_level_inline_markup", test_case, expected_error);

@@ -7,7 +7,6 @@ use rstest::rstest;
 mod test_parser;
 use test_parser::rst_vs_yaml;
 #[rstest]
-#[case("paragraph_w_bullet")]
 #[case::p00("paragraphs_00")]
 #[case::p01("paragraphs_01")]
 #[case::p02("paragraphs_02")]
@@ -15,6 +14,7 @@ use test_parser::rst_vs_yaml;
 // TODO: A. Einstein case, tbc. no error in docutils.
 // #[case::p04("paragraphs_04")]
 #[case::p05("paragraphs_05")]
+#[case::p06("paragraphs_06")]
 fn ok_paragraph(#[case] test_case: &str) {
     rst_vs_yaml!("paragraphs", test_case)
 }

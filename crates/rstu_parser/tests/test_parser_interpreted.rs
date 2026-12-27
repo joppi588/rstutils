@@ -25,7 +25,7 @@ use test_parser::rst_vs_yaml;
 #[case::b12("basics_12")]
 #[case::b14("basics_14")]
 #[case::b15("basics_15")]
-#[case::b15("basics_16")]
+#[case::b16("basics_16")]
 #[case::c00("code_00")]
 #[case::cp00("code_parsing_00")]
 #[case::cp01("code_parsing_01")]
@@ -44,7 +44,7 @@ fn ok_interpreted(#[case] test_case: &str) {
 }
 
 #[rstest]
-#[case::b03a("basics_03b", PE::InlineMissingClosing)]
+#[case::b03b("basics_03b", PE::InlineMissingClosing)]
 #[case::b07("basics_07", PE::InlineMissingClosing)]
 #[case::b13("basics_13", PE::InlineMissingClosing)]
 #[case::u02("unknown_roles_02", PE::RolePrefixAndPostfix)]
