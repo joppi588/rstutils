@@ -15,7 +15,7 @@ use test_parser::rst_vs_yaml;
 #[case::a01("auto_numbered_footnotes_01")]
 #[case::a02("auto_numbered_footnotes_02")]
 #[case::a03("auto_numbered_footnotes_03")]
-#[case::a00("auto_symbol_footnotes_00")]
+#[case::as00("auto_symbol_footnotes_00")]
 #[case::f00("footnotes_00")]
 #[case::f01("footnotes_01")]
 #[case::f02("footnotes_02")]

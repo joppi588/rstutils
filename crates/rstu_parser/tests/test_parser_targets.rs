@@ -49,17 +49,17 @@ fn err_targets(#[case] test_case: &str, #[case] expected_error: PE) {
 }
 
 #[rstest]
-#[case::inline_targets("inline_targets_00")]
-#[case::inline_targets("inline_targets_01")]
-#[case::inline_targets("inline_targets_02")]
-#[case::inline_targets("inline_targets_03")]
+#[case::i00("inline_targets_00")]
+#[case::i01("inline_targets_01")]
+#[case::i02("inline_targets_02")]
+#[case::i03("inline_targets_03")]
 fn ok_inline_target(#[case] test_case: &str) {
     rst_vs_yaml!("targets/internal_target", test_case)
 }
 
 #[rstest]
-#[case::inline_targets("inline_targets_04", PE::TargetMissingClosing)]
-#[case::inline_targets("inline_targets_05", PE::TargetMissingClosing)]
+#[case::i04("inline_targets_04", PE::TargetMissingClosing)]
+#[case::i05("inline_targets_05", PE::TargetMissingClosing)]
 fn err_inline_targets(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("targets/internal_target", test_case, expected_error);
 }

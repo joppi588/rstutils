@@ -27,7 +27,7 @@ fn ok_directive(#[case] test_case: &str) {
 #[case::c01("code_01")]
 #[case::c02("code_02")]
 #[case::c04("code_04")]
-#[case::c04("code_05")]
+#[case::c05("code_05")]
 #[case::cp00("code_parsing_00")]
 #[case::cp01("code_parsing_01")]
 #[case::cp02("code_parsing_02")]
@@ -38,8 +38,8 @@ fn ok_code(#[case] test_case: &str) {
 }
 
 #[rstest]
-#[case::c05("code_03", PE::InvalidNumber)]
-#[case::c05("code_parsing_03", PE::InvalidNumber)]
+#[case::c03("code_03", PE::InvalidNumber)]
+#[case::cp03("code_parsing_03", PE::InvalidNumber)]
 fn err_code(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("directives/code", test_case, expected_error);
 }

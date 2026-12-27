@@ -11,7 +11,7 @@ use test_parser::rst_err;
 use test_parser::rst_vs_yaml;
 
 #[rstest]
-#[case::e01("various_00")]
+#[case::v00("various_00")]
 fn ok_various(#[case] test_case: &str) {
     rst_vs_yaml!("various", test_case)
 }

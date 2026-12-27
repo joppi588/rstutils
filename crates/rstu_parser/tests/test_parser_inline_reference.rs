@@ -10,26 +10,26 @@ use test_parser::rst_err;
 use test_parser::rst_vs_yaml;
 
 #[rstest]
-// #[case::references("references_00")] // TODO: Activate test cases
-// #[case::references("references_01")]
-// #[case::references("references_02")]
-// #[case::references("references_03")]
-// #[case::references("references_04")]
-// #[case::references("references_05")]
-// #[case::references("references_06")]
+// #[case::r00("references_00")] // TODO: Activate test cases
+// #[case::r01("references_01")]
+// #[case::r02("references_02")]
+// #[case::r03("references_03")]
+// #[case::r04("references_04")]
+// #[case::r05("references_05")]
+// #[case::r06("references_06")]
 #[case::c00("citation_reference_00")]
 #[case::c01("citation_reference_01")]
 #[case::c02("citation_reference_02")]
-#[case::footnote_reference("footnote_reference_00")]
-#[case::footnote_reference("footnote_reference_01")]
-#[case::footnote_reference("footnote_reference_02")]
-#[case::footnote_reference("footnote_reference_03")]
+#[case::f00("footnote_reference_00")]
+#[case::f01("footnote_reference_01")]
+#[case::f02("footnote_reference_02")]
+#[case::f03("footnote_reference_03")]
 fn ok_inline_reference(#[case] test_case: &str) {
     rst_vs_yaml!("inline/reference", test_case)
 }
 
 #[rstest]
-#[case::ea01("embedded_aliases_00")]
+#[case::ea00("embedded_aliases_00")]
 #[case::ea01("embedded_aliases_01")]
 #[case::ea02("embedded_aliases_02")]
 #[case::ea03("embedded_aliases_03")]
@@ -103,12 +103,12 @@ fn ok_standalone_hyperlink(#[case] test_case: &str) {
 #[case::s04("substitution_references_04")]
 #[case::s05("substitution_references_05")]
 #[case::s06("substitution_references_06")]
-#[case::s06("substitution_references_07")]
+#[case::s07("substitution_references_07")]
 fn ok_substitution_references(#[case] test_case: &str) {
     rst_vs_yaml!("inline/reference", test_case)
 }
 
 // TODO: Err cases
-// #[case::embedded_aliases("embedded_aliases_09")]
-// #[case::embedded_uris("embedded_uris_11")]
-// #[case::footnote_reference("footnote_reference_04")]
+// #[case::ea09("embedded_aliases_09")]
+// #[case::e11("embedded_uris_11")]
+// #[case::f04("footnote_reference_04")]

@@ -18,9 +18,9 @@ use test_parser::rst_vs_yaml;
 #[case::b04("bullet_04")]
 #[case::b07("bullet_07")]
 #[case::b09("bullet_09")]
-#[case("bullet_10")]
-#[case("bullet_11")]
-#[case("bullet_12")]
+#[case::b10("bullet_10")]
+#[case::b11("bullet_11")]
+#[case::b12("bullet_12")]
 fn ok_bullet_list(#[case] test_case: &str) {
     rst_vs_yaml!("lists/bullet_list", test_case)
 }
@@ -82,7 +82,7 @@ fn ok_enumerated_list(#[case] test_case: &str) {
 
 #[rstest]
 #[case::e02("enumerated_02", PE::ListEnd)]
-#[case::e14("enumerated_14a", PE::ListEnd)]
+#[case::e14a("enumerated_14a", PE::ListEnd)]
 #[case::e20("enumerated_20", PE::ListEnd)]
 fn err_enumerated_list(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("lists/enumerated_list", test_case, expected_error);

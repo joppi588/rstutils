@@ -12,13 +12,13 @@ use test_parser::rst_err;
 use test_parser::rst_vs_yaml;
 
 #[rstest]
-#[case("literal_blocks_00")]
+#[case::l00("literal_blocks_00")]
 #[case::i00("indented_literal_blocks_00")]
 #[case::i01("indented_literal_blocks_01")]
 #[case::i02("indented_literal_blocks_02")]
 #[case::i03("indented_literal_blocks_03")]
 #[case::i04("indented_literal_blocks_04")]
-#[case::i05("indented_literal_blocks_05b")]
+#[case::i05b("indented_literal_blocks_05b")]
 #[case::i06("indented_literal_blocks_06")]
 #[case::i07("indented_literal_blocks_07")]
 #[case::i08("indented_literal_blocks_08")]
