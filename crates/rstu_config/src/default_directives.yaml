@@ -1,3 +1,7 @@
+- name: code
+  content_type: raw
+  fields:
+    - number-lines: number
 - name: figure
   content_type: rst
 - name: image
