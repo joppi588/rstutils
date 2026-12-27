@@ -718,51 +718,52 @@ mod tests {
     /// GIVEN named, colon-anonymous, and shorthand anonymous target markers
     /// WHEN the lexer matches the line-start token
     /// THEN it returns the complete marker without consuming surrounding text
-    #[test]
-    fn hyperlink_target_markers_match_before_generic_explicit_markup() {
-        for (input, expected_kind, expected_lexeme) in [
-            ("\n.. _target:\n", TK::HyperlinkTarget, ".. _target:"),
-            ("\n.. _`a: phrase`:\n", TK::HyperlinkTargetQuote, ".. _`"),
-            (
-                "\n.. _a very long target name,\n   split across lines:\n",
-                TK::HyperlinkTarget,
-                ".. _a very long target name,\n   split across lines:",
-            ),
-            (
-                "\n.. _`and another,\n   with backquotes`:\n",
-                TK::HyperlinkTargetQuote,
-                ".. _`",
-            ),
-            (
-                "\n.. __: https://example.org\n",
-                TK::HyperlinkTargetAnonymous,
-                ".. __:",
-            ),
-            (
-                "\n__ https://example.org\n",
-                TK::HyperlinkTargetAnonymousShort,
-                "__ ",
-            ),
-        ] {
-            let (kind, lexeme) = TK::match_token(input, TC::ALL).unwrap();
-            assert_eq!(kind, expected_kind, "{input:?}");
-            assert_eq!(lexeme, expected_lexeme, "{input:?}");
-        }
+    #[rstest]
+    #[case("\n.. _target:\n", TK::HyperlinkTarget, ".. _target:")]
+    #[case("\n.. _`a: phrase`:\n", TK::HyperlinkTargetQuote, ".. _`")]
+    #[case(
+        "\n.. _a very long target name,\n   split across lines:\n",
+        TK::HyperlinkTarget,
+        ".. _a very long target name,\n   split across lines:"
+    )]
+    #[case(
+        "\n.. _`and another,\n   with backquotes`:\n",
+        TK::HyperlinkTargetQuote,
+        ".. _`"
+    )]
+    #[case(
+        "\n.. __: https://example.org\n",
+        TK::HyperlinkTargetAnonymous,
+        ".. __:"
+    )]
+    #[case("\n__ https://example.org\n", TK::HyperlinkTargetAnonymousShort, "__ ")]
+    fn hyperlink_target_markers_match_before_generic_explicit_markup(
+        #[case] input: &str,
+        #[case] expected_kind: TK,
+        #[case] expected_lexeme: &str,
+    ) {
+        let (kind, lexeme) = TK::match_token(input, TC::ALL).unwrap();
+        assert_eq!(kind, expected_kind, "{input:?}");
+        assert_eq!(lexeme, expected_lexeme, "{input:?}");
     }
 
     /// GIVEN directive, comment, or non-line-start underscore text
     /// WHEN target tokens are matched
     /// THEN the text is not classified as a hyperlink target
+    #[rstest]
+    #[case("\n.. image:: file.png\n")]
+    #[case("\n.. ordinary comment\n")]
+    fn hyperlink_target_markers_reject_nearby_syntax(#[case] input: &str) {
+        assert_eq!(TK::HyperlinkTarget.find_lexeme(input), None, "{input:?}");
+        assert_eq!(
+            TK::HyperlinkTargetAnonymous.find_lexeme(input),
+            None,
+            "{input:?}"
+        );
+    }
+
     #[test]
-    fn hyperlink_target_markers_reject_nearby_syntax() {
-        for input in ["\n.. image:: file.png\n", "\n.. ordinary comment\n"] {
-            assert_eq!(TK::HyperlinkTarget.find_lexeme(input), None, "{input:?}");
-            assert_eq!(
-                TK::HyperlinkTargetAnonymous.find_lexeme(input),
-                None,
-                "{input:?}"
-            );
-        }
+    fn hyperlink_target_markers_reject_word_suffix() {
         assert_eq!(
             TK::HyperlinkTargetAnonymous.find_lexeme("word__ text"),
             None
@@ -792,62 +793,70 @@ mod tests {
         assert_eq!(TK::InlineLiteralEnd.find_lexeme("x`` "), Some("``"));
     }
 
-    #[test]
-    fn role_delimiters_match_and_precede_backquote_tokens() {
-        for (input, expected_kind, expected_lexeme) in [
-            (" :custom-role:`text", TK::RolePrefix, ":custom-role:`"),
-            ("x`:custom_role: ", TK::RolePostfix, "`:custom_role:"),
-            (" :é+role.v2:`value", TK::RolePrefix, ":é+role.v2:`"),
-        ] {
-            let (kind, lexeme) = TK::match_token(input, TC::ALL).unwrap();
-
-            assert_eq!(kind, expected_kind, "{input:?}");
-            assert_eq!(lexeme, expected_lexeme, "{input:?}");
-        }
+    #[rstest]
+    #[case(" :custom-role:`text", TK::RolePrefix, ":custom-role:`")]
+    #[case("x`:custom_role: ", TK::RolePostfix, "`:custom_role:")]
+    #[case(" :é+role.v2:`value", TK::RolePrefix, ":é+role.v2:`")]
+    fn role_delimiters_match_and_precede_backquote_tokens(
+        #[case] input: &str,
+        #[case] expected_kind: TK,
+        #[case] expected_lexeme: &str,
+    ) {
+        let (kind, lexeme) = TK::match_token(input, TC::ALL).unwrap();
+        assert_eq!(kind, expected_kind, "{input:?}");
+        assert_eq!(lexeme, expected_lexeme, "{input:?}");
     }
 
-    #[test]
-    fn role_delimiters_reject_invalid_role_names() {
-        for input in [
-            " :-role:`text",
-            " :role-:`text",
-            " :role--name:`text",
-            " :role__name:`text",
-            " :role name:`text",
-            "x`:+role: ",
-            "x`:role.: ",
-            "x`:role..name: ",
-        ] {
-            assert_eq!(TK::RolePrefix.find_lexeme(input), None, "{input:?}");
-            assert_eq!(TK::RolePostfix.find_lexeme(input), None, "{input:?}");
-        }
+    #[rstest]
+    #[case(" :-role:`text")]
+    #[case(" :role-:`text")]
+    #[case(" :role--name:`text")]
+    #[case(" :role__name:`text")]
+    #[case(" :role name:`text")]
+    #[case("x`:+role: ")]
+    #[case("x`:role.: ")]
+    #[case("x`:role..name: ")]
+    fn role_delimiters_reject_invalid_role_names(#[case] input: &str) {
+        assert_eq!(TK::RolePrefix.find_lexeme(input), None, "{input:?}");
+        assert_eq!(TK::RolePostfix.find_lexeme(input), None, "{input:?}");
     }
 
     /// GIVEN an inline start delimiter immediately enclosed by matching brackets or quotes
     /// WHEN the enclosed-start token is matched
     /// THEN the entire enclosed delimiter is classified as plain text
-    #[test]
-    fn enclosed_inline_start_matches_matching_pairs() {
-        for input in [" (*) ", " <**> ", " [``] ", " ⁅*⁆ ", " “*„ ", " '|' "] {
-            assert!(
-                TK::EnclosedInlineStart.find_lexeme(input).is_some(),
-                "expected an enclosed start in {input:?}"
-            );
-        }
+    #[rstest]
+    #[case(" (*) ")]
+    #[case(" <**> ")]
+    #[case(" [``] ")]
+    #[case(" ⁅*⁆ ")]
+    #[case(" “*„ ")]
+    #[case(" '|' ")]
+    fn enclosed_inline_start_matches_matching_pairs(#[case] input: &str) {
+        assert!(
+            TK::EnclosedInlineStart.find_lexeme(input).is_some(),
+            "expected an enclosed start in {input:?}"
+        );
     }
 
     /// GIVEN mismatched brackets or a start not immediately followed by a closer
     /// WHEN the enclosed-start token is matched
     /// THEN it does not claim the text
+    #[rstest]
+    #[case(" (*] ")]
+    #[case(" (*x*) ")]
+    #[case(" ( * ) ")]
+    #[case(" „*’ ")]
+    #[case(" »*‹ ")]
+    fn enclosed_inline_start_rejects_mismatches_and_nonadjacent_closers(#[case] input: &str) {
+        assert_eq!(
+            TK::EnclosedInlineStart.find_lexeme(input),
+            None,
+            "{input:?}"
+        );
+    }
+
     #[test]
-    fn enclosed_inline_start_rejects_mismatches_and_nonadjacent_closers() {
-        for input in [" (*] ", " (*x*) ", " ( * ) ", " „*’ ", " »*‹ "] {
-            assert_eq!(
-                TK::EnclosedInlineStart.find_lexeme(input),
-                None,
-                "{input:?}"
-            );
-        }
+    fn enclosed_inline_start_rejection_keeps_ps_quote_emphasis_behavior() {
         assert_eq!(TK::EmphasisStart.find_lexeme("„*’ "), Some("*"));
         assert_eq!(TK::EmphasisEnd.find_lexeme("»*‹ "), Some("*"));
         assert_eq!(TK::EmphasisStart.find_lexeme("»*‹ "), None);
@@ -962,21 +971,21 @@ mod tests {
         assert_eq!(TK::Field.find_lexeme(" :-field: value"), Some(":-field:"));
     }
 
-    #[test]
-    fn footnote_reference_subtypes_match_and_belong_to_their_categories() {
-        for (input, expected_kind, expected_lexeme) in [
-            (" [1]_ ", TK::FootnoteReference, "[1]_"),
-            (" [#]_ ", TK::FootnoteReference, "[#]_"),
-            (" [#label]_ ", TK::FootnoteReference, "[#label]_"),
-            (" [*]_ ", TK::FootnoteReference, "[*]_"),
-        ] {
-            let (kind, lexeme) = TK::match_token(input, TC::ALL).unwrap();
-
-            assert_eq!(kind, expected_kind);
-            assert_eq!(lexeme, expected_lexeme);
-            assert!(kind.is(TC::INLINE_REFERENCE));
-            assert!(kind.is(TC::DEFINITION_LIST));
-        }
+    #[rstest]
+    #[case(" [1]_ ", TK::FootnoteReference, "[1]_")]
+    #[case(" [#]_ ", TK::FootnoteReference, "[#]_")]
+    #[case(" [#label]_ ", TK::FootnoteReference, "[#label]_")]
+    #[case(" [*]_ ", TK::FootnoteReference, "[*]_")]
+    fn footnote_reference_subtypes_match_and_belong_to_their_categories(
+        #[case] input: &str,
+        #[case] expected_kind: TK,
+        #[case] expected_lexeme: &str,
+    ) {
+        let (kind, lexeme) = TK::match_token(input, TC::ALL).unwrap();
+        assert_eq!(kind, expected_kind);
+        assert_eq!(lexeme, expected_lexeme);
+        assert!(kind.is(TC::INLINE_REFERENCE));
+        assert!(kind.is(TC::DEFINITION_LIST));
     }
 
     #[test]
@@ -1021,39 +1030,39 @@ mod tests {
         );
     }
 
-    #[test]
-    fn uri_matches_registered_schemes_and_preserves_uri_forms() {
-        for (input, expected) in [
-            (" http://example.com ", "http://example.com"),
-            (
-                " http:/one-slash-only.absolute.path ",
-                "http:/one-slash-only.absolute.path",
-            ),
-            (
-                " news:comp.infosystems.www.servers.unix ",
-                "news:comp.infosystems.www.servers.unix",
-            ),
-            (" tel:+48-816-555-1212 ", "tel:+48-816-555-1212"),
-            (" urn:isbn:0-486-27557-4 ", "urn:isbn:0-486-27557-4"),
-            (
-                " http://[1080:0:0:0:8:800:200C:417A]/IPv6address.html ",
-                "http://[1080:0:0:0:8:800:200C:417A]/IPv6address.html",
-            ),
-            (
-                " http://[3ffe:2a00:100:7031::1] (text)",
-                "http://[3ffe:2a00:100:7031::1",
-            ),
-            (
-                " http://example.org/ends-with-dot.>",
-                "http://example.org/ends-with-dot.",
-            ),
-            (
-                " http://example.org/ends-with-pluses++ ",
-                "http://example.org/ends-with-pluses++",
-            ),
-        ] {
-            assert_eq!(TK::Uri.find_lexeme(input), Some(expected), "{input:?}");
-        }
+    #[rstest]
+    #[case(" http://example.com ", "http://example.com")]
+    #[case(
+        " http:/one-slash-only.absolute.path ",
+        "http:/one-slash-only.absolute.path"
+    )]
+    #[case(
+        " news:comp.infosystems.www.servers.unix ",
+        "news:comp.infosystems.www.servers.unix"
+    )]
+    #[case(" tel:+48-816-555-1212 ", "tel:+48-816-555-1212")]
+    #[case(" urn:isbn:0-486-27557-4 ", "urn:isbn:0-486-27557-4")]
+    #[case(
+        " http://[1080:0:0:0:8:800:200C:417A]/IPv6address.html ",
+        "http://[1080:0:0:0:8:800:200C:417A]/IPv6address.html"
+    )]
+    #[case(
+        " http://[3ffe:2a00:100:7031::1] (text)",
+        "http://[3ffe:2a00:100:7031::1"
+    )]
+    #[case(
+        " http://example.org/ends-with-dot.>",
+        "http://example.org/ends-with-dot."
+    )]
+    #[case(
+        " http://example.org/ends-with-pluses++ ",
+        "http://example.org/ends-with-pluses++"
+    )]
+    fn uri_matches_registered_schemes_and_preserves_uri_forms(
+        #[case] input: &str,
+        #[case] expected: &str,
+    ) {
+        assert_eq!(TK::Uri.find_lexeme(input), Some(expected), "{input:?}");
     }
 
     #[test]
@@ -1070,14 +1079,22 @@ mod tests {
         );
     }
 
-    #[test]
-    fn uri_scheme_snapshot_contains_iana_active_schemes_only() {
+    #[rstest]
+    #[case("http")]
+    #[case("ftp")]
+    #[case("news")]
+    #[case("tel")]
+    #[case("urn")]
+    #[case("mailto")]
+    fn uri_scheme_snapshot_contains_iana_active_schemes_only(#[case] scheme: &str) {
         let schemes = IANA_URI_SCHEMES.split('|').collect::<Vec<_>>();
-
         assert_eq!(schemes.len(), 108);
-        for scheme in ["http", "ftp", "news", "tel", "urn", "mailto"] {
-            assert!(schemes.contains(&scheme));
-        }
+        assert!(schemes.contains(&scheme));
+    }
+
+    #[test]
+    fn uri_scheme_snapshot_excludes_unregistered_and_inactive_schemes() {
+        let schemes = IANA_URI_SCHEMES.split('|').collect::<Vec<_>>();
         assert!(schemes.contains(&"fax"));
         assert!(!schemes.contains(&"signal"));
     }
@@ -1099,72 +1116,39 @@ mod tests {
         );
     }
 
-    #[test]
-    fn substitution_reference_name_requires_non_space_boundaries_and_allows_newlines() {
-        for (kind, input, expected) in [
-            (
-                TK::SubstitutionReference,
-                " |line1\nline2| ",
-                "|line1\nline2|",
-            ),
-            (TK::HyperlinkSubRef, " |line1\nline2|_ ", "|line1\nline2|_"),
-            (
-                TK::HyperlinkSubRefAnonymous,
-                " |line1\nline2|__ ",
-                "|line1\nline2|__",
-            ),
-        ] {
-            assert_eq!(kind.find_lexeme(input), Some(expected));
-        }
+    #[rstest]
+    #[case(TK::SubstitutionReference, " |line1\nline2| ", "|line1\nline2|")]
+    #[case(TK::HyperlinkSubRef, " |line1\nline2|_ ", "|line1\nline2|_")]
+    #[case(TK::HyperlinkSubRefAnonymous, " |line1\nline2|__ ", "|line1\nline2|__")]
+    fn substitution_reference_name_requires_non_space_boundaries_and_allows_newlines(
+        #[case] kind: TK,
+        #[case] input: &str,
+        #[case] expected: &str,
+    ) {
+        assert_eq!(kind.find_lexeme(input), Some(expected));
+    }
 
-        for (
-            kind,
-            empty,
-            leading_space,
-            trailing_space,
-            leading_newline,
-            trailing_newline,
-            inner_pipe,
-        ) in [
-            (
-                TK::SubstitutionReference,
-                " || ",
-                " | name| ",
-                " |name | ",
-                " |\nname| ",
-                " |name\n| ",
-                " |na|me| ",
-            ),
-            (
-                TK::HyperlinkSubRef,
-                " ||_ ",
-                " | name|_ ",
-                " |name |_ ",
-                " |\nname|_ ",
-                " |name\n|_ ",
-                " |na|me|_ ",
-            ),
-            (
-                TK::HyperlinkSubRefAnonymous,
-                " ||__ ",
-                " | name|__ ",
-                " |name |__ ",
-                " |\nname|__ ",
-                " |name\n|__ ",
-                " |na|me|__ ",
-            ),
-        ] {
-            for input in [
-                empty,
-                leading_space,
-                trailing_space,
-                leading_newline,
-                trailing_newline,
-                inner_pipe,
-            ] {
-                assert_eq!(kind.find_lexeme(input), None, "{input:?}");
-            }
-        }
+    #[rstest]
+    #[case(TK::SubstitutionReference, " || ")]
+    #[case(TK::SubstitutionReference, " | name| ")]
+    #[case(TK::SubstitutionReference, " |name | ")]
+    #[case(TK::SubstitutionReference, " |\nname| ")]
+    #[case(TK::SubstitutionReference, " |name\n| ")]
+    #[case(TK::SubstitutionReference, " |na|me| ")]
+    #[case(TK::HyperlinkSubRef, " ||_ ")]
+    #[case(TK::HyperlinkSubRef, " | name|_ ")]
+    #[case(TK::HyperlinkSubRef, " |name |_ ")]
+    #[case(TK::HyperlinkSubRef, " |\nname|_ ")]
+    #[case(TK::HyperlinkSubRef, " |name\n|_ ")]
+    #[case(TK::HyperlinkSubRef, " |na|me|_ ")]
+    #[case(TK::HyperlinkSubRefAnonymous, " ||__ ")]
+    #[case(TK::HyperlinkSubRefAnonymous, " | name|__ ")]
+    #[case(TK::HyperlinkSubRefAnonymous, " |name |__ ")]
+    #[case(TK::HyperlinkSubRefAnonymous, " |\nname|__ ")]
+    #[case(TK::HyperlinkSubRefAnonymous, " |name\n|__ ")]
+    #[case(TK::HyperlinkSubRefAnonymous, " |na|me|__ ")]
+    fn substitution_reference_name_rejects_invalid_names(#[case] kind: TK, #[case] input: &str) {
+        assert_eq!(kind.find_lexeme(input), None, "{input:?}");
     }
 
     /// GIVEN citation labels with valid and invalid punctuation

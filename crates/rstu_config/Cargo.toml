@@ -10,3 +10,6 @@ repository.workspace = true
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde-saphyr = { version = "2", default-features = false, features = ["deserialize"] }
+
+[dev-dependencies]
+rstest = "0.24"

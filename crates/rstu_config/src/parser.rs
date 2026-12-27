@@ -119,17 +119,24 @@ impl ParserConfig {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rstest::rstest;
+
+    #[rstest]
+    #[case("figure")]
+    #[case("note")]
+    #[case("image")]
+    fn default_directives_and_fields_come_from_yaml(#[case] name: &str) {
+        let config = ParserConfig::default();
+        assert_eq!(
+            config.directive_content_mode(name),
+            DirectiveContentType::Rst,
+            "{name}"
+        );
+    }
 
     #[test]
-    fn default_directives_and_fields_come_from_yaml() {
+    fn default_directive_and_field_modes_are_correct() {
         let config = ParserConfig::default();
-        for name in ["figure", "note", "image"] {
-            assert_eq!(
-                config.directive_content_mode(name),
-                DirectiveContentType::Rst,
-                "{name}"
-            );
-        }
         assert_eq!(
             config.directive_content_mode("unknown"),
             DirectiveContentType::Raw
