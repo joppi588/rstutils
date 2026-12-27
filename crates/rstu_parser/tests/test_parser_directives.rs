@@ -23,13 +23,13 @@ fn ok_directive(#[case] test_case: &str) {
 }
 
 #[rstest]
-#[case::d00("image_00")]
+#[case::i00("image_00")]
 fn ok_image(#[case] test_case: &str) {
     rst_vs_yaml!("directives", test_case)
 }
 
 #[rstest]
-#[case::d00("image_01", PE::InvalidPixel)]
+#[case::i01("image_01", PE::InvalidPixel)]
 fn err_image(#[case] test_case: &str, #[case] expected_error: PE) {
-    rst_err!("doctest_blocks", test_case, expected_error);
+    rst_err!("directives", test_case, expected_error);
 }

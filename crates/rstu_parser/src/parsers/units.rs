@@ -27,7 +27,7 @@ fn number_from_text(text: &str) -> Option<ParsedNumber> {
     result
 }
 
-// TODO: Unify (parse_value takes an optional unit, None is treated as "unit-less")
+// TODO: #583: Unify (parse_value takes an optional unit, None is treated as "unit-less")
 
 pub(crate) fn parse_number(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     let start = stream.position_at_cursor();

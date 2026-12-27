@@ -41,37 +41,39 @@ struct DefaultDirective {
     fields: Vec<BTreeMap<String, FieldUnit>>,
 }
 
-fn default_directive_types() -> Vec<DirectiveTypeDef> {
+fn default_directive_types() -> BTreeMap<String, DirectiveTypeDef> {
     deserialize_directive_types(include_str!("default_directives.yaml"))
 }
 
-pub fn deserialize_directive_types(yaml: &str) -> Vec<DirectiveTypeDef> {
+pub fn deserialize_directive_types(yaml: &str) -> BTreeMap<String, DirectiveTypeDef> {
     let defaults: Vec<DefaultDirective> =
         serde_saphyr::from_str(yaml).expect("invalid embedded default directives YAML");
-    defaults
-        .into_iter()
-        .map(|default| {
-            let mut field_units = BTreeMap::new();
-            for (name, unit) in default.fields.into_iter().flatten() {
-                assert!(
-                    field_units.insert(name.clone(), unit).is_none(),
-                    "duplicate field {name:?} in default directive {:?}",
-                    default.name
-                );
-            }
-            DirectiveTypeDef {
-                name: default.name,
-                content_type: default.content_type,
-                field_units,
-            }
-        })
-        .collect()
+    let mut directives = BTreeMap::new();
+    for default in defaults {
+        let mut field_units = BTreeMap::new();
+        for (name, unit) in default.fields.into_iter().flatten() {
+            assert!(
+                field_units.insert(name.clone(), unit).is_none(),
+                "duplicate field {name:?} in default directive {:?}",
+                default.name
+            );
+        }
+        let directive = DirectiveTypeDef {
+            name: default.name,
+            content_type: default.content_type,
+            field_units,
+        };
+        directives
+            .entry(directive.name.clone())
+            .or_insert(directive);
+    }
+    directives
 }
 
 /// Configuration for parsing and diagnostics.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParserConfig {
-    pub directive_def: Vec<DirectiveTypeDef>,
+    pub directive_def: BTreeMap<String, DirectiveTypeDef>,
     pub min_indent: usize,
     pub free_field_units: BTreeMap<String, FieldUnit>,
 }
@@ -89,19 +91,14 @@ impl Default for ParserConfig {
 impl ParserConfig {
     pub fn directive_content_mode(&self, name: &str) -> DirectiveContentType {
         self.directive_def
-            .iter()
-            .find(|candidate| candidate.name == name)
+            .get(name)
             .map(|directive| directive.content_type)
             .unwrap_or(DirectiveContentType::Raw)
     }
 
     pub fn field_value_mode(&self, directive: Option<&str>, field_name: &str) -> FieldUnit {
         if let Some(directive_name) = directive {
-            let mode = self
-                .directive_def
-                .iter()
-                .find(|directive| directive.name == directive_name);
-            if let Some(directive_mode) = mode {
+            if let Some(directive_mode) = self.directive_def.get(directive_name) {
                 directive_mode
                     .field_units
                     .get(field_name)
@@ -143,11 +140,11 @@ mod tests {
         );
         assert_eq!(
             config.field_value_mode(Some("image"), "height"),
-            FieldUnit::Rst
+            FieldUnit::Pixel
         );
         assert_eq!(
             config.field_value_mode(Some("image"), "width"),
-            FieldUnit::Rst
+            FieldUnit::Pixel
         );
         assert_eq!(
             config.field_value_mode(Some("unknown"), "height"),
@@ -168,8 +165,11 @@ mod tests {
   - pixel: pixel
 "#;
         let directives = deserialize_directive_types(yaml);
-        assert_eq!(directives[0].content_type, DirectiveContentType::Raw);
-        let fields = &directives[0].field_units;
+        assert_eq!(
+            directives["example"].content_type,
+            DirectiveContentType::Raw
+        );
+        let fields = &directives["example"].field_units;
         assert_eq!(fields["raw"], FieldUnit::Raw);
         assert_eq!(fields["rst"], FieldUnit::Rst);
         assert_eq!(fields["number"], FieldUnit::Number);

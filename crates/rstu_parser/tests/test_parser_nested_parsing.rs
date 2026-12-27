@@ -26,11 +26,8 @@ use test_parser::rst_vs_yaml;
 fn ok_nested_parsing(#[case] test_case: &str) {
     // These fixtures check section nesting inside directive bodies, so parse the bodies as rst.
     let mut config = rstu_parser::Config::default();
-    config
-        .parser
-        .directive_def
-        .extend(deserialize_directive_types(
-            r#"
+    for (name, directive) in deserialize_directive_types(
+        r#"
 - name: nested
   content_type: rst
 - name: nested-section
@@ -42,6 +39,8 @@ fn ok_nested_parsing(#[case] test_case: &str) {
 - name: fresh-current
   content_type: rst
 "#,
-        ));
+    ) {
+        config.parser.directive_def.entry(name).or_insert(directive);
+    }
     rst_vs_yaml!("nested_parsing", test_case, &config.parser);
 }
