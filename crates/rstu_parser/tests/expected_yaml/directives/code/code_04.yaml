@@ -1,0 +1,20 @@
+class: Document
+children:
+- class: Directive
+  attributes:
+    directive_type: code
+    indent: 2
+  children:
+  - class: FieldList
+    children:
+    - class: FieldListItem
+      attributes:
+        fieldname: number-lines
+      children:
+      - class: Value
+        attributes:
+          value: 30
+    - class: BlankLine
+  - class: RawContent
+    attributes:
+      text: "This is a code block with text.\n"

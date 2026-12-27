@@ -1,0 +1,18 @@
+class: Document
+children:
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "Code not parsed but warning silenced in ParserTestCase.\n"
+- class: BlankLine
+- class: Directive
+  attributes:
+    directive_arguments: s-lang
+    directive_type: code
+    indent: 3
+  children:
+  - class: BlankLine
+  - class: RawContent
+    attributes:
+      text: "% abc.sl\nautoload(\"abc_mode\", \"abc\");\n"
