@@ -460,6 +460,7 @@ dependencies = [
 name = "rstu_config"
 version = "0.0.26"
 dependencies = [
+ "rstest",
  "serde",
  "serde-saphyr",
 ]

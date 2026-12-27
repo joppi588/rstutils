@@ -242,6 +242,7 @@ mod tests {
         EnumType, InvalidMarker,
     };
     use crate::parse_with_defaults;
+    use rstest::rstest;
     use rstu_ast::NodeClass;
 
     fn list_types(input: &str) -> Vec<String> {
@@ -271,14 +272,16 @@ mod tests {
         assert_eq!(enumerator_type("c"), Ok(EnumType::LowerAmbiguousC));
     }
 
-    #[test]
-    fn enumerator_type_rejects_invalid_markers() {
-        for marker in ["a1", "A!", "aB", "Xl"] {
-            assert_eq!(
-                enumerator_type(marker),
-                Err(InvalidMarker(marker.to_string()))
-            );
-        }
+    #[rstest]
+    #[case("a1")]
+    #[case("A!")]
+    #[case("aB")]
+    #[case("Xl")]
+    fn enumerator_type_rejects_invalid_markers(#[case] marker: &str) {
+        assert_eq!(
+            enumerator_type(marker),
+            Err(InvalidMarker(marker.to_string()))
+        );
     }
 
     #[test]
@@ -384,17 +387,14 @@ mod tests {
         assert_eq!(list_types("h. first\ni. second\n"), ["loweralpha"]);
     }
 
-    #[test]
-    fn enumerator_value_rejects_invalid_values() {
-        for (value, enumtype) in [
-            ("not-a-number", EnumType::Arabic),
-            ("A1", EnumType::Upperalpha),
-            ("invalid", EnumType::Lowerroman),
-        ] {
-            assert_eq!(
-                enumerator_value(value, enumtype),
-                Err(InvalidMarker(value.to_string()))
-            );
-        }
+    #[rstest]
+    #[case("not-a-number", EnumType::Arabic)]
+    #[case("A1", EnumType::Upperalpha)]
+    #[case("invalid", EnumType::Lowerroman)]
+    fn enumerator_value_rejects_invalid_values(#[case] value: &str, #[case] enumtype: EnumType) {
+        assert_eq!(
+            enumerator_value(value, enumtype),
+            Err(InvalidMarker(value.to_string()))
+        );
     }
 }
