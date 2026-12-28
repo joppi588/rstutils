@@ -39,6 +39,7 @@ fn ok_literal_blocks(#[case] test_case: &str) {
 #[case::i05a("indented_literal_blocks_05a", PE::MissingFinalBlankLine)]
 #[case::i12("indented_literal_blocks_12", PE::LiteralBlockInvalidQuoteMarker)]
 #[case::i14("indented_literal_blocks_14", PE::LiteralBlockMissingContent)]
+#[case::i16("indented_literal_blocks_16", PE::LiteralBlockInvalidQuoteMarker)]
 #[case::q03("quoted_literal_blocks_03", PE::LiteralBlockInvalidQuoteMarker)]
 #[case::q04("quoted_literal_blocks_04", PE::LiteralBlockInvalidQuoteMarker)]
 #[case::q05("quoted_literal_blocks_05", PE::LiteralBlockInconsistentQuoteMarker)]
