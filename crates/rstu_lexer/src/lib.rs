@@ -12,7 +12,7 @@ pub fn spaces(width: usize) -> String {
     " ".repeat(width)
 }
 
-pub fn tokenize(input: String) -> TokenStream {
+pub fn tokenize(mut input: String) -> TokenStream {
     let mut tokens = TokenStream::new(Vec::new());
     let mut last_token_kind = TK::BlankLine;
     let mut current_indent = 0;
@@ -79,6 +79,11 @@ pub fn tokenize(input: String) -> TokenStream {
         last_token_kind = token_kind;
         index += lexeme.len();
         position = position.advance(lexeme);
+        if token_kind == TK::EscapedChar {
+            // Mark the context for the next token as "escaped character"
+            input.replace_range(index - last_char_bytes..index, &r"\\\\"[..last_char_bytes]);
+            last_char_bytes = 1;
+        }
     }
     if current_indent > 0 {
         tokens.push(Token::dedent(current_indent), position);
@@ -91,6 +96,51 @@ pub fn tokenize(input: String) -> TokenStream {
 mod tests {
     use super::*;
     use crate::token_stream::TokenStream;
+    use rstest::rstest;
+
+    #[rstest]
+    #[case("*")]
+    #[case("é")]
+    #[case("€")]
+    #[case("🦀")]
+    fn escaped_character_does_not_serve_as_inline_end_context(#[case] escaped: &str) {
+        let input = format!("\n\n\\{escaped}* word\n\n");
+        let stream = tokenize(input);
+        assert_eq!(
+            stream.tokens(),
+            TokenStream::from_pairs(&[
+                (TK::BlankLine, "\n"),
+                (TK::EscapedChar, &format!("\\{escaped}")),
+                (TK::EmphasisEnd, "*"),
+                (TK::Spaces, " "),
+                (TK::Word, "word"),
+                (TK::NewLine, "\n"),
+                (TK::EoF, ""),
+            ])
+            .tokens()
+        );
+        assert_eq!(stream.position_at(2), Position { line: 1, column: 3 });
+        assert_eq!(stream.position_at(4), Position { line: 1, column: 5 });
+    }
+
+    #[test]
+    fn adjacent_escapes_preserve_original_lexemes_and_positions() {
+        let stream = tokenize("\n\n\\é\\*word\n\n".to_string());
+        assert_eq!(
+            stream.tokens(),
+            TokenStream::from_pairs(&[
+                (TK::BlankLine, "\n"),
+                (TK::EscapedChar, "\\é"),
+                (TK::EscapedChar, "\\*"),
+                (TK::Word, "word"),
+                (TK::NewLine, "\n"),
+                (TK::EoF, ""),
+            ])
+            .tokens()
+        );
+        assert_eq!(stream.position_at(2), Position { line: 1, column: 3 });
+        assert_eq!(stream.position_at(3), Position { line: 1, column: 5 });
+    }
 
     #[test]
     fn tokenize_spaces_words() {

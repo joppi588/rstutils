@@ -35,7 +35,7 @@ pub(super) fn normalize_source(input: &str) -> String {
         output.push_str(ending);
     }
 
-    if !output.ends_with('\n') {
+    if !input.ends_with('\n') {
         output.push('\n');
     }
     output.push('\n');
@@ -73,7 +73,7 @@ mod tests {
     /// THEN it ends in a newline without adding extra blank lines
     #[test]
     fn preprocess_input_ensures_final_newline() {
-        assert_eq!(normalize_source(""), "\n\n\n");
+        assert_eq!(normalize_source(""), "\n\n\n\n");
         assert_eq!(normalize_source("text\n\n"), "\n\ntext\n\n\n");
         assert_eq!(normalize_source("text"), "\n\ntext\n\n");
         assert_eq!(

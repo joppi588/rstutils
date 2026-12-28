@@ -470,14 +470,14 @@ token_kinds!(
         // Keep recognition order aligned with the spec: strong before emphasis,
         // inline literals and inline internal targets before backquote constructs.
         (StrongStart, format!(r"{0}\*\*[^\s]", INLINE_PRE_CHARS_NO_ASTERISK)),
-        (StrongEnd, format!(r"[^\s\\]\*\*{0}", INLINE_POST_CHARS_NO_ASTERISK)),
+        (StrongEnd, format!(r"[^\s]\*\*{0}", INLINE_POST_CHARS_NO_ASTERISK)),
         (EmphasisStart, format!(r"(?:{0}\*[^\s]|\p{{Pf}}\*[^\s\p{{Pi}}])", INLINE_PRE_CHARS_NO_FINAL_QUOTE)),
-        (EmphasisEnd, format!(r"[^\s\\]\*{0}", INLINE_POST_CHARS_NO_ASTERISK)),
+        (EmphasisEnd, format!(r"[^\s]\*{0}", INLINE_POST_CHARS_NO_ASTERISK)),
         (InlineLiteralStart, format!(r"{0}``[^\s]", INLINE_PRE_CHARS)),
         (InlineLiteralEnd, format!(r"[^\s]``{0}", INLINE_POST_CHARS)),
         (InlineInternalTargetStart, format!(r"{0}_`[^\s`]", INLINE_PRE_CHARS)),
         (RolePrefix, format!(r"{0}(?::{1}:`)([^\s`])", INLINE_PRE_CHARS, ROLE_NAME)),
-        (RolePostfix, format!(r"[^\s\\](?:`:{0}:){1}", ROLE_NAME, INLINE_POST_CHARS)),
+        (RolePostfix, format!(r"[^\s](?:`:{0}:){1}", ROLE_NAME, INLINE_POST_CHARS)),
 
         // Inline references
         (HyperlinkSubRefAnonymous, format!(r"{0}\|{1}\|__{2}", INLINE_PRE_CHARS, SUBSTITUTION_NAME, INLINE_POST_CHARS)),
