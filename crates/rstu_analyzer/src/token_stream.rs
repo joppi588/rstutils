@@ -57,9 +57,9 @@ mod tests {
     use rstu_diagnostics::Position;
     use rstu_lexer::tokenize;
 
-    fn tokenize_analyze(input: &str) -> Diagnostics {
+    fn tokenize_analyze(input: String) -> Diagnostics {
         let mut diagnostics = Diagnostics::default();
-        let token_stream = tokenize(input);
+        let token_stream = tokenize(format!("\n\n{input}\n"));
         analyze(&token_stream, &ParserConfig::default(), &mut diagnostics);
         diagnostics
     }
@@ -72,7 +72,8 @@ mod tests {
         c
        d
    e
-  f"#;
+  f"#
+        .to_string();
         let diagnostics = tokenize_analyze(input);
 
         assert_eq!(
@@ -113,7 +114,7 @@ mod tests {
 
     #[test]
     fn dedent_after_blank_line_uses_following_source_line() {
-        let diagnostics = tokenize_analyze("root\n  child\n\n next\n");
+        let diagnostics = tokenize_analyze("root\n  child\n\n next\n".to_owned());
         assert_eq!(diagnostics.warnings.len(), 2);
         let warning = &diagnostics.warnings[0];
         assert_eq!(warning.code, Code::RelativeDedentTooSmall);

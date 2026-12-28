@@ -86,7 +86,10 @@ fn tokenize_ok_mixed_lorem_ipsum_file() {
         (TK::EoF, ""),
     ]);
 
-    assert_eq!(tokenize(&contents).tokens(), expected.tokens());
+    assert_eq!(
+        tokenize(format!("\n\n{contents}\n")).tokens(),
+        expected.tokens()
+    );
 }
 
 #[test]
@@ -123,7 +126,10 @@ fn tokenize_ok_indentation() {
         (TK::EoF, ""),
     ]);
 
-    assert_eq!(tokenize(&contents).tokens(), expected.tokens());
+    assert_eq!(
+        tokenize(format!("\n\n{contents}\n")).tokens(),
+        expected.tokens()
+    );
 }
 
 #[test]
@@ -150,7 +156,10 @@ fn tokenize_ok_indentation_2blanklines() {
         (TK::EoF, ""),
     ]);
 
-    assert_eq!(tokenize(&contents).tokens(), expected.tokens());
+    assert_eq!(
+        tokenize(format!("\n\n{contents}\n")).tokens(),
+        expected.tokens()
+    );
 }
 
 // GIVEN Dedent following two blank lines:
@@ -166,7 +175,7 @@ fn tokenize_dedent_position() {
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/indentation/indentation_00.rst");
     let contents = fs::read_to_string(path).expect("failed to read test file");
 
-    let token_stream = tokenize(&contents);
+    let token_stream = tokenize(format!("\n\n{contents}\n"));
     let expected_stream = TokenStream::new(
         [
             ((0, 1), TK::BlankLine, "\n"),
@@ -200,7 +209,7 @@ fn tokenize_dedent_position() {
 
 #[test]
 fn tokenize_punctuation_bullet_list() {
-    let contents = "\n:Authors: - Me\n";
+    let contents = "\n:Authors: - Me\n".to_owned();
 
     let expected = TokenStream::from_pairs(&[
         (TK::BlankLine, "\n\n"),
@@ -213,12 +222,15 @@ fn tokenize_punctuation_bullet_list() {
         (TK::EoF, ""),
     ]);
 
-    assert_eq!(tokenize(contents).tokens(), expected.tokens());
+    assert_eq!(
+        tokenize(format!("\n\n{contents}\n")).tokens(),
+        expected.tokens()
+    );
 }
 
 #[test]
 fn tokenize_block_quote_attribution_marker() {
-    let contents = "Block quote.\n    -- Sherlock Holmes\n";
+    let contents = "Block quote.\n    -- Sherlock Holmes\n".to_owned();
 
     let expected = TokenStream::from_pairs(&[
         (TK::BlankLine, "\n"),
@@ -237,5 +249,8 @@ fn tokenize_block_quote_attribution_marker() {
         (TK::EoF, ""),
     ]);
 
-    assert_eq!(tokenize(contents).tokens(), expected.tokens());
+    assert_eq!(
+        tokenize(format!("\n\n{contents}\n")).tokens(),
+        expected.tokens()
+    );
 }

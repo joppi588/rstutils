@@ -5,7 +5,8 @@
 const TAB_WIDTH: usize = 8;
 
 pub(super) fn normalize_source(input: &str) -> String {
-    let mut output = String::with_capacity(input.len() + 1);
+    let mut output = String::with_capacity(input.len() + 4);
+    output.push_str("\n\n");
 
     for line in input.split_inclusive('\n') {
         let (content, ending) = match line.strip_suffix('\n') {
@@ -37,6 +38,7 @@ pub(super) fn normalize_source(input: &str) -> String {
     if !output.ends_with('\n') {
         output.push('\n');
     }
+    output.push('\n');
     output
 }
 
@@ -51,7 +53,7 @@ mod tests {
     fn preprocess_input_expands_tabs_at_column_stops() {
         assert_eq!(
             normalize_source("\tindent\na\tb\t\u{e9}\tx"),
-            "        indent\na       b       \u{e9}       x\n"
+            "\n\n        indent\na       b       \u{e9}       x\n\n"
         );
     }
 
@@ -62,7 +64,7 @@ mod tests {
     fn preprocess_input_trims_line_ends() {
         assert_eq!(
             normalize_source("  text  \t\r\n \t\n\nlast  "),
-            "  text\r\n\n\nlast\n"
+            "\n\n  text\r\n\n\nlast\n\n"
         );
     }
 
@@ -71,12 +73,12 @@ mod tests {
     /// THEN it ends in a newline without adding extra blank lines
     #[test]
     fn preprocess_input_ensures_final_newline() {
-        assert_eq!(normalize_source(""), "\n");
-        assert_eq!(normalize_source("text\n\n"), "text\n\n");
-        assert_eq!(normalize_source("text"), "text\n");
+        assert_eq!(normalize_source(""), "\n\n\n");
+        assert_eq!(normalize_source("text\n\n"), "\n\ntext\n\n\n");
+        assert_eq!(normalize_source("text"), "\n\ntext\n\n");
         assert_eq!(
             normalize_source("escaped\\ (blank)\\\n"),
-            "escaped\\ (blank)\\ \n"
+            "\n\nescaped\\ (blank)\\ \n\n"
         );
     }
 }

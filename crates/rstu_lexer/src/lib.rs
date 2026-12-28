@@ -12,8 +12,7 @@ pub fn spaces(width: usize) -> String {
     " ".repeat(width)
 }
 
-pub fn tokenize(input: &str) -> TokenStream {
-    let input = format!("\n\n{input}\n"); // leading blank line
+pub fn tokenize(input: String) -> TokenStream {
     let mut tokens = TokenStream::new(Vec::new());
     let mut last_token_kind = TK::BlankLine;
     let mut current_indent = 0;
@@ -95,7 +94,7 @@ mod tests {
 
     #[test]
     fn tokenize_spaces_words() {
-        let input = "Hello World\n";
+        let input = "Hello World\n".to_string();
         let expected = TokenStream::from_pairs(&[
             (TK::BlankLine, "\n"),
             (TK::Word, "Hello"),
@@ -105,7 +104,10 @@ mod tests {
             (TK::EoF, ""),
         ]);
 
-        assert_eq!(tokenize(input).tokens(), expected.tokens());
+        assert_eq!(
+            tokenize(format!("\n\n{input}\n")).tokens(),
+            expected.tokens()
+        );
     }
 
     #[test]
@@ -113,7 +115,7 @@ mod tests {
         // GIVEN A string with and option like structure
         // WHEN parsed
         // THEN the Option token does not eat the newline
-        let input = "--option\nempty item\n";
+        let input = "--option\nempty item\n".to_string();
         let expected = TokenStream::from_pairs(&[
             (TK::BlankLine, "\n"),
             (TK::Option, "--option"),
@@ -125,12 +127,15 @@ mod tests {
             (TK::EoF, ""),
         ]);
 
-        assert_eq!(tokenize(input).tokens(), expected.tokens());
+        assert_eq!(
+            tokenize(format!("\n\n{input}\n")).tokens(),
+            expected.tokens()
+        );
     }
 
     #[test]
     fn tokenize_treats_unmatched_input_as_literal_string() {
-        let input = "abc\x07def\n";
+        let input = "abc\x07def\n".to_string();
         let expected = TokenStream::from_pairs(&[
             (TK::BlankLine, "\n"),
             (TK::Word, "abc"),
@@ -140,12 +145,15 @@ mod tests {
             (TK::EoF, ""),
         ]);
 
-        assert_eq!(tokenize(input).tokens(), expected.tokens());
+        assert_eq!(
+            tokenize(format!("\n\n{input}\n")).tokens(),
+            expected.tokens()
+        );
     }
 
     #[test]
     fn tokenize_grid_table_boundaries() {
-        let tokens = tokenize("+---+---+\n| a | b |\n+===+===+\n");
+        let tokens = tokenize("\n\n+---+---+\n| a | b |\n+===+===+\n\n".to_string());
         let boundary_kinds = tokens
             .tokens()
             .iter()
@@ -179,7 +187,7 @@ mod tests {
 
     #[test]
     fn tokenize_converts_indents_to_relative_indents_and_dedents() {
-        let input = "line_1\n    nested\n  dedented\n";
+        let input = "line_1\n    nested\n  dedented\n".to_string();
         let expected = TokenStream::from_pairs(&[
             (TK::BlankLine, "\n"),
             (TK::Word, "line_1"),
@@ -194,12 +202,15 @@ mod tests {
             (TK::EoF, ""),
         ]);
 
-        assert_eq!(tokenize(input).tokens(), expected.tokens());
+        assert_eq!(
+            tokenize(format!("\n\n{input}\n")).tokens(),
+            expected.tokens()
+        );
     }
 
     #[test]
     fn tokenize_emits_dedent_when_indented_block_returns_to_zero_indent() {
-        let input = "line_1\n    nested\nplain\n";
+        let input = "line_1\n    nested\nplain\n".to_string();
         let expected = TokenStream::from_pairs(&[
             (TK::BlankLine, "\n"),
             (TK::Word, "line_1"),
@@ -213,11 +224,14 @@ mod tests {
             (TK::EoF, ""),
         ]);
 
-        assert_eq!(tokenize(input).tokens(), expected.tokens());
+        assert_eq!(
+            tokenize(format!("\n\n{input}\n")).tokens(),
+            expected.tokens()
+        );
     }
 
-    fn located(input: &str) -> Vec<(TK, usize, usize)> {
-        let stream = tokenize(input);
+    fn located(input: String) -> Vec<(TK, usize, usize)> {
+        let stream = tokenize(format!("\n\n{input}\n"));
         stream
             .tokens()
             .iter()
@@ -235,7 +249,7 @@ mod tests {
     #[test]
     fn tokenize_counts_columns_in_characters() {
         assert_eq!(
-            located("A\t\u{e9}lan\n"),
+            located("A\t\u{e9}lan\n".to_string()),
             [
                 (TK::BlankLine, 0, 1),
                 (TK::Word, 1, 1),
@@ -252,7 +266,10 @@ mod tests {
     /// THEN EoF is at line 1, column 1
     #[test]
     fn tokenize_empty_input_positions_eof_at_start() {
-        assert_eq!(located(""), [(TK::BlankLine, 0, 1), (TK::EoF, 1, 1)]);
+        assert_eq!(
+            located("".to_string()),
+            [(TK::BlankLine, 0, 1), (TK::EoF, 1, 1)]
+        );
     }
 
     /// GIVEN an indented line followed by an unindented one
@@ -261,7 +278,7 @@ mod tests {
     #[test]
     fn tokenize_positions_indent_and_dedent() {
         assert_eq!(
-            located("one\n    two\nthree\n"),
+            located("one\n    two\nthree\n".to_string()),
             [
                 (TK::BlankLine, 0, 1),
                 (TK::Word, 1, 1),
@@ -282,7 +299,7 @@ mod tests {
     /// THEN the next word's column includes the consumed whitespace
     #[test]
     fn tokenize_counts_reduced_indentation_in_columns() {
-        let tokens = located("root\n    nested\n  reduced\n");
+        let tokens = located("root\n    nested\n  reduced\n".to_string());
 
         assert!(tokens.contains(&(TK::Word, 3, 3)));
     }
