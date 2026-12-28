@@ -27,6 +27,7 @@ use test_parser::rst_vs_yaml;
 #[case::i11("indented_literal_blocks_11")]
 #[case::i13a("indented_literal_blocks_13a")]
 #[case::i13b("indented_literal_blocks_13b")]
+#[case::i15("indented_literal_blocks_15")]
 #[case::q00("quoted_literal_blocks_00")]
 #[case::q01("quoted_literal_blocks_01")]
 #[case::q02("quoted_literal_blocks_02")]
