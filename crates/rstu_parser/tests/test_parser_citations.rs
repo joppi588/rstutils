@@ -24,7 +24,7 @@ fn ok_citations(#[case] test_case: &str) {
 }
 
 #[rstest]
-#[case::c06("citations_06", PE::UnexpectedToken)]
+#[case::c06("citations_06", PE::ListEnd)]
 fn err_citations(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("citations", test_case, expected_error);
 }

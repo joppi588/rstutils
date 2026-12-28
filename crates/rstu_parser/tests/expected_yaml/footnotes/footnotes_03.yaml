@@ -6,7 +6,7 @@ children:
   children:
   - class: Block
     attributes:
-      hanging_indent: 3
+      indent: 3
     children:
     - class: Paragraph
       children:

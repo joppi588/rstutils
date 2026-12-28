@@ -4,8 +4,7 @@ children:
   children:
   - class: PlainText
     attributes:
-      text: |
-        Mixed anonymous and labelled auto-numbered footnotes:
+      text: "Mixed anonymous and labelled auto-numbered footnotes:\n"
 - class: BlankLine
 - class: Paragraph
   children:
@@ -22,8 +21,7 @@ children:
       type: footnote
   - class: PlainText
     attributes:
-      text: |2
-         should be 1,
+      text: " should be 1,\n"
   - class: Reference
     attributes:
       refname: '#'
@@ -37,8 +35,7 @@ children:
       type: footnote
   - class: PlainText
     attributes:
-      text: |2
-         is one too many,
+      text: " is one too many,\n"
   - class: Reference
     attributes:
       refname: "#two"
@@ -52,66 +49,83 @@ children:
       type: footnote
   - class: PlainText
     attributes:
-      text: |2
-         doesn't exist.
+      text: " doesn't exist.\n"
 - class: BlankLine
 - class: Footnote
   attributes:
     label: '#'
   children:
-  - class: Paragraph
+  - class: Block
+    attributes:
+      indent: 6
     children:
-    - class: PlainText
-      attributes:
-        text: |
-          Auto-numbered footnote 1.
+    - class: Paragraph
+      children:
+      - class: PlainText
+        attributes:
+          text: "Auto-numbered footnote 1.\n"
 - class: Footnote
   attributes:
     label: "#two"
   children:
-  - class: Paragraph
+  - class: Block
+    attributes:
+      indent: 9
     children:
-    - class: PlainText
-      attributes:
-        text: |
-          Auto-numbered footnote 2.
+    - class: Paragraph
+      children:
+      - class: PlainText
+        attributes:
+          text: "Auto-numbered footnote 2.\n"
 - class: Footnote
   attributes:
     label: '#'
   children:
-  - class: Paragraph
+  - class: Block
+    attributes:
+      indent: 6
     children:
-    - class: PlainText
-      attributes:
-        text: |
-          Auto-numbered footnote 3.
+    - class: Paragraph
+      children:
+      - class: PlainText
+        attributes:
+          text: "Auto-numbered footnote 3.\n"
 - class: Footnote
   attributes:
     label: "#four"
   children:
-  - class: Paragraph
+  - class: Block
+    attributes:
+      indent: 10
     children:
-    - class: PlainText
-      attributes:
-        text: |
-          Auto-numbered footnote 4.
+    - class: Paragraph
+      children:
+      - class: PlainText
+        attributes:
+          text: "Auto-numbered footnote 4.\n"
 - class: Footnote
   attributes:
     label: "#five"
   children:
-  - class: Paragraph
+  - class: Block
+    attributes:
+      indent: 10
     children:
-    - class: PlainText
-      attributes:
-        text: |
-          Auto-numbered footnote 5.
+    - class: Paragraph
+      children:
+      - class: PlainText
+        attributes:
+          text: "Auto-numbered footnote 5.\n"
 - class: Footnote
   attributes:
     label: "#five"
   children:
-  - class: Paragraph
+  - class: Block
+    attributes:
+      indent: 10
     children:
-    - class: PlainText
-      attributes:
-        text: |
-          Auto-numbered footnote 5 again (duplicate).
+    - class: Paragraph
+      children:
+      - class: PlainText
+        attributes:
+          text: "Auto-numbered footnote 5 again (duplicate).\n"

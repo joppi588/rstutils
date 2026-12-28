@@ -5,6 +5,6 @@
      Literal block text.
 
 
-.. [#] Same line::
+.. [#] One line::
 
-  Literal block
+    Literal block

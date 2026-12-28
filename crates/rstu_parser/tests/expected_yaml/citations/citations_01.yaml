@@ -4,8 +4,12 @@ children:
   attributes:
     label: citation1234
   children:
-  - class: Paragraph
+  - class: Block
+    attributes:
+      indent: 17
     children:
-    - class: PlainText
-      attributes:
-        text: "This is a citation with year.\n"
+    - class: Paragraph
+      children:
+      - class: PlainText
+        attributes:
+          text: "This is a citation with year.\n"

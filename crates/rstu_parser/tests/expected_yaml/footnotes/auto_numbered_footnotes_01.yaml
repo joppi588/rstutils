@@ -14,29 +14,41 @@ children:
   attributes:
     label: "#first"
   children:
-  - class: Paragraph
+  - class: Block
+    attributes:
+      indent: 11
     children:
-    - class: PlainText
-      attributes:
-        text: "First auto-numbered footnote.\n"
+    - class: Paragraph
+      children:
+      - class: PlainText
+        attributes:
+          text: "First auto-numbered footnote.\n"
 - class: Footnote
   attributes:
     label: "#second"
   children:
-  - class: Paragraph
+  - class: Block
+    attributes:
+      indent: 12
     children:
-    - class: PlainText
-      attributes:
-        text: "Second auto-numbered footnote.\n"
+    - class: Paragraph
+      children:
+      - class: PlainText
+        attributes:
+          text: "Second auto-numbered footnote.\n"
 - class: Footnote
   attributes:
     label: "#third"
   children:
-  - class: Paragraph
+  - class: Block
+    attributes:
+      indent: 11
     children:
-    - class: PlainText
-      attributes:
-        text: "Third auto-numbered footnote.\n"
+    - class: Paragraph
+      children:
+      - class: PlainText
+        attributes:
+          text: "Third auto-numbered footnote.\n"
 - class: BlankLine
 - class: Paragraph
   children:

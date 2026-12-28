@@ -7,17 +7,55 @@ children:
   children:
   - class: Block
     attributes:
-      hanging_indent: 3
+      indent: 2
+    children:
+    - class: DefinitionList
+      children:
+      - class: DefinitionListItem
+        children:
+        - class: Term
+          children:
+          - class: PlainText
+            attributes:
+              text: What
+        - class: Definition
+          children:
+          - class: Block
+            attributes:
+              indent: 1
+            children:
+            - class: Paragraph
+              children:
+              - class: PlainText
+                attributes:
+                  text: "happens here:\n"
+            - class: LiteralBlock
+              attributes:
+                indent: 2
+                text: "Literal block text.\n"
+                type: FullyMinimized
+              children:
+              - class: BlankLine
+- class: BlankLine
+  attributes:
+    count: 2
+- class: Footnote
+  attributes:
+    label: '#'
+  children:
+  - class: Block
+    attributes:
+      indent: 2
     children:
     - class: Paragraph
       children:
       - class: PlainText
         attributes:
-          text: "What\nhappens here:\n"
+          text: "One line:\n"
     - class: LiteralBlock
       attributes:
         indent: 2
-        text: "Literal block text.\n"
+        text: "Literal block\n"
         type: FullyMinimized
       children:
       - class: BlankLine

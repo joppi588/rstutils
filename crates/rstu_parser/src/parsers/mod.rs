@@ -82,7 +82,9 @@ fn prepare_item_body(stream: &mut TokenStream, dedent_len: usize) -> Result<(), 
         None => match stream.token_at(next_line).kind {
             TK::Field
             | TK::BulletListMarker
+            | TK::Citation
             | TK::EnumeratedListMarker
+            | TK::FootNote
             | TK::Option
             | TK::EoF
             | TK::Dedent
