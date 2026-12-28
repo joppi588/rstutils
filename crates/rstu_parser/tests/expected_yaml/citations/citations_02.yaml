@@ -4,12 +4,12 @@ children:
   attributes:
     label: citation
   children:
-  - class: Paragraph
+  - class: Block
     attributes:
-      hanging_indent: 3
+      indent: 3
     children:
-    - class: PlainText
-      attributes:
-        text: |
-          This is a citation
-          on multiple lines.
+    - class: Paragraph
+      children:
+      - class: PlainText
+        attributes:
+          text: "This is a citation\non multiple lines.\n"

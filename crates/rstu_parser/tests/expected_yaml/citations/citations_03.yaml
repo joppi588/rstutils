@@ -4,26 +4,26 @@ children:
   attributes:
     label: citation1
   children:
-  - class: Paragraph
+  - class: Block
     attributes:
-      hanging_indent: 5
+      indent: 5
     children:
-    - class: PlainText
-      attributes:
-        text: |
-          This is a citation
-          on multiple lines with more space.
+    - class: Paragraph
+      children:
+      - class: PlainText
+        attributes:
+          text: "This is a citation\non multiple lines with more space.\n"
 - class: BlankLine
 - class: Citation
   attributes:
     label: citation2
   children:
-  - class: Paragraph
+  - class: Block
     attributes:
-      hanging_indent: 2
+      indent: 2
     children:
-    - class: PlainText
-      attributes:
-        text: |
-          This is a citation
-          on multiple lines with less space.
+    - class: Paragraph
+      children:
+      - class: PlainText
+        attributes:
+          text: "This is a citation\non multiple lines with less space.\n"

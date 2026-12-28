@@ -4,8 +4,12 @@ children:
   attributes:
     label: "*"
   children:
-  - class: Paragraph
+  - class: Block
+    attributes:
+      indent: 6
     children:
-    - class: PlainText
-      attributes:
-        text: "This is an auto-symbol footnote.\n"
+    - class: Paragraph
+      children:
+      - class: PlainText
+        attributes:
+          text: "This is an auto-symbol footnote.\n"

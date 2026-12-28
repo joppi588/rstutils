@@ -10,8 +10,12 @@ children:
   attributes:
     label: "1"
   children:
-  - class: Paragraph
+  - class: Block
+    attributes:
+      indent: 6
     children:
-    - class: PlainText
-      attributes:
-        text: "\n"
+    - class: Paragraph
+      children:
+      - class: PlainText
+        attributes:
+          text: "\n"

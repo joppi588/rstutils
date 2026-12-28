@@ -4,17 +4,25 @@ children:
   attributes:
     label: citation
   children:
-  - class: Paragraph
+  - class: Block
+    attributes:
+      indent: 13
     children:
-    - class: PlainText
-      attributes:
-        text: "This is a citation.\n"
+    - class: Paragraph
+      children:
+      - class: PlainText
+        attributes:
+          text: "This is a citation.\n"
 - class: Citation
   attributes:
     label: citation2
   children:
-  - class: Paragraph
+  - class: Block
+    attributes:
+      indent: 14
     children:
-    - class: PlainText
-      attributes:
-        text: "followed by another.\n"
+    - class: Paragraph
+      children:
+      - class: PlainText
+        attributes:
+          text: "followed by another.\n"

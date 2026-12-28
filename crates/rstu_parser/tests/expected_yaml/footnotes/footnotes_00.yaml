@@ -4,9 +4,12 @@ children:
   attributes:
     label: "1"
   children:
-  - class: Paragraph
+  - class: Block
+    attributes:
+      indent: 6
     children:
-    - class: PlainText
-      attributes:
-        text: |
-          This is a footnote.
+    - class: Paragraph
+      children:
+      - class: PlainText
+        attributes:
+          text: "This is a footnote.\n"

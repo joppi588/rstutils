@@ -2,8 +2,10 @@
 //
 // SPDX-License-Identifier: MIT
 
-use super::{consume_trailing_blank_lines, parse_item_body, parse_item_body_raw};
+use super::consume_trailing_blank_lines;
+use crate::parsers::{parse_item_body, parse_item_body_raw};
 use crate::units;
+
 use crate::{FieldUnit, ParserConfig};
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 use rstu_diagnostics::Diagnostic;

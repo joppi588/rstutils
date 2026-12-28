@@ -143,12 +143,12 @@ pub fn parse_body_element(
             }
 
             (TK::FootNote, _) => {
-                let footnote = parse_footnote(stream)?;
+                let footnote = parse_footnote(stream, config)?;
                 current_parent.push_child(footnote);
             }
 
             (TK::Citation, _) => {
-                let citation = parse_citation(stream)?;
+                let citation = parse_citation(stream, config)?;
                 current_parent.push_child(citation);
             }
 

@@ -26,7 +26,7 @@ fn ok_footnotes(#[case] test_case: &str) {
 }
 
 #[rstest]
-#[case::f05("footnotes_05", PE::UnexpectedToken)]
+#[case::f05("footnotes_05", PE::ListEnd)]
 fn err_footnotes(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("footnotes", test_case, expected_error);
 }

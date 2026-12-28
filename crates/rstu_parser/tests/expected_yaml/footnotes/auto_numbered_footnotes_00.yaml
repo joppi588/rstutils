@@ -21,29 +21,41 @@ children:
   attributes:
     label: '#'
   children:
-  - class: Paragraph
+  - class: Block
+    attributes:
+      indent: 6
     children:
-    - class: PlainText
-      attributes:
-        text: "Auto-numbered footnote 1.\n"
+    - class: Paragraph
+      children:
+      - class: PlainText
+        attributes:
+          text: "Auto-numbered footnote 1.\n"
 - class: Footnote
   attributes:
     label: '#'
   children:
-  - class: Paragraph
+  - class: Block
+    attributes:
+      indent: 6
     children:
-    - class: PlainText
-      attributes:
-        text: "Auto-numbered footnote 2.\n"
+    - class: Paragraph
+      children:
+      - class: PlainText
+        attributes:
+          text: "Auto-numbered footnote 2.\n"
 - class: Footnote
   attributes:
     label: '#'
   children:
-  - class: Paragraph
+  - class: Block
+    attributes:
+      indent: 6
     children:
-    - class: PlainText
-      attributes:
-        text: "Auto-numbered footnote 3.\n"
+    - class: Paragraph
+      children:
+      - class: PlainText
+        attributes:
+          text: "Auto-numbered footnote 3.\n"
 - class: BlankLine
 - class: Paragraph
   children:

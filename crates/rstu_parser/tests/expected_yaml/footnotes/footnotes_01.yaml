@@ -4,12 +4,12 @@ children:
   attributes:
     label: "1"
   children:
-  - class: Paragraph
+  - class: Block
     attributes:
-      hanging_indent: 3
+      indent: 3
     children:
-    - class: PlainText
-      attributes:
-        text: |
-          This is a footnote
-          on multiple lines.
+    - class: Paragraph
+      children:
+      - class: PlainText
+        attributes:
+          text: "This is a footnote\non multiple lines.\n"
