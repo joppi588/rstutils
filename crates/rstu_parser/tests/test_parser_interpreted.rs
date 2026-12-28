@@ -20,8 +20,8 @@ use test_parser::rst_vs_yaml;
 #[case::b06("basics_06")]
 #[case::b08("basics_08")]
 #[case::b09("basics_09")]
-// #[case::b10("basics_10")]// TODO: #468 Escaped char case
-// #[case::b11("basics_11")]
+#[case::b10("basics_10")]
+#[case::b11("basics_11")]
 #[case::b12("basics_12")]
 #[case::b14("basics_14")]
 #[case::b15("basics_15")]
