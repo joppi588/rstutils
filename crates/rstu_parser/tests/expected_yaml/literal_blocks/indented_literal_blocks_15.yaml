@@ -1,0 +1,23 @@
+class: Document
+children:
+- class: BlankLine
+- class: Footnote
+  attributes:
+    label: "#footnote"
+  children:
+  - class: Block
+    attributes:
+      hanging_indent: 3
+    children:
+    - class: Paragraph
+      children:
+      - class: PlainText
+        attributes:
+          text: "What\nhappens here:\n"
+    - class: LiteralBlock
+      attributes:
+        indent: 2
+        text: "Literal block text.\n"
+        type: FullyMinimized
+      children:
+      - class: BlankLine

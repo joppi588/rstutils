@@ -4,13 +4,12 @@ children:
   attributes:
     label: citation
   children:
-  - class: Paragraph
+  - class: Block
     attributes:
       hanging_indent: 3
     children:
-    - class: PlainText
-      attributes:
-        text: |
-
-          This is a citation on multiple lines
-          whose block starts on line 2.
+    - class: Paragraph
+      children:
+      - class: PlainText
+        attributes:
+          text: "\nThis is a citation on multiple lines\nwhose block starts on line 2.\n"

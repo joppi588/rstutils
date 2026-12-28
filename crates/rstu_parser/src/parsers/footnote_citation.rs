@@ -3,6 +3,9 @@
 // SPDX-License-Identifier: MIT
 
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
+use rstu_config::ParserConfig;
+
+use crate::parsers::block::parse_block;
 
 use super::paragraph::parse_paragraph;
 use super::with_hanging_indent;
@@ -10,16 +13,23 @@ use rstu_diagnostics::{Code, Diagnostic, UnexpectedTokenContext};
 use rstu_lexer::token::TokenKind as TK;
 use rstu_lexer::token_stream::TokenStream;
 
-pub(crate) fn parse_footnote(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
-    parse_note(stream, TK::FootNote, NodeClass::Footnote)
+pub(crate) fn parse_footnote(
+    stream: &mut TokenStream,
+    config: &ParserConfig,
+) -> Result<NodeRef, Diagnostic> {
+    parse_note(stream, config, TK::FootNote, NodeClass::Footnote)
 }
 
-pub(crate) fn parse_citation(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
-    parse_note(stream, TK::Citation, NodeClass::Citation)
+pub(crate) fn parse_citation(
+    stream: &mut TokenStream,
+    config: &ParserConfig,
+) -> Result<NodeRef, Diagnostic> {
+    parse_note(stream, config, TK::Citation, NodeClass::Citation)
 }
 
 fn parse_note(
     stream: &mut TokenStream,
+    config: &ParserConfig,
     token_kind: TK,
     node_class: NodeClass,
 ) -> Result<NodeRef, Diagnostic> {
@@ -37,8 +47,8 @@ fn parse_note(
         stream.consume();
     }
     let index_next_line: usize = stream.find_end_of_line() + 1;
-    let paragraph = match stream.token_at(index_next_line).kind {
-        TK::Indent => with_hanging_indent(stream, parse_paragraph)?,
+    let block = match stream.token_at(index_next_line).kind {
+        TK::Indent => with_hanging_indent(stream, |stream| parse_block(stream, config))?,
         kind if matches!(kind, TK::BlankLine | TK::EoF) || (kind == token_kind) => {
             parse_paragraph(stream)?
         }
@@ -55,6 +65,6 @@ fn parse_note(
             ));
         }
     };
-    note.push_child(paragraph);
+    note.push_child(block);
     Ok(note)
 }
