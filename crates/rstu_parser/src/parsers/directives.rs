@@ -95,9 +95,10 @@ mod tests {
 
     #[test]
     fn parse_substitution_directive_marker() {
-        let mut stream = tokenize(crate::preprocess::normalize_source(
+        let normalized = crate::preprocess::normalize_source(
             ".. |name\\ with  spaces| custom:directive:: target\n",
-        ));
+        );
+        let mut stream = tokenize(normalized);
         stream.consume(); //synthetic blank line
 
         let directive = parse_directive(&mut stream, &ParserConfig::default()).unwrap();
