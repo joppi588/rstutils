@@ -516,7 +516,7 @@ token_kinds!(
         (LiteralChar, r"(?:.|\n).(?:.|\n)"),
         (Dedent, r"\b\B"), // never matches, assigned by the lexer
         (EoF, r"\b\B"), // never matches, only assigned by lexer / returned by TokenStream::kind_at
-        (InlineLiteralContent, r"\b\B"), // never matches, assigned by the lexer
+        (InlineLiteralContent, r"(?:.|\n)(?:.|\n)[^`\n]*(`|\n)"),
         (InlineLiteralEnd, format!(r"(?:.|\n)``{0}", INLINE_POST_CHARS)), // used explicitely by the lexer
     );
 
@@ -531,7 +531,7 @@ impl TokenKind {
             .find_map(|&kind| kind.find_lexeme(input).map(|lexeme| (kind, lexeme)))
     }
 
-    fn find_lexeme(self, input: &str) -> Option<&str> {
+    pub(crate) fn find_lexeme(self, input: &str) -> Option<&str> {
         self.regex().find(input).and_then(|matched| {
             let text = matched.as_str();
             let first_len = text.chars().next()?.len_utf8();

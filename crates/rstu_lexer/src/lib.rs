@@ -28,10 +28,9 @@ pub fn tokenize(mut input: String) -> TokenStream {
             TK::InlineLiteralContent | TK::InlineLiteralStart => {
                 // Literal mode
                 TK::match_token(sub_str, &[TK::InlineLiteralEnd, TK::BlankLine]).or_else(|| {
-                    let first_char_len = sub_str[last_char_bytes..].chars().next()?.len_utf8();
                     Some((
                         TK::InlineLiteralContent,
-                        &sub_str[last_char_bytes..last_char_bytes + first_char_len],
+                        TK::InlineLiteralContent.find_lexeme(&sub_str)?,
                     ))
                 })
             }
