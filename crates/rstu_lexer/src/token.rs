@@ -315,6 +315,12 @@ impl TokenCategory {
         TokenKind::Option,
     ];
 
+    pub const LITERAL_MODE: &'static [TokenKind] = &[
+        TokenKind::InlineLiteralEnd,
+        TokenKind::BlankLine, // Exit token if inline literal not closed.
+        TokenKind::InlineLiteralContent,
+    ];
+
     pub const PARAGRAPH_END: &'static [TokenKind] = &[
         TokenKind::BlankLine,
         TokenKind::Citation,
