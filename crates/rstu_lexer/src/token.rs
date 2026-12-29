@@ -474,7 +474,6 @@ token_kinds!(
         (EmphasisStart, format!(r"(?:{0}\*[^\s]|\p{{Pf}}\*[^\s\p{{Pi}}])", INLINE_PRE_CHARS_NO_FINAL_QUOTE)),
         (EmphasisEnd, format!(r"[^\s]\*{0}", INLINE_POST_CHARS_NO_ASTERISK)),
         (InlineLiteralStart, format!(r"{0}``[^\s]", INLINE_PRE_CHARS)),
-        (InlineLiteralEnd, format!(r"[^\s]``{0}", INLINE_POST_CHARS)),
         (InlineInternalTargetStart, format!(r"{0}_`[^\s`]", INLINE_PRE_CHARS)),
         (RolePrefix, format!(r"{0}(?::{1}:`)([^\s`])", INLINE_PRE_CHARS, ROLE_NAME)),
         (RolePostfix, format!(r"[^\s](?:`:{0}:){1}", ROLE_NAME, INLINE_POST_CHARS)),
@@ -512,9 +511,11 @@ token_kinds!(
         (EscapedChar,r"(?:.|\n)\\.(?:.|\n)"),
         (Punctuation, r"(?:.|\n)[[:punct:]](?:.|\n)"),
 
+        // Special tokens
+        (LiteralChar, r"(?:.|\n).(?:.|\n)"),
         (Dedent, r"\b\B"), // never matches, assigned by the lexer
         (EoF, r"\b\B"), // never matches, only assigned by lexer / returned by TokenStream::kind_at
-        (LiteralChar, r"(?:.|\n).(?:.|\n)"),
+        (InlineLiteralEnd, format!(r"``{0}", INLINE_POST_CHARS)), // Note: No leading context here, see lexer!
     );
 
 impl TokenKind {
@@ -790,7 +791,6 @@ mod tests {
         assert_eq!(TK::BackquoteStart.find_lexeme(" `x"), Some("`"));
         assert_eq!(TK::BackquoteEnd.find_lexeme("x` "), Some("`"));
         assert_eq!(TK::InlineLiteralStart.find_lexeme(" ``x"), Some("``"));
-        assert_eq!(TK::InlineLiteralEnd.find_lexeme("x`` "), Some("``"));
     }
 
     #[rstest]

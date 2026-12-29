@@ -44,8 +44,7 @@ Preprocessing
 Spaces at line end do not hold semantic information and shall be removed.
 Each RST file shall end in a newline.
 Tabs are replaced by spaces.
-
-
+Add blank lines before and after.
 
 
 Lexer approach
@@ -76,12 +75,19 @@ Option 4: Preserve competing tokenization paths.
 
 Option 5: Accept the limitation. In the above example, hyperlinks in strong format are simply not accepted.
 
+**Escaped characters**
+
+Escaped characters create a two-character context. The lexer replaces the second character by a ``\`` to indicate the correct
+context to the next token.
+
 Token stream
 ~~~~~~~~~~~~~~~
 
 Tokens can be split (e.g. dedents, URI), deleted and new ones can be inserted (e.g. synthetic indents).
 
-In-place modification introduces some kind of ``state``, which is usually an anti-pattern. However, the cursor only moves forward, and only unprocessed sections are modified. So data is used only once; this is acceptable.
+In-place modification of the stream introduces some kind of ``state``, which is usually an anti-pattern.
+However, the cursor only moves forward, and only unprocessed sections are modified. So data is used only once; this is acceptable.
+
 
 AST and Doctree
 ~~~~~~~~~~~~~~~~~~
