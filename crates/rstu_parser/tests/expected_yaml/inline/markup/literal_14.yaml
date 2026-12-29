@@ -19,8 +19,7 @@ children:
           children:
           - class: Literal
             attributes:
-              text: "`Line\n       break and indentation are kept as such."
+              text: "Line\n       break and indentation are kept as such."
           - class: PlainText
             attributes:
               text: "\n"
-        - class: BlankLine

@@ -25,11 +25,14 @@ pub fn tokenize(mut input: String) -> TokenStream {
 
         let (token_kind, lexeme) = (match last_token_kind {
             TK::BlankLine | TK::NewLine | TK::Indent => TK::match_token(sub_str, TC::ALL),
-            TK::LiteralChar | TK::InlineLiteralStart => {
+            TK::InlineLiteralContent | TK::InlineLiteralStart => {
                 // Literal mode
                 TK::match_token(sub_str, &[TK::InlineLiteralEnd, TK::BlankLine]).or_else(|| {
-                    let first_char_len = sub_str.chars().next()?.len_utf8();
-                    Some((TK::LiteralChar, &sub_str[..first_char_len]))
+                    let first_char_len = sub_str[last_char_bytes..].chars().next()?.len_utf8();
+                    Some((
+                        TK::InlineLiteralContent,
+                        &sub_str[last_char_bytes..last_char_bytes + first_char_len],
+                    ))
                 })
             }
             _ => TK::match_token(sub_str, TC::EXCEPT_BOL_ONLY),

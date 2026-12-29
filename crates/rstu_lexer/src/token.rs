@@ -385,6 +385,7 @@ pub enum TokenKind {
     HyperlinkTargetQuote,
     Indent,
     InlineInternalTargetStart,
+    InlineLiteralContent,
     InlineLiteralEnd,
     InlineLiteralStart,
     LineBlock,
@@ -515,7 +516,8 @@ token_kinds!(
         (LiteralChar, r"(?:.|\n).(?:.|\n)"),
         (Dedent, r"\b\B"), // never matches, assigned by the lexer
         (EoF, r"\b\B"), // never matches, only assigned by lexer / returned by TokenStream::kind_at
-        (InlineLiteralEnd, format!(r"``{0}", INLINE_POST_CHARS)), // Note: No leading context here, see lexer!
+        (InlineLiteralContent, r"\b\B"), // never matches, assigned by the lexer
+        (InlineLiteralEnd, format!(r"(?:.|\n)``{0}", INLINE_POST_CHARS)), // used explicitely by the lexer
     );
 
 impl TokenKind {
