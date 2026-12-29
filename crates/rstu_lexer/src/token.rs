@@ -315,6 +315,12 @@ impl TokenCategory {
         TokenKind::Option,
     ];
 
+    pub const LITERAL_MODE: &'static [TokenKind] = &[
+        TokenKind::InlineLiteralEnd,
+        TokenKind::BlankLine, // Exit token if inline literal not closed.
+        TokenKind::InlineLiteralContent,
+    ];
+
     pub const PARAGRAPH_END: &'static [TokenKind] = &[
         TokenKind::BlankLine,
         TokenKind::Citation,
@@ -385,6 +391,7 @@ pub enum TokenKind {
     HyperlinkTargetQuote,
     Indent,
     InlineInternalTargetStart,
+    InlineLiteralContent,
     InlineLiteralEnd,
     InlineLiteralStart,
     LineBlock,
@@ -474,7 +481,6 @@ token_kinds!(
         (EmphasisStart, format!(r"(?:{0}\*[^\s]|\p{{Pf}}\*[^\s\p{{Pi}}])", INLINE_PRE_CHARS_NO_FINAL_QUOTE)),
         (EmphasisEnd, format!(r"[^\s]\*{0}", INLINE_POST_CHARS_NO_ASTERISK)),
         (InlineLiteralStart, format!(r"{0}``[^\s]", INLINE_PRE_CHARS)),
-        (InlineLiteralEnd, format!(r"[^\s]``{0}", INLINE_POST_CHARS)),
         (InlineInternalTargetStart, format!(r"{0}_`[^\s`]", INLINE_PRE_CHARS)),
         (RolePrefix, format!(r"{0}(?::{1}:`)([^\s`])", INLINE_PRE_CHARS, ROLE_NAME)),
         (RolePostfix, format!(r"[^\s](?:`:{0}:){1}", ROLE_NAME, INLINE_POST_CHARS)),
@@ -512,9 +518,12 @@ token_kinds!(
         (EscapedChar,r"(?:.|\n)\\.(?:.|\n)"),
         (Punctuation, r"(?:.|\n)[[:punct:]](?:.|\n)"),
 
+        // Special tokens
+        (LiteralChar, r"(?:.|\n).(?:.|\n)"),
         (Dedent, r"\b\B"), // never matches, assigned by the lexer
         (EoF, r"\b\B"), // never matches, only assigned by lexer / returned by TokenStream::kind_at
-        (LiteralChar, r"(?:.|\n).(?:.|\n)"),
+        (InlineLiteralContent, r"(?:.|\n)(?:.|\n)[^`\n]*(`|\n)"),
+        (InlineLiteralEnd, format!(r"(?:.|\n)``{0}", INLINE_POST_CHARS)), // used explicitely by the lexer
     );
 
 impl TokenKind {
@@ -528,7 +537,7 @@ impl TokenKind {
             .find_map(|&kind| kind.find_lexeme(input).map(|lexeme| (kind, lexeme)))
     }
 
-    fn find_lexeme(self, input: &str) -> Option<&str> {
+    pub(crate) fn find_lexeme(self, input: &str) -> Option<&str> {
         self.regex().find(input).and_then(|matched| {
             let text = matched.as_str();
             let first_len = text.chars().next()?.len_utf8();

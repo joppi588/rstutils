@@ -1,0 +1,25 @@
+class: Document
+children:
+- class: DefinitionList
+  children:
+  - class: DefinitionListItem
+    children:
+    - class: Term
+      children:
+      - class: PlainText
+        attributes:
+          text: "Inline literal:"
+    - class: Definition
+      children:
+      - class: Block
+        attributes:
+          indent: 3
+        children:
+        - class: Paragraph
+          children:
+          - class: Literal
+            attributes:
+              text: "Line\n       break and indentation are kept as such."
+          - class: PlainText
+            attributes:
+              text: "\n"

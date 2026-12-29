@@ -152,23 +152,13 @@ pub(crate) fn parse_inline_literal(stream: &mut TokenStream) -> Result<NodeRef, 
 
     let pos_start = stream.position_at_cursor();
     stream.consume();
-    let text = stream.consume_text_until(
-        &[
-            &[TK::InlineLiteralEnd, TK::InlineLiteralStart],
-            TC::PARAGRAPH_END,
-        ]
-        .concat(),
-    );
-    let pos_line_end = stream.position_at_eol();
+    let text = stream.consume_text_until(&[TK::InlineLiteralEnd, TK::BlankLine]);
     let end_token = stream.consume();
-    if !matches!(
-        end_token.kind,
-        TK::InlineLiteralEnd | TK::InlineLiteralStart
-    ) {
+    if end_token.kind != TK::InlineLiteralEnd {
         return Err(Diagnostic::new(
             Code::InlineMissingClosing,
             pos_start,
-            pos_line_end,
+            stream.position_at_cursor(),
             &[&TK::InlineLiteralStart],
         ));
     }
