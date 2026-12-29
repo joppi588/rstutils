@@ -56,7 +56,7 @@ pub fn parse_with_defaults(input: &str) -> ParseOutput {
 pub fn parse(input: &str, config: &ParserConfig) -> ParseOutput {
     let input = normalize_source(input);
     let mut diagnostics = Diagnostics::default();
-    let mut stream = tokenize(&input);
+    let mut stream = tokenize(input);
     rstu_analyzer::token_stream::analyze(&stream, config, &mut diagnostics);
 
     let doc = AstNode::new_ref(NodeClass::Document);

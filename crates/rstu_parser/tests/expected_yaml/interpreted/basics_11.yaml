@@ -1,0 +1,13 @@
+class: Document
+children:
+- class: BlankLine
+- class: Paragraph
+  children:
+  - class: InterpretedText
+    attributes:
+      pos: postfix
+      role: title
+      text: "\\ "
+  - class: PlainText
+    attributes:
+      text: " (interpreted text containing empty string (postfix))\n"

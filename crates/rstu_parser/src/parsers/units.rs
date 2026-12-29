@@ -111,7 +111,7 @@ mod tests {
         #[case] input: &str,
         #[case] expected: &str,
     ) {
-        let mut stream = tokenize(input);
+        let mut stream = tokenize(format!("\n\n{input}\n"));
         stream.consume();
         let node = parse_number(&mut stream).unwrap();
         assert_eq!(node.borrow().class, NodeClass::Value);
@@ -131,7 +131,7 @@ mod tests {
     #[case::infinity("inf")]
     #[case::overflow("1e9999")]
     fn rejects_invalid_numbers(#[case] input: &str) {
-        let mut stream = tokenize(input);
+        let mut stream = tokenize(format!("\n\n{input}\n"));
         stream.consume();
         assert_eq!(
             parse_number(&mut stream).unwrap_err().code,
@@ -145,7 +145,7 @@ mod tests {
     #[case::whitespace(" 20 px ", "20")]
     #[case::unsigned_max("18446744073709551615px", "18446744073709551615")]
     fn parses_only_positive_integer_pixels(#[case] input: &str, #[case] expected: &str) {
-        let mut stream = tokenize(input);
+        let mut stream = tokenize(format!("\n\n{input}\n"));
         stream.consume();
         let node = parse_number_pixel(&mut stream).unwrap();
         assert_eq!(node.borrow().class, NodeClass::Value);
@@ -169,7 +169,7 @@ mod tests {
     #[case::multiple_spaces("1  px")]
     #[case::overflow("18446744073709551616px")]
     fn rejects_invalid_pixel_values(#[case] input: &str) {
-        let mut stream = tokenize(input);
+        let mut stream = tokenize(format!("\n\n{input}\n"));
         stream.consume();
         assert_eq!(
             parse_number_pixel(&mut stream).unwrap_err().code,

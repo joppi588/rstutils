@@ -79,7 +79,7 @@ mod tests {
     #[test]
     fn parse_paragraph_with_hanging_indent_two_lines() {
         let input = "First line\n   second line\n";
-        let mut stream = tokenize(input);
+        let mut stream = tokenize(crate::preprocess::normalize_source(input));
         stream.consume(); //synthetic blank line
 
         let paragraph = with_hanging_indent(&mut stream, parse_paragraph)
@@ -104,7 +104,7 @@ mod tests {
     #[test]
     fn parse_paragraph_with_two_hanging_indent_lines() {
         let input = "First line\n   second line\n   third line\n";
-        let mut stream = tokenize(input);
+        let mut stream = tokenize(crate::preprocess::normalize_source(input));
         stream.consume(); //synthetic blank line
 
         let paragraph = with_hanging_indent(&mut stream, parse_paragraph)
