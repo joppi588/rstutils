@@ -799,6 +799,7 @@ mod tests {
         assert_eq!(TK::BackquoteStart.find_lexeme(" `x"), Some("`"));
         assert_eq!(TK::BackquoteEnd.find_lexeme("x` "), Some("`"));
         assert_eq!(TK::InlineLiteralStart.find_lexeme(" ``x"), Some("``"));
+        assert_eq!(TK::InlineLiteralEnd.find_lexeme("x`` "), Some("``"));
     }
 
     #[rstest]
