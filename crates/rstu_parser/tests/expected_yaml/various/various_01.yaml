@@ -1,0 +1,52 @@
+class: Document
+children:
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "Up to v0.0.22, this very special case caused an endless loop:\n"
+- class: BlankLine
+- class: BulletList
+  children:
+  - class: BulletListItem
+    attributes:
+      marker: '-'
+    children:
+    - class: Block
+      attributes:
+        indent: 2
+      children:
+      - class: Paragraph
+        children:
+        - class: PlainText
+          attributes:
+            text: "item 1 "
+        - class: InterpretedText
+          attributes:
+            pos: prefix
+            role: x
+            text: "y:"
+        - class: PlainText
+          attributes:
+            text: ",\n"
+  - class: BulletListItem
+    attributes:
+      marker: '-'
+    children:
+    - class: Block
+      attributes:
+        indent: 2
+      children:
+      - class: Paragraph
+        children:
+        - class: PlainText
+          attributes:
+            text: "item 2 "
+        - class: InterpretedText
+          attributes:
+            pos: prefix
+            role: x
+            text: z
+        - class: PlainText
+          attributes:
+            text: ".\n"

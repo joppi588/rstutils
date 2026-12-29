@@ -1,0 +1,12 @@
+class: Document
+children:
+- class: Paragraph
+  children:
+  - class: Reference
+    attributes:
+      markup: inline
+      reftext: phrase\`_ reference
+      type: href
+  - class: PlainText
+    attributes:
+      text: "\n"
