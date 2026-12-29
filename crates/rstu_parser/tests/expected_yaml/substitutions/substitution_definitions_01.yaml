@@ -15,12 +15,6 @@ children:
   - class: BlankLine
 - class: Directive
   attributes:
+    directive_arguments: symbol.png
     directive_type: image
-    indent: 3
     label: symbol
-  children:
-  - class: Paragraph
-    children:
-    - class: PlainText
-      attributes:
-        text: "symbol.png\n"
