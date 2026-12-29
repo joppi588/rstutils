@@ -494,8 +494,8 @@ token_kinds!(
         (Uri, uri_pattern()),
         (Email, email_pattern()),
 
-        (BackquoteStart, format!(r"{0}`[^\s]", INLINE_PRE_CHARS)),
         (BackquoteEnd, format!(r"[^\s]`{0}", INLINE_POST_CHARS)),
+        (BackquoteStart, format!(r"{0}`[^\s]", INLINE_PRE_CHARS)),
 
         // Classifiers for definition list (must precede Field: " : x :" would match Field)
         (ClassifierSeparator,r"(?:.|\n)\s+:\s+(?:.|\n)"),
