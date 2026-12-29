@@ -69,7 +69,7 @@ fn ok_embedded_uris(#[case] test_case: &str) {
 #[case::pr06("phrase_references_06")]
 #[case::pr07("phrase_references_07")]
 #[case::pr08("phrase_references_08")]
-// #[case::pr09("phrase_references_09")] // TODO: Activate test
+#[case::pr09("phrase_references_09")]
 #[case::pr11("phrase_references_11")]
 
 fn ok_phrase_reference(#[case] test_case: &str) {
