@@ -25,15 +25,19 @@ pub fn tokenize(mut input: String) -> TokenStream {
 
         let (token_kind, lexeme) = (match last_token_kind {
             TK::BlankLine | TK::NewLine | TK::Indent => TK::match_token(sub_str, TC::ALL),
-            TK::InlineLiteralContent | TK::InlineLiteralStart => {
-                // Literal mode
-                TK::match_token(sub_str, &[TK::InlineLiteralEnd, TK::BlankLine]).or_else(|| {
-                    Some((
+            TK::InlineLiteralContent | TK::InlineLiteralStart =>
+            // Literal mode
+            {
+                TK::match_token(
+                    sub_str,
+                    &[
+                        TK::InlineLiteralEnd,
+                        TK::BlankLine,
                         TK::InlineLiteralContent,
-                        TK::InlineLiteralContent.find_lexeme(&sub_str)?,
-                    ))
-                })
+                    ],
+                )
             }
+
             _ => TK::match_token(sub_str, TC::EXCEPT_BOL_ONLY),
         })
         .unwrap_or_else(|| panic!("No token matched input: {sub_str:?}"));
