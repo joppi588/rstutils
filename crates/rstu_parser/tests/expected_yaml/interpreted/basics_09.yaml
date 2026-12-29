@@ -4,4 +4,10 @@ children:
   children:
   - class: PlainText
     attributes:
-      text: ":title:`` (empty interpreted text not recognized)\n"
+      text: ":title:"
+  - class: InterpretedText
+    attributes:
+      text: ""
+  - class: PlainText
+    attributes:
+      text: " (empty interpreted text not recognized)\n"
