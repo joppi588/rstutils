@@ -1,0 +1,15 @@
+<document source="test data">
+    <substitution_definition names="some\ image">
+        <image alt="some image" uri="image.png">
+    <figure>
+        <image alt="some figure" uri="figure.svg" width="100px">
+        <caption>
+            with caption.
+    <system_message level="2" line="4" source="test data" type="WARNING">
+        <paragraph>
+            Substitution definition "some figure" empty or invalid.
+        <literal_block xml:space="preserve">
+            .. |some figure| figure:: figure.svg
+               :width: 100px
+
+               with caption.
