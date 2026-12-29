@@ -43,7 +43,7 @@ fn err_inline_markup(#[case] test_case: &str, #[case] expected_error: PE) {
 #[case::l00("literal_00")]
 #[case::l01("literal_01")]
 #[case::l02("literal_02")]
-// #[case::l03("literal_03")] // TODO: #464
+#[case::l03("literal_03")]
 #[case::l04("literal_04")]
 #[case::l05("literal_05")]
 #[case::l06("literal_06")]
