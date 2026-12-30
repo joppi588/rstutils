@@ -1,0 +1,26 @@
+class: Document
+children:
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "This will be a paragraph\n:field: content\n:field2: content\n"
+- class: BlankLine
+  attributes:
+    count: 2
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "With blank line, a list\n"
+- class: BlankLine
+- class: FieldList
+  children:
+  - class: FieldListItem
+    attributes:
+      fieldname: field
+    children:
+    - class: RawContent
+      attributes:
+        indent: 8
+        text: "content\n"
