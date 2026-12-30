@@ -6,6 +6,8 @@ use regex::Regex;
 use std::sync::LazyLock;
 
 static RECOMMENDED_SECTION_CHARS: &str = r##"=-`:.'"~^_*+#"##;
+static FIELD_CHARS: &str = r"[:word:]-";
+static FIELD_CHARS_EXTRA: &str = r" +\/";
 static FOOTNOTE_LABEL: &str = r"(?:[0-9]+|#(?:[\p{L}\p{N}]+(?:[-_.][\p{L}\p{N}]+)*)?|\*)";
 static CITATION_LABEL: &str = r"[\p{L}\p{N}]+(?:[-_.][\p{L}\p{N}]+)*";
 static ROLE_NAME: &str = r"[\p{L}\p{N}]+(?:[-_+:.][\p{L}\p{N}]+)*";
@@ -507,7 +509,7 @@ token_kinds!(
         (ClassifierSeparator,r"(?:.|\n)\s+:\s+(?:.|\n)"),
 
         // Lists
-        (Field,r"\s:[[:word:] +\-]+:\s"),
+        (Field,format!(r"\s:[{0}{1}]+:\s",FIELD_CHARS,FIELD_CHARS_EXTRA)),
         (EnumeratedListMarker, enumerated_list_marker_pattern()),
         (BulletListMarker, r"\s[\-\+\*•‣⁃](?:\s|\n)"),
         (Option, OPTION, bol_only),

@@ -114,12 +114,10 @@ fn err_enumerated_list(#[case] test_case: &str, #[case] expected_error: PE) {
 #[case::f09("field_list_09")]
 #[case::f12("field_list_12")]
 // TODO: NOT IMPLEMENTED:
-// #[case::f12("field_list_12")]
-// #[case::f13("field_list_13")]
 // #[case::f14("field_list_14")]
 // #[case::f15("field_list_15")]
 // #[case::f16("field_list_16")]
-// #[case::f17("field_list_17")]
+#[case::f17("field_list_17")]
 fn ok_field_list(#[case] test_case: &str) {
     let config = ParserConfig {
         free_field_units: [
@@ -162,6 +160,7 @@ fn ok_field_list(#[case] test_case: &str) {
 #[rstest]
 #[case::f10("field_list_10", PE::ListEnd)]
 #[case::f11("field_list_11", PE::ListEnd)]
+#[case::f13("field_list_13", PE::InlineMissingClosing)]
 fn err_field_list(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("lists/field_list", test_case, expected_error);
 }
