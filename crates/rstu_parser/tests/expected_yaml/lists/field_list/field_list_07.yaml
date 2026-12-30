@@ -1,0 +1,26 @@
+class: Document
+children:
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "Nested field lists on one line:\n"
+- class: BlankLine
+- class: FieldList
+  children:
+  - class: FieldListItem
+    attributes:
+      fieldname: field1
+    children:
+    - class: RawContent
+      attributes:
+        indent: 9
+        text: ":field2: :field3: body\n"
+  - class: FieldListItem
+    attributes:
+      fieldname: field4
+    children:
+    - class: RawContent
+      attributes:
+        indent: 9
+        text: ":field5: :field6: body\n         :field7: body\n:field8: body\n:field9: body line 1\n  body line 2\n"
