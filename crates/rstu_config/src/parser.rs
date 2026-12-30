@@ -110,7 +110,7 @@ impl ParserConfig {
         } else {
             self.free_field_units
                 .get(field_name)
-                .unwrap_or(&FieldUnit::Raw)
+                .unwrap_or(&FieldUnit::Rst)
                 .to_owned()
         }
     }

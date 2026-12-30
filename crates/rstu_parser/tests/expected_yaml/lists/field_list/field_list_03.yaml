@@ -1,0 +1,42 @@
+class: Document
+children:
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "Field bodies starting on the next line:\n"
+- class: BlankLine
+- class: FieldList
+  children:
+  - class: FieldListItem
+    attributes:
+      fieldname: Author
+    children:
+    - class: RawContent
+      attributes:
+        indent: 2
+        text: "\nMe\n"
+  - class: FieldListItem
+    attributes:
+      fieldname: Version
+    children:
+    - class: RawContent
+      attributes:
+        indent: 2
+        text: "\n1\n"
+  - class: FieldListItem
+    attributes:
+      fieldname: Date
+    children:
+    - class: RawContent
+      attributes:
+        indent: 2
+        text: "\n2001-08-11\n"
+  - class: FieldListItem
+    attributes:
+      fieldname: Parameter i
+    children:
+    - class: RawContent
+      attributes:
+        indent: 2
+        text: "\ninteger\n"
