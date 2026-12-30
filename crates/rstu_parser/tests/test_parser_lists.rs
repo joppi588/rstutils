@@ -113,6 +113,7 @@ fn err_enumerated_list(#[case] test_case: &str, #[case] expected_error: PE) {
 #[case::f14("field_list_14")]
 #[case::f15("field_list_15")]
 #[case::f17("field_list_17")]
+#[case::f17("field_list_18")]
 // #[case::f09("field_list_09")] -> not supported
 // #[case::f12("field_list_12")] -> not supported
 //TODO: Activate these
