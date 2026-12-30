@@ -2,7 +2,7 @@
   "name": "rstu",
   "displayName": "RST Utils",
   "description": "Diagnostics for reStructuredText.",
-  "version": "0.0.25",
+  "version": "0.0.27",
   "publisher": "jschmaehling",
   "license": "MIT",
   "repository": "https://github.com/joppi588/rstutils",
@@ -10,15 +10,25 @@
   "engines": {
     "vscode": "^1.85.0"
   },
-  "categories": ["Linters"],
+  "categories": [
+    "Linters"
+  ],
   "main": "./dist/extension.js",
-  "activationEvents": ["onLanguage:restructuredtext", "onLanguage:rst"],
+  "activationEvents": [
+    "onLanguage:restructuredtext",
+    "onLanguage:rst"
+  ],
   "contributes": {
     "languages": [
       {
         "id": "restructuredtext",
-        "aliases": ["reStructuredText", "rst"],
-        "extensions": [".rst"]
+        "aliases": [
+          "reStructuredText",
+          "rst"
+        ],
+        "extensions": [
+          ".rst"
+        ]
       }
     ],
     "configuration": {
