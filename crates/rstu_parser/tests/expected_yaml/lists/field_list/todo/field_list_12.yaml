@@ -4,35 +4,10 @@ children:
     children:
       - class: PlainText
         attributes:
-          text: ":Field "
+          text: ":Field name with "
       - class: Emphasis
         attributes:
-          text: name
+          text: ""
       - class: PlainText
         attributes:
-          text: " "
-      - class: InlineMarkup
-        attributes:
-          markup: interpreted_text
-          text: with
-      - class: PlainText
-        attributes:
-          text: " "
-      - class: Strong
-        attributes:
-          text: inline
-      - class: PlainText
-        attributes:
-          text: " "
-      - class: InlineMarkup
-        attributes:
-          markup: inline_literal
-          text: markup
-      - class: PlainText
-        attributes:
-          text: ": inline markup in\n"
-  - class: Paragraph
-    children:
-      - class: PlainText
-        attributes:
-          text: "field name is parsed.\n"
+          text: "bad inline markup: should generate warning.\n"

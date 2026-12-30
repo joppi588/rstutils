@@ -4,131 +4,112 @@ children:
   children:
   - class: PlainText
     attributes:
-      text: "Multiple body elements:\n"
+      text: "Nested field lists on one line:\n"
 - class: BlankLine
 - class: FieldList
   children:
   - class: FieldListItem
     attributes:
-      fieldname: Authors
+      fieldname: field1
     children:
     - class: Block
       attributes:
-        indent: 10
+        indent: 9
       children:
-      - class: BulletList
-        children:
-        - class: BulletListItem
-          attributes:
-            marker: '-'
-          children:
-          - class: Block
-            attributes:
-              indent: 2
-            children:
-            - class: Paragraph
-              children:
-              - class: PlainText
-                attributes:
-                  text: "Me\n"
-        - class: BulletListItem
-          attributes:
-            marker: '-'
-          children:
-          - class: Block
-            attributes:
-              indent: 2
-            children:
-            - class: Paragraph
-              children:
-              - class: PlainText
-                attributes:
-                  text: "Myself\n"
-        - class: BulletListItem
-          attributes:
-            marker: '-'
-          children:
-          - class: Block
-            attributes:
-              indent: 2
-            children:
-            - class: Paragraph
-              children:
-              - class: PlainText
-                attributes:
-                  text: "I\n"
-  - class: BlankLine
-  - class: FieldListItem
-    attributes:
-      fieldname: Abstract
-    children:
-    - class: Block
-      attributes:
-        indent: 4
-      children:
-      - class: Paragraph
-        children:
-        - class: PlainText
-          attributes:
-            text: "\nThis is a field list item's body,\ncontaining multiple elements.\n"
-      - class: BlankLine
-      - class: Paragraph
-        children:
-        - class: PlainText
-          attributes:
-            text: "Here's a literal block:\n"
-      - class: LiteralBlock
-        attributes:
-          indent: 4
-          text: "def f(x):\n    return x**2 + x\n"
-          type: FullyMinimized
-        children:
-        - class: BlankLine
-      - class: BlankLine
-      - class: Paragraph
-        children:
-        - class: PlainText
-          attributes:
-            text: "Even nested field lists are possible:\n"
-      - class: BlankLine
       - class: FieldList
         children:
         - class: FieldListItem
           attributes:
-            fieldname: Date
+            fieldname: field2
           children:
           - class: Block
             attributes:
-              indent: 7
+              indent: 9
             children:
-            - class: Paragraph
+            - class: FieldList
               children:
-              - class: PlainText
+              - class: FieldListItem
                 attributes:
-                  text: "2001-08-11\n"
+                  fieldname: field3
+                children:
+                - class: Block
+                  attributes:
+                    indent: 9
+                  children:
+                  - class: Paragraph
+                    children:
+                    - class: PlainText
+                      attributes:
+                        text: "body\n"
+  - class: FieldListItem
+    attributes:
+      fieldname: field4
+    children:
+    - class: Block
+      attributes:
+        indent: 9
+      children:
+      - class: FieldList
+        children:
         - class: FieldListItem
           attributes:
-            fieldname: Day
+            fieldname: field5
           children:
           - class: Block
             attributes:
-              indent: 6
+              indent: 9
             children:
-            - class: Paragraph
+            - class: FieldList
               children:
-              - class: PlainText
+              - class: FieldListItem
                 attributes:
-                  text: "Saturday\n"
+                  fieldname: field6
+                children:
+                - class: Block
+                  attributes:
+                    indent: 9
+                  children:
+                  - class: Paragraph
+                    children:
+                    - class: PlainText
+                      attributes:
+                        text: "body\n"
+              - class: FieldListItem
+                attributes:
+                  fieldname: field7
+                children:
+                - class: Block
+                  attributes:
+                    indent: 9
+                  children:
+                  - class: Paragraph
+                    children:
+                    - class: PlainText
+                      attributes:
+                        text: "body\n"
         - class: FieldListItem
           attributes:
-            fieldname: Time
+            fieldname: field8
           children:
           - class: Block
             attributes:
-              indent: 7
+              indent: 9
             children:
             - class: Paragraph
               children:
               - class: PlainText
                 attributes:
-                  text: "15:07\n"
+                  text: "body\n"
+        - class: FieldListItem
+          attributes:
+            fieldname: field9
+          children:
+          - class: Block
+            attributes:
+              indent: 2
+            children:
+            - class: Paragraph
+              children:
+              - class: PlainText
+                attributes:
+                  text: "body line 1\nbody line 2\n"

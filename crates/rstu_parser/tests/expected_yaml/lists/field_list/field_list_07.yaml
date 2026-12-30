@@ -4,61 +4,26 @@ children:
   children:
   - class: PlainText
     attributes:
-      text: "This is a field list:\n"
+      text: "One-liners, no blank lines:\n"
 - class: BlankLine
 - class: FieldList
   children:
   - class: FieldListItem
     attributes:
-      fieldname: field_9
+      fieldname: Author
     children:
     - class: Block
       attributes:
-        indent: 11
+        indent: 9
       children:
       - class: Paragraph
         children:
         - class: PlainText
           attributes:
-            text: "Some Text\n"
+            text: "Me\n"
   - class: FieldListItem
     attributes:
-      fieldname: field_10
-    children:
-    - class: Block
-      attributes:
-        indent: 11
-      children:
-      - class: Paragraph
-        children:
-        - class: PlainText
-          attributes:
-            text: "More Text\n"
-  - class: BlankLine
-- class: Paragraph
-  children:
-  - class: PlainText
-    attributes:
-      text: "A field list with hanging indent:\n"
-- class: BlankLine
-- class: FieldList
-  children:
-  - class: FieldListItem
-    attributes:
-      fieldname: long_field_name
-    children:
-    - class: Block
-      attributes:
-        indent: 4
-      children:
-      - class: Paragraph
-        children:
-        - class: PlainText
-          attributes:
-            text: "Text here\nreads better if\nwrapped around.\n"
-  - class: FieldListItem
-    attributes:
-      fieldname: field_2
+      fieldname: Version
     children:
     - class: Block
       attributes:
@@ -68,40 +33,30 @@ children:
         children:
         - class: PlainText
           attributes:
-            text: "more Text\n"
-  - class: BlankLine
-- class: Paragraph
-  children:
-  - class: PlainText
-    attributes:
-      text: "In field lists\n"
-- class: BlankLine
-- class: FieldList
-  children:
+            text: "1\n"
   - class: FieldListItem
     attributes:
-      fieldname: field_1
+      fieldname: Date
     children:
     - class: Block
       attributes:
-        indent: 10
+        indent: 7
       children:
       - class: Paragraph
         children:
         - class: PlainText
           attributes:
-            text: "Blank lines\n"
-  - class: BlankLine
+            text: "2001-08-11\n"
   - class: FieldListItem
     attributes:
-      fieldname: field_2
+      fieldname: Parameter i
     children:
     - class: Block
       attributes:
-        indent: 10
+        indent: 14
       children:
       - class: Paragraph
         children:
         - class: PlainText
           attributes:
-            text: "will not start a new list\n"
+            text: "integer\n"

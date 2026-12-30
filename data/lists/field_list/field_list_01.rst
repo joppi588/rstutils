@@ -1,10 +1,11 @@
-Field bodies starting on the next line:
+One-paragraph, multi-liners:
 
-:Author:
-  Me
-:Version:
-  1
-:Date:
-  2001-08-11
-:Parameter i:
-  integer
+:Authors: Me,
+          Myself,
+          and I
+:Version: 1
+          or so
+:Date: 2001-08-11
+       (Saturday)
+:Parameter i: counter
+              (integer)

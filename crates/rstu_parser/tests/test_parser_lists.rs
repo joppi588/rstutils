@@ -103,21 +103,21 @@ fn err_enumerated_list(#[case] test_case: &str, #[case] expected_error: PE) {
 // #[case::e06("todo/enumerated_06")]
 
 #[rstest]
-#[case::f01("field_list_01")]
-#[case::f02("field_list_02")]
-#[case::f03("field_list_03")]
-#[case::f04("field_list_04")]
-#[case::f05("field_list_05")]
-#[case::f06("field_list_06")]
-#[case::f07("field_list_07")]
-#[case::f08("field_list_08")]
-#[case::f09("field_list_09")]
-#[case::f12("field_list_12")]
+#[case::f01("field_list_00")]
+#[case::f02("field_list_01")]
+#[case::f03("field_list_02")]
+#[case::f04("field_list_03")]
+#[case::f05("field_list_04")]
+#[case::f06("field_list_05")]
+#[case::f07("field_list_06")]
+#[case::f08("field_list_07")]
+#[case::f09("field_list_08")]
+#[case::f12("field_list_11")]
 // TODO: NOT IMPLEMENTED:
-// #[case::f14("field_list_14")]
-// #[case::f15("field_list_15")]
-// #[case::f16("field_list_16")]
-#[case::f17("field_list_17")]
+// #[case::f14("field_list_13")]
+// #[case::f15("field_list_14")]
+// #[case::f16("field_list_15")]
+#[case::f17("field_list_16")]
 fn ok_field_list(#[case] test_case: &str) {
     let config = ParserConfig {
         free_field_units: [
@@ -158,9 +158,9 @@ fn ok_field_list(#[case] test_case: &str) {
 }
 
 #[rstest]
-#[case::f10("field_list_10", PE::ListEnd)]
-#[case::f11("field_list_11", PE::ListEnd)]
-#[case::f13("field_list_13", PE::EmphasisMissingClosing)]
+#[case::f10("field_list_09", PE::ListEnd)]
+#[case::f11("field_list_10", PE::ListEnd)]
+#[case::f13("field_list_12", PE::EmphasisMissingClosing)]
 fn err_field_list(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("lists/field_list", test_case, expected_error);
 }

@@ -1,17 +1,6 @@
-This is a field list:
+One-liners, no blank lines:
 
-:field_9:  Some Text
-:field_10: More Text
-
-A field list with hanging indent:
-
-:long_field_name: Text here
-    reads better if
-    wrapped around.
-:field_2: more Text
-
-In field lists
-
-:field_1: Blank lines
-
-:field_2: will not start a new list
+:Author: Me
+:Version: 1
+:Date: 2001-08-11
+:Parameter i: integer

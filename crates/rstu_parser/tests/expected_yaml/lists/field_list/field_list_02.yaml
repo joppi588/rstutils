@@ -4,7 +4,7 @@ children:
   children:
   - class: PlainText
     attributes:
-      text: "One-paragraph, multi-liners:\n"
+      text: "One-paragraph, multi-liners, not lined up:\n"
 - class: BlankLine
 - class: FieldList
   children:
@@ -14,7 +14,7 @@ children:
     children:
     - class: Block
       attributes:
-        indent: 10
+        indent: 2
       children:
       - class: Paragraph
         children:
@@ -27,7 +27,7 @@ children:
     children:
     - class: Block
       attributes:
-        indent: 10
+        indent: 2
       children:
       - class: Paragraph
         children:
@@ -40,7 +40,7 @@ children:
     children:
     - class: Block
       attributes:
-        indent: 7
+        indent: 2
       children:
       - class: Paragraph
         children:
@@ -53,7 +53,7 @@ children:
     children:
     - class: Block
       attributes:
-        indent: 14
+        indent: 2
       children:
       - class: Paragraph
         children:

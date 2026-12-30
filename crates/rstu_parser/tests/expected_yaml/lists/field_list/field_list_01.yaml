@@ -4,59 +4,59 @@ children:
   children:
   - class: PlainText
     attributes:
-      text: "Field bodies starting on the next line:\n"
+      text: "One-paragraph, multi-liners:\n"
 - class: BlankLine
 - class: FieldList
   children:
   - class: FieldListItem
     attributes:
-      fieldname: Author
+      fieldname: Authors
     children:
     - class: Block
       attributes:
-        indent: 2
+        indent: 10
       children:
       - class: Paragraph
         children:
         - class: PlainText
           attributes:
-            text: "\nMe\n"
+            text: "Me,\nMyself,\nand I\n"
   - class: FieldListItem
     attributes:
       fieldname: Version
     children:
     - class: Block
       attributes:
-        indent: 2
+        indent: 10
       children:
       - class: Paragraph
         children:
         - class: PlainText
           attributes:
-            text: "\n1\n"
+            text: "1\nor so\n"
   - class: FieldListItem
     attributes:
       fieldname: Date
     children:
     - class: Block
       attributes:
-        indent: 2
+        indent: 7
       children:
       - class: Paragraph
         children:
         - class: PlainText
           attributes:
-            text: "\n2001-08-11\n"
+            text: "2001-08-11\n(Saturday)\n"
   - class: FieldListItem
     attributes:
       fieldname: Parameter i
     children:
     - class: Block
       attributes:
-        indent: 2
+        indent: 14
       children:
       - class: Paragraph
         children:
         - class: PlainText
           attributes:
-            text: "\ninteger\n"
+            text: "counter\n(integer)\n"

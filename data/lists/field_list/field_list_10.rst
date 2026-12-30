@@ -1,2 +1,3 @@
-:field:
-empty item above, no blank line
+:Empty:
+:Author: Me
+No blank line before this paragraph.
