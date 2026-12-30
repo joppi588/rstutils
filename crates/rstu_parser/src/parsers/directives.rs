@@ -10,10 +10,16 @@ use crate::parsers::finish_indented_block;
 use crate::parsers::lists::parse_field_list;
 use crate::parsers::normalize_name;
 use crate::ParserConfig;
+use regex::Regex;
 use rstu_diagnostics::Diagnostic;
 use rstu_lexer::token::TokenKind as TK;
 use rstu_lexer::token_stream::TokenStream;
 use std::debug_assert_matches;
+use std::sync::LazyLock;
+
+static DIRECTIVE_MARKER: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"^\.\.\s(?:\|(?P<label>[^|]+)\|\s+)?(?P<directive_type>\S+)::$").unwrap()
+});
 
 pub(crate) fn parse_directive(
     stream: &mut TokenStream,
@@ -54,28 +60,24 @@ pub(crate) fn parse_directive(
 
 fn parse_directive_header(stream: &mut TokenStream, directive: &NodeRef) {
     let directive_marker = stream.consume().lexeme;
-    let is_substitution_definition = directive_marker.contains('|');
-    let marker_content = directive_marker
-        .strip_prefix(".. ")
-        .and_then(|marker| marker.strip_suffix("::"))
-        .unwrap_or_default();
-    let marker_parts: Vec<_> = marker_content
-        .split('|')
-        .filter(|part| !part.is_empty())
-        .collect();
-
-    if marker_parts.len() >= 2 {
-        let label_raw = marker_parts[0];
+    let captures = DIRECTIVE_MARKER
+        .captures(&directive_marker)
+        .expect("directive token must match the directive marker pattern");
+    let label = captures.name("label");
+    if let Some(label) = label {
+        let label_raw = label.as_str();
         let label = normalize_name(label_raw);
         if label != label_raw {
             directive.with_attr("label_raw", label_raw);
         }
         directive.with_attr("label", label);
     }
-    directive.with_attr(
-        "directive_type",
-        marker_parts.last().copied().unwrap_or_default().trim(),
-    );
+    directive
+        .with_attr("marker", directive_marker.as_str())
+        .with_attr(
+            "directive_type",
+            captures.name("directive_type").unwrap().as_str(),
+        );
 
     let mut directive_arguments = String::new();
     while !matches!(stream.kind_at_cursor(), TK::NewLine | TK::EoF) {
@@ -84,7 +86,7 @@ fn parse_directive_header(stream: &mut TokenStream, directive: &NodeRef) {
     let directive_arguments = directive_arguments.trim().to_string();
     stream.consume_newline();
 
-    let directive_arguments = if is_substitution_definition
+    let directive_arguments = if label.is_some()
         && directive_arguments.is_empty()
         && stream.kind_at_cursor() == TK::Indent
     {
@@ -111,6 +113,36 @@ mod tests {
     use crate::ParserConfig;
     use rstu_lexer::token::TokenKind as TK;
     use rstu_lexer::tokenize;
+
+    /// GIVEN a directive with an argument
+    /// WHEN its header is parsed
+    /// THEN its marker, type, and argument are stored
+    #[test]
+    fn parse_directive_marker() {
+        let normalized = crate::preprocess::normalize_source(".. image:: picture.png\n");
+        let mut stream = tokenize(normalized);
+        stream.consume();
+
+        let directive = parse_directive(&mut stream, &ParserConfig::default()).unwrap();
+        let directive = directive.borrow();
+
+        assert_eq!(
+            directive.attributes.get_str("marker").as_deref(),
+            Some(".. image::")
+        );
+        assert_eq!(
+            directive.attributes.get_str("directive_type").as_deref(),
+            Some("image")
+        );
+        assert_eq!(
+            directive
+                .attributes
+                .get_str("directive_arguments")
+                .as_deref(),
+            Some("picture.png")
+        );
+        assert_eq!(directive.attributes.get_str("label"), None);
+    }
 
     #[test]
     fn parse_substitution_directive_marker() {
@@ -154,6 +186,10 @@ mod tests {
         let directive = parse_directive(&mut stream, &ParserConfig::default()).unwrap();
         let directive = directive.borrow();
 
+        assert_eq!(
+            directive.attributes.get_str("marker").as_deref(),
+            Some(".. |name|\n   custom:directive::")
+        );
         assert_eq!(
             directive.attributes.get_str("label").as_deref(),
             Some("name")
