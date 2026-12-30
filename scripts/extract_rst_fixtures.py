@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCUTILS_ROOT = ROOT / "docutils"
-DATA_DIR = { "rst": ROOT / "data", "xml": ROOT / "crates" / "rstu_doctree" / "tests" /"data" }
+DATA_DIR = { "rst": ROOT / "data", "xml": ROOT / "crates" / "rstu_doctree" / "tests" /"expected_xml" }
 TESTS_DIR = ROOT / "crates" / "rstu_parser" / "tests"
 
 
