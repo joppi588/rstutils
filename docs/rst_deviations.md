@@ -38,6 +38,7 @@ All of these are believed to be non-critical. A few might be considered bug fixe
   * Representation: The first line is a direct child of the line block, even if nested line blocks follow.
 - Inline markup
   * Asterisks-only surrounded emphasis markers need to be escaped (see emphasis_06.rst) to avoid confusion with section marker.
+    Asterisks inside emphasis or strong markup should be escaped in general.
   * Substitution definitions without closing | are treated as ordinary paragraph and will not  cause an error.
   * Escaped whitespace is treated as whitespace and not removed: e.g. inline_markup/embedded_aliases_07.rst
 - targets:
