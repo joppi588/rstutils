@@ -1,0 +1,133 @@
+class: Document
+children:
+- class: BlankLine
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "Edge cases involving embedded colons and interpreted text.\n"
+- class: BlankLine
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "Recognized as field list items:\n"
+- class: BlankLine
+- class: DefinitionList
+  children:
+  - class: DefinitionListItem
+    children:
+    - class: Term
+      children:
+      - class: PlainText
+        attributes:
+          text: ":field\\:"
+      - class: InterpretedText
+        attributes:
+          text: name
+      - class: PlainText
+        attributes:
+          text: ": interpreted text (standard role) requires"
+    - class: Definition
+      children:
+      - class: Block
+        attributes:
+          indent: 16
+        children:
+        - class: Paragraph
+          children:
+          - class: PlainText
+            attributes:
+              text: "escaping a leading colon in a field name\n"
+  - class: BlankLine
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: ":field:name: unambiguous, no need for escapes\n"
+- class: BlankLine
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: ":field::name: double colons are OK, too\n"
+- class: BlankLine
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: ":field:\\`name`: not interpreted text\n"
+- class: BlankLine
+- class: DefinitionList
+  children:
+  - class: DefinitionListItem
+    children:
+    - class: Term
+      children:
+      - class: PlainText
+        attributes:
+          text: ":"
+      - class: InterpretedText
+        attributes:
+          pos: postfix
+          role: code
+          text: field name
+      - class: PlainText
+        attributes:
+          text: ": interpreted text with role in the field name"
+    - class: Definition
+      children:
+      - class: Block
+        attributes:
+          indent: 21
+        children:
+        - class: Paragraph
+          children:
+          - class: PlainText
+            attributes:
+              text: "works only when the role follows the text\n"
+  - class: BlankLine
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: ":a "
+  - class: InterpretedText
+    attributes:
+      pos: postfix
+      role: code
+      text: complex
+  - class: PlainText
+    attributes:
+      text: "\\  field name: field body\n"
+- class: BlankLine
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "Not recognized as field list items:\n"
+- class: BlankLine
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: ":"
+  - class: InterpretedText
+    attributes:
+      pos: prefix
+      role: code
+      text: not a field name
+  - class: PlainText
+    attributes:
+      text: ": paragraph with interpreted text\n"
+- class: BlankLine
+- class: Paragraph
+  children:
+  - class: InterpretedText
+    attributes:
+      pos: prefix
+      role: code
+      text: not a field name
+  - class: PlainText
+    attributes:
+      text: ": paragraph with interpreted text\n"

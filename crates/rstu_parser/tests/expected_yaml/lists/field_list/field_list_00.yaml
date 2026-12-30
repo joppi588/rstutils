@@ -12,34 +12,54 @@ children:
     attributes:
       fieldname: Author
     children:
-    - class: RawContent
+    - class: Block
       attributes:
         indent: 9
-        text: "Me\n"
+      children:
+      - class: Paragraph
+        children:
+        - class: PlainText
+          attributes:
+            text: "Me\n"
   - class: BlankLine
   - class: FieldListItem
     attributes:
       fieldname: Version
     children:
-    - class: RawContent
+    - class: Block
       attributes:
         indent: 10
-        text: "1\n"
+      children:
+      - class: Paragraph
+        children:
+        - class: PlainText
+          attributes:
+            text: "1\n"
   - class: BlankLine
   - class: FieldListItem
     attributes:
       fieldname: Date
     children:
-    - class: RawContent
+    - class: Block
       attributes:
         indent: 7
-        text: "2001-08-11\n"
+      children:
+      - class: Paragraph
+        children:
+        - class: PlainText
+          attributes:
+            text: "2001-08-11\n"
   - class: BlankLine
   - class: FieldListItem
     attributes:
       fieldname: Parameter i
     children:
-    - class: RawContent
+    - class: Block
       attributes:
         indent: 14
-        text: "integer\n"
+      children:
+      - class: Paragraph
+        children:
+        - class: PlainText
+          attributes:
+            text: "integer\n"

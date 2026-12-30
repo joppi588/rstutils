@@ -12,15 +12,104 @@ children:
     attributes:
       fieldname: field1
     children:
-    - class: RawContent
+    - class: Block
       attributes:
         indent: 9
-        text: ":field2: :field3: body\n"
+      children:
+      - class: FieldList
+        children:
+        - class: FieldListItem
+          attributes:
+            fieldname: field2
+          children:
+          - class: Block
+            attributes:
+              indent: 9
+            children:
+            - class: FieldList
+              children:
+              - class: FieldListItem
+                attributes:
+                  fieldname: field3
+                children:
+                - class: Block
+                  attributes:
+                    indent: 9
+                  children:
+                  - class: Paragraph
+                    children:
+                    - class: PlainText
+                      attributes:
+                        text: "body\n"
   - class: FieldListItem
     attributes:
       fieldname: field4
     children:
-    - class: RawContent
+    - class: Block
       attributes:
         indent: 9
-        text: ":field5: :field6: body\n         :field7: body\n:field8: body\n:field9: body line 1\n  body line 2\n"
+      children:
+      - class: FieldList
+        children:
+        - class: FieldListItem
+          attributes:
+            fieldname: field5
+          children:
+          - class: Block
+            attributes:
+              indent: 9
+            children:
+            - class: FieldList
+              children:
+              - class: FieldListItem
+                attributes:
+                  fieldname: field6
+                children:
+                - class: Block
+                  attributes:
+                    indent: 9
+                  children:
+                  - class: Paragraph
+                    children:
+                    - class: PlainText
+                      attributes:
+                        text: "body\n"
+              - class: FieldListItem
+                attributes:
+                  fieldname: field7
+                children:
+                - class: Block
+                  attributes:
+                    indent: 9
+                  children:
+                  - class: Paragraph
+                    children:
+                    - class: PlainText
+                      attributes:
+                        text: "body\n"
+        - class: FieldListItem
+          attributes:
+            fieldname: field8
+          children:
+          - class: Block
+            attributes:
+              indent: 9
+            children:
+            - class: Paragraph
+              children:
+              - class: PlainText
+                attributes:
+                  text: "body\n"
+        - class: FieldListItem
+          attributes:
+            fieldname: field9
+          children:
+          - class: Block
+            attributes:
+              indent: 2
+            children:
+            - class: Paragraph
+              children:
+              - class: PlainText
+                attributes:
+                  text: "body line 1\nbody line 2\n"

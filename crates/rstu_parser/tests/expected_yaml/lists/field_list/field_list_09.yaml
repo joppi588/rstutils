@@ -1,0 +1,46 @@
+class: Document
+children:
+- class: DefinitionList
+  children:
+  - class: DefinitionListItem
+    children:
+    - class: Term
+      children:
+      - class: PlainText
+        attributes:
+          text: ":Field "
+      - class: Emphasis
+        attributes:
+          text: name
+      - class: PlainText
+        attributes:
+          text: " "
+      - class: InterpretedText
+        attributes:
+          text: with
+      - class: PlainText
+        attributes:
+          text: " "
+      - class: Strong
+        attributes:
+          text: inline
+      - class: PlainText
+        attributes:
+          text: " "
+      - class: Literal
+        attributes:
+          text: markup
+      - class: PlainText
+        attributes:
+          text: ": inline markup in"
+    - class: Definition
+      children:
+      - class: Block
+        attributes:
+          indent: 44
+        children:
+        - class: Paragraph
+          children:
+          - class: PlainText
+            attributes:
+              text: "field name is parsed.\n"

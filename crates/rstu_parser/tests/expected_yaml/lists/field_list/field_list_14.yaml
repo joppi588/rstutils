@@ -12,18 +12,28 @@ children:
     attributes:
       fieldname: field_9
     children:
-    - class: RawContent
+    - class: Block
       attributes:
         indent: 11
-        text: "Some Text\n"
+      children:
+      - class: Paragraph
+        children:
+        - class: PlainText
+          attributes:
+            text: "Some Text\n"
   - class: FieldListItem
     attributes:
       fieldname: field_10
     children:
-    - class: RawContent
+    - class: Block
       attributes:
         indent: 11
-        text: "More Text\n"
+      children:
+      - class: Paragraph
+        children:
+        - class: PlainText
+          attributes:
+            text: "More Text\n"
   - class: BlankLine
 - class: Paragraph
   children:
@@ -37,18 +47,28 @@ children:
     attributes:
       fieldname: long_field_name
     children:
-    - class: RawContent
+    - class: Block
       attributes:
         indent: 4
-        text: "Text here\nreads better if\nwrapped around.\n"
+      children:
+      - class: Paragraph
+        children:
+        - class: PlainText
+          attributes:
+            text: "Text here\nreads better if\nwrapped around.\n"
   - class: FieldListItem
     attributes:
       fieldname: field_2
     children:
-    - class: RawContent
+    - class: Block
       attributes:
         indent: 10
-        text: "more Text\n"
+      children:
+      - class: Paragraph
+        children:
+        - class: PlainText
+          attributes:
+            text: "more Text\n"
   - class: BlankLine
 - class: Paragraph
   children:
@@ -62,16 +82,26 @@ children:
     attributes:
       fieldname: field_1
     children:
-    - class: RawContent
+    - class: Block
       attributes:
         indent: 10
-        text: "Blank lines\n"
+      children:
+      - class: Paragraph
+        children:
+        - class: PlainText
+          attributes:
+            text: "Blank lines\n"
   - class: BlankLine
   - class: FieldListItem
     attributes:
       fieldname: field_2
     children:
-    - class: RawContent
+    - class: Block
       attributes:
         indent: 10
-        text: "will not start a new list\n"
+      children:
+      - class: Paragraph
+        children:
+        - class: PlainText
+          attributes:
+            text: "will not start a new list\n"

@@ -157,7 +157,7 @@ mod tests {
             config.field_value_mode(Some("unknown"), "height"),
             FieldUnit::Rst
         );
-        assert_eq!(config.field_value_mode(None, "height"), FieldUnit::Raw);
+        assert_eq!(config.field_value_mode(None, "height"), FieldUnit::Rst);
     }
 
     #[test]
