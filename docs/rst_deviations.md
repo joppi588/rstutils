@@ -3,12 +3,12 @@ This document lists deviations from the docutils parser implementation.
 # Directives
 rstu_parser does not support syntax extension via directives.
 Rationale: Allowing arbitrary syntax extension is a powerful tool, but it prevents building a universal rst parser.
-Directives content should follow rst syntax.
+Directives content is not parsed by default but can be configured as rst.
 If post-processing is needed (e.g. type checking of arguments) this should be implemented
 in a separate transform module, taking the abstract syntax tree as input.
 
 Consequences:
-- Directive bodies are parsed as sub-documents.
+- If configured as rst, directive bodies are parsed as sub-documents.
   New section hierarchy is started.
 
 # Other parser behavior changes
@@ -16,8 +16,11 @@ All of these are believed to be non-critical. A few might be considered bug fixe
 
 - Allowed section/transition markers: restrict to the "recommended" set.
   "..." is not a section marker but always plain text.
-- Field names only allow [A-Za-z0-9_\- ]
+- Field lists:
+  Standard field names only allow [A-Za-z0-9_-]
+  Extra characters [ +/\] are accepted but will raise a deprecation warning.
   Rationale: Field names are like identifiers.
+  Field content is treated as raw by default but can be configured as rst or values with optional unit.
 - Bullet list:
   Indentation must align with the last paragraph
   ([bullet_13.rst](../data/lists/bullet_list/todo/bullet_13.rst), TODO: tbc could be interpreted as a definition list)

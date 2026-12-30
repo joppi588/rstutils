@@ -4,104 +4,112 @@ children:
   children:
   - class: PlainText
     attributes:
-      text: "This is a field list:\n"
+      text: "Nested field lists on one line:\n"
 - class: BlankLine
 - class: FieldList
   children:
   - class: FieldListItem
     attributes:
-      fieldname: field_9
+      fieldname: field1
     children:
     - class: Block
       attributes:
-        indent: 11
+        indent: 9
       children:
-      - class: Paragraph
+      - class: FieldList
         children:
-        - class: PlainText
+        - class: FieldListItem
           attributes:
-            text: "Some Text\n"
+            fieldname: field2
+          children:
+          - class: Block
+            attributes:
+              indent: 9
+            children:
+            - class: FieldList
+              children:
+              - class: FieldListItem
+                attributes:
+                  fieldname: field3
+                children:
+                - class: Block
+                  attributes:
+                    indent: 9
+                  children:
+                  - class: Paragraph
+                    children:
+                    - class: PlainText
+                      attributes:
+                        text: "body\n"
   - class: FieldListItem
     attributes:
-      fieldname: field_10
+      fieldname: field4
     children:
     - class: Block
       attributes:
-        indent: 11
+        indent: 9
       children:
-      - class: Paragraph
+      - class: FieldList
         children:
-        - class: PlainText
+        - class: FieldListItem
           attributes:
-            text: "More Text\n"
-  - class: BlankLine
-- class: Paragraph
-  children:
-  - class: PlainText
-    attributes:
-      text: "A field list with hanging indent:\n"
-- class: BlankLine
-- class: FieldList
-  children:
-  - class: FieldListItem
-    attributes:
-      fieldname: long_field_name
-    children:
-    - class: Block
-      attributes:
-        indent: 4
-      children:
-      - class: Paragraph
-        children:
-        - class: PlainText
+            fieldname: field5
+          children:
+          - class: Block
+            attributes:
+              indent: 9
+            children:
+            - class: FieldList
+              children:
+              - class: FieldListItem
+                attributes:
+                  fieldname: field6
+                children:
+                - class: Block
+                  attributes:
+                    indent: 9
+                  children:
+                  - class: Paragraph
+                    children:
+                    - class: PlainText
+                      attributes:
+                        text: "body\n"
+              - class: FieldListItem
+                attributes:
+                  fieldname: field7
+                children:
+                - class: Block
+                  attributes:
+                    indent: 9
+                  children:
+                  - class: Paragraph
+                    children:
+                    - class: PlainText
+                      attributes:
+                        text: "body\n"
+        - class: FieldListItem
           attributes:
-            text: "Text here\nreads better if\nwrapped around.\n"
-  - class: FieldListItem
-    attributes:
-      fieldname: field_2
-    children:
-    - class: Block
-      attributes:
-        indent: 10
-      children:
-      - class: Paragraph
-        children:
-        - class: PlainText
+            fieldname: field8
+          children:
+          - class: Block
+            attributes:
+              indent: 9
+            children:
+            - class: Paragraph
+              children:
+              - class: PlainText
+                attributes:
+                  text: "body\n"
+        - class: FieldListItem
           attributes:
-            text: "more Text\n"
-  - class: BlankLine
-- class: Paragraph
-  children:
-  - class: PlainText
-    attributes:
-      text: "In field lists\n"
-- class: BlankLine
-- class: FieldList
-  children:
-  - class: FieldListItem
-    attributes:
-      fieldname: field_1
-    children:
-    - class: Block
-      attributes:
-        indent: 10
-      children:
-      - class: Paragraph
-        children:
-        - class: PlainText
-          attributes:
-            text: "Blank lines\n"
-  - class: BlankLine
-  - class: FieldListItem
-    attributes:
-      fieldname: field_2
-    children:
-    - class: Block
-      attributes:
-        indent: 10
-      children:
-      - class: Paragraph
-        children:
-        - class: PlainText
-          attributes:
-            text: "will not start a new list\n"
+            fieldname: field9
+          children:
+          - class: Block
+            attributes:
+              indent: 2
+            children:
+            - class: Paragraph
+              children:
+              - class: PlainText
+                attributes:
+                  text: "body line 1\nbody line 2\n"

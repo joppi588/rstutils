@@ -1,2 +1,1 @@
-:field:
-empty item above, no blank line
+:Field name with *bad inline markup: should generate warning.

@@ -4,7 +4,7 @@ children:
   children:
   - class: PlainText
     attributes:
-      text: "Field bodies starting on the next line:\n"
+      text: "One-liners, no blank lines:\n"
 - class: BlankLine
 - class: FieldList
   children:
@@ -14,49 +14,49 @@ children:
     children:
     - class: Block
       attributes:
-        indent: 2
+        indent: 9
       children:
       - class: Paragraph
         children:
         - class: PlainText
           attributes:
-            text: "\nMe\n"
+            text: "Me\n"
   - class: FieldListItem
     attributes:
       fieldname: Version
     children:
     - class: Block
       attributes:
-        indent: 2
+        indent: 10
       children:
       - class: Paragraph
         children:
         - class: PlainText
           attributes:
-            text: "\n1\n"
+            text: "1\n"
   - class: FieldListItem
     attributes:
       fieldname: Date
     children:
     - class: Block
       attributes:
-        indent: 2
+        indent: 7
       children:
       - class: Paragraph
         children:
         - class: PlainText
           attributes:
-            text: "\n2001-08-11\n"
+            text: "2001-08-11\n"
   - class: FieldListItem
     attributes:
       fieldname: Parameter i
     children:
     - class: Block
       attributes:
-        indent: 2
+        indent: 14
       children:
       - class: Paragraph
         children:
         - class: PlainText
           attributes:
-            text: "\ninteger\n"
+            text: "integer\n"

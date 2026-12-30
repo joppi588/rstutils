@@ -4,7 +4,6 @@
 
 use rstest::rstest;
 use rstu_parser::Code as PE;
-use rstu_parser::{FieldUnit, ParserConfig};
 
 #[path = "common/mod.rs"]
 mod test_parser;
@@ -103,65 +102,31 @@ fn err_enumerated_list(#[case] test_case: &str, #[case] expected_error: PE) {
 // #[case::e06("todo/enumerated_06")]
 
 #[rstest]
+#[case::f00("field_list_00")]
 #[case::f01("field_list_01")]
-#[case::f02("field_list_02")]
 #[case::f03("field_list_03")]
 #[case::f04("field_list_04")]
 #[case::f05("field_list_05")]
 #[case::f06("field_list_06")]
 #[case::f07("field_list_07")]
 #[case::f08("field_list_08")]
-#[case::f09("field_list_09")]
-#[case::f12("field_list_12")]
-// TODO: NOT IMPLEMENTED:
-// #[case::f12("field_list_12")]
-// #[case::f13("field_list_13")]
-// #[case::f14("field_list_14")]
-// #[case::f15("field_list_15")]
-// #[case::f16("field_list_16")]
-// #[case::f17("field_list_17")]
+#[case::f14("field_list_14")]
+#[case::f15("field_list_15")]
+#[case::f17("field_list_17")]
+#[case::f17("field_list_18")]
+// #[case::f09("field_list_09")] -> not supported
+// #[case::f12("field_list_12")] -> not supported
+//TODO: Activate these
+// #[case::f11("field_list_11")] -> split
+// #[case::f13("field_list_13")] -> split
 fn ok_field_list(#[case] test_case: &str) {
-    let config = ParserConfig {
-        free_field_units: [
-            ("Author".into(), FieldUnit::Rst),
-            ("Authors".into(), FieldUnit::Rst),
-            ("Version".into(), FieldUnit::Rst),
-            ("Date".into(), FieldUnit::Rst),
-            ("Parameter i".into(), FieldUnit::Rst),
-            ("Parameter i j k".into(), FieldUnit::Rst),
-            ("Abstract".into(), FieldUnit::Rst),
-            ("Day".into(), FieldUnit::Rst),
-            ("Time".into(), FieldUnit::Rst),
-            ("field1".into(), FieldUnit::Rst),
-            ("field2".into(), FieldUnit::Rst),
-            ("field3".into(), FieldUnit::Rst),
-            ("field4".into(), FieldUnit::Rst),
-            ("field5".into(), FieldUnit::Rst),
-            ("field6".into(), FieldUnit::Rst),
-            ("field7".into(), FieldUnit::Rst),
-            ("field8".into(), FieldUnit::Rst),
-            ("field9".into(), FieldUnit::Rst),
-            ("field_9".into(), FieldUnit::Rst),
-            ("field_10".into(), FieldUnit::Rst),
-            ("long_field_name".into(), FieldUnit::Rst),
-            ("field_2".into(), FieldUnit::Rst),
-            ("field_1".into(), FieldUnit::Rst),
-            ("url".into(), FieldUnit::Rst),
-            ("script".into(), FieldUnit::Rst),
-            ("code_reference".into(), FieldUnit::Rst),
-            ("json".into(), FieldUnit::Rst),
-            ("field-2".into(), FieldUnit::Rst),
-            ("+field+3".into(), FieldUnit::Rst),
-        ]
-        .into(),
-        ..ParserConfig::default()
-    };
-    rst_vs_yaml!("lists/field_list", test_case, &config);
+    rst_vs_yaml!("lists/field_list", test_case);
 }
 
 #[rstest]
-#[case::f10("field_list_10", PE::ListEnd)]
-#[case::f11("field_list_11", PE::ListEnd)]
+#[case::f02("field_list_02", PE::ListEnd)]
+#[case::f10("field_list_10", PE::EmphasisMissingClosing)]
+#[case::f16("field_list_16", PE::ListEnd)]
 fn err_field_list(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("lists/field_list", test_case, expected_error);
 }

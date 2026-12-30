@@ -4,13 +4,13 @@ children:
   children:
   - class: PlainText
     attributes:
-      text: "One-paragraph, multi-liners, not lined up:\n"
+      text: "Field bodies starting on the next line:\n"
 - class: BlankLine
 - class: FieldList
   children:
   - class: FieldListItem
     attributes:
-      fieldname: Authors
+      fieldname: Author
     children:
     - class: Block
       attributes:
@@ -20,7 +20,7 @@ children:
         children:
         - class: PlainText
           attributes:
-            text: "Me,\nMyself,\nand I\n"
+            text: "\nMe\n"
   - class: FieldListItem
     attributes:
       fieldname: Version
@@ -33,7 +33,7 @@ children:
         children:
         - class: PlainText
           attributes:
-            text: "1\nor so\n"
+            text: "\n1\n"
   - class: FieldListItem
     attributes:
       fieldname: Date
@@ -46,7 +46,7 @@ children:
         children:
         - class: PlainText
           attributes:
-            text: "2001-08-11\n(Saturday)\n"
+            text: "\n2001-08-11\n"
   - class: FieldListItem
     attributes:
       fieldname: Parameter i
@@ -59,4 +59,4 @@ children:
         children:
         - class: PlainText
           attributes:
-            text: "counter\n(integer)\n"
+            text: "\ninteger\n"

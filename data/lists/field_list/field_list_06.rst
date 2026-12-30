@@ -1,8 +1,20 @@
-Nested field lists on one line:
+Multiple body elements:
 
-:field1: :field2: :field3: body
-:field4: :field5: :field6: body
-                  :field7: body
-         :field8: body
-         :field9: body line 1
-           body line 2
+:Authors: - Me
+          - Myself
+          - I
+
+:Abstract:
+    This is a field list item's body,
+    containing multiple elements.
+
+    Here's a literal block::
+
+        def f(x):
+            return x**2 + x
+
+    Even nested field lists are possible:
+
+    :Date: 2001-08-11
+    :Day: Saturday
+    :Time: 15:07

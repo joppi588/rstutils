@@ -63,6 +63,11 @@ Template:
   - File: `definition_16.rst`
   - Fix: Correct indentation
 
+- **Field characters**
+  Allow usage of extra characters such as ``/``, but issue a deprecation warning
+  - File:
+  - Fix:
+
 
 ## Directive Specific Warnings
 

@@ -110,7 +110,7 @@ impl ParserConfig {
         } else {
             self.free_field_units
                 .get(field_name)
-                .unwrap_or(&FieldUnit::Raw)
+                .unwrap_or(&FieldUnit::Rst)
                 .to_owned()
         }
     }
@@ -157,7 +157,7 @@ mod tests {
             config.field_value_mode(Some("unknown"), "height"),
             FieldUnit::Rst
         );
-        assert_eq!(config.field_value_mode(None, "height"), FieldUnit::Raw);
+        assert_eq!(config.field_value_mode(None, "height"), FieldUnit::Rst);
     }
 
     #[test]

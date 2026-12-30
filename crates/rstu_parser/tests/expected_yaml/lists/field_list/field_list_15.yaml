@@ -1,42 +1,53 @@
 class: Document
 children:
-- class: Paragraph
-  children:
-  - class: PlainText
-    attributes:
-      text: "One-paragraph, multi-liners:\n"
-- class: BlankLine
 - class: FieldList
   children:
   - class: FieldListItem
     attributes:
-      fieldname: Authors
+      fieldname: url
     children:
     - class: Block
       attributes:
-        indent: 10
+        indent: 6
+      children:
+      - class: Paragraph
+        children:
+        - class: Reference
+          attributes:
+            raw: http://waste.paper.com/bin2/shreddered
+            refuri: http://waste.paper.com/bin2/shreddered
+        - class: PlainText
+          attributes:
+            text: "\n"
+  - class: FieldListItem
+    attributes:
+      fieldname: script
+    children:
+    - class: Block
+      attributes:
+        indent: 9
       children:
       - class: Paragraph
         children:
         - class: PlainText
           attributes:
-            text: "Me,\nMyself,\nand I\n"
+            text: "tests/python_script.py\n"
   - class: FieldListItem
     attributes:
-      fieldname: Version
+      fieldname: code_reference
     children:
     - class: Block
       attributes:
-        indent: 10
+        indent: 17
       children:
       - class: Paragraph
         children:
         - class: PlainText
           attributes:
-            text: "1\nor so\n"
+            text: "test_python_script::Line1\n"
   - class: FieldListItem
     attributes:
-      fieldname: Date
+      fieldname: json
     children:
     - class: Block
       attributes:
@@ -46,17 +57,4 @@ children:
         children:
         - class: PlainText
           attributes:
-            text: "2001-08-11\n(Saturday)\n"
-  - class: FieldListItem
-    attributes:
-      fieldname: Parameter i
-    children:
-    - class: Block
-      attributes:
-        indent: 14
-      children:
-      - class: Paragraph
-        children:
-        - class: PlainText
-          attributes:
-            text: "counter\n(integer)\n"
+            text: "{test: [name],test_data: [tests/data/file1.dat,tests/data_file2.dat]}\n"

@@ -1,0 +1,14 @@
+<document source="test data">
+    <paragraph>
+        This will be a paragraph
+        :field: content
+        :field2: content
+    <paragraph>
+        With blank line, a list
+    <field_list>
+        <field>
+            <field_name>
+                field
+            <field_body>
+                <paragraph>
+                    content

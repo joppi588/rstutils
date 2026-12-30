@@ -1,4 +1,9 @@
-.. some-directive::
-    :field1: value1
-    :field-2: value-2
-    :+field+3: value+3
+
+:first: field
+:field:name:with:embedded:colons: unambiguous, no need for escapes
+
+..
+
+:embedded:colons: in first field name
+:field:\`:name: not interpreted text
+:field:\`name: not interpreted text

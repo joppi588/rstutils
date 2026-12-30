@@ -4,7 +4,7 @@ children:
   children:
   - class: PlainText
     attributes:
-      text: "Multiple body elements:\n"
+      text: "One-paragraph, multi-liners, not lined up:\n"
 - class: BlankLine
 - class: FieldList
   children:
@@ -14,121 +14,49 @@ children:
     children:
     - class: Block
       attributes:
-        indent: 10
+        indent: 2
       children:
-      - class: BulletList
+      - class: Paragraph
         children:
-        - class: BulletListItem
+        - class: PlainText
           attributes:
-            marker: '-'
-          children:
-          - class: Block
-            attributes:
-              indent: 2
-            children:
-            - class: Paragraph
-              children:
-              - class: PlainText
-                attributes:
-                  text: "Me\n"
-        - class: BulletListItem
-          attributes:
-            marker: '-'
-          children:
-          - class: Block
-            attributes:
-              indent: 2
-            children:
-            - class: Paragraph
-              children:
-              - class: PlainText
-                attributes:
-                  text: "Myself\n"
-        - class: BulletListItem
-          attributes:
-            marker: '-'
-          children:
-          - class: Block
-            attributes:
-              indent: 2
-            children:
-            - class: Paragraph
-              children:
-              - class: PlainText
-                attributes:
-                  text: "I\n"
-  - class: BlankLine
+            text: "Me,\nMyself,\nand I\n"
   - class: FieldListItem
     attributes:
-      fieldname: Abstract
+      fieldname: Version
     children:
     - class: Block
       attributes:
-        indent: 4
+        indent: 2
       children:
       - class: Paragraph
         children:
         - class: PlainText
           attributes:
-            text: "\nThis is a field list item's body,\ncontaining multiple elements.\n"
-      - class: BlankLine
+            text: "1\nor so\n"
+  - class: FieldListItem
+    attributes:
+      fieldname: Date
+    children:
+    - class: Block
+      attributes:
+        indent: 2
+      children:
       - class: Paragraph
         children:
         - class: PlainText
           attributes:
-            text: "Here's a literal block:\n"
-      - class: LiteralBlock
-        attributes:
-          indent: 4
-          text: "def f(x):\n    return x**2 + x\n"
-          type: FullyMinimized
-        children:
-        - class: BlankLine
-      - class: BlankLine
+            text: "2001-08-11\n(Saturday)\n"
+  - class: FieldListItem
+    attributes:
+      fieldname: Parameter i
+    children:
+    - class: Block
+      attributes:
+        indent: 2
+      children:
       - class: Paragraph
         children:
         - class: PlainText
           attributes:
-            text: "Even nested field lists are possible:\n"
-      - class: BlankLine
-      - class: FieldList
-        children:
-        - class: FieldListItem
-          attributes:
-            fieldname: Date
-          children:
-          - class: Block
-            attributes:
-              indent: 7
-            children:
-            - class: Paragraph
-              children:
-              - class: PlainText
-                attributes:
-                  text: "2001-08-11\n"
-        - class: FieldListItem
-          attributes:
-            fieldname: Day
-          children:
-          - class: Block
-            attributes:
-              indent: 6
-            children:
-            - class: Paragraph
-              children:
-              - class: PlainText
-                attributes:
-                  text: "Saturday\n"
-        - class: FieldListItem
-          attributes:
-            fieldname: Time
-          children:
-          - class: Block
-            attributes:
-              indent: 7
-            children:
-            - class: Paragraph
-              children:
-              - class: PlainText
-                attributes:
-                  text: "15:07\n"
+            text: "counter\n(integer)\n"
