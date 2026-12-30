@@ -1,2 +1,2 @@
-:field:
-empty item above, no blank line
+:Field *name* `with` **inline** ``markup``: inline markup in
+                                            field name is parsed.

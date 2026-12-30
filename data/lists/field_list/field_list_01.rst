@@ -1,11 +1,6 @@
-One-paragraph, multi-liners:
+One-liners, no blank lines:
 
-:Authors: Me,
-          Myself,
-          and I
+:Author: Me
 :Version: 1
-          or so
 :Date: 2001-08-11
-       (Saturday)
-:Parameter i: counter
-              (integer)
+:Parameter i: integer

@@ -1,17 +1,20 @@
-This is a field list:
+Multiple body elements:
 
-:field_9:  Some Text
-:field_10: More Text
+:Authors: - Me
+          - Myself
+          - I
 
-A field list with hanging indent:
+:Abstract:
+    This is a field list item's body,
+    containing multiple elements.
 
-:long_field_name: Text here
-    reads better if
-    wrapped around.
-:field_2: more Text
+    Here's a literal block::
 
-In field lists
+        def f(x):
+            return x**2 + x
 
-:field_1: Blank lines
+    Even nested field lists are possible:
 
-:field_2: will not start a new list
+    :Date: 2001-08-11
+    :Day: Saturday
+    :Time: 15:07

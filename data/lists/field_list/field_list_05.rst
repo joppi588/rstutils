@@ -1,8 +1,11 @@
-Nested field lists on one line:
+One-paragraph, multi-liners, not lined up:
 
-:field1: :field2: :field3: body
-:field4: :field5: :field6: body
-                  :field7: body
-         :field8: body
-         :field9: body line 1
-           body line 2
+:Authors: Me,
+  Myself,
+  and I
+:Version: 1
+  or so
+:Date: 2001-08-11
+  (Saturday)
+:Parameter i: counter
+  (integer)

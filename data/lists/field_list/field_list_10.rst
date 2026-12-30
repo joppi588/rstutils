@@ -1,3 +1,1 @@
-:Empty:
-:Author: Me
-No blank line before this paragraph.
+:Field name with *bad inline markup: should generate warning.
