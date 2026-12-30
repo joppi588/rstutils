@@ -25,4 +25,28 @@ if [[ ${1:-} == "--dry-run" ]]; then
     exit 0
 fi
 
-cargo publish --workspace
+packages=()
+metadata=$(cargo metadata --no-deps --format-version 1)
+while read -r name version; do
+    # Sparse index layout for names of four or more characters.
+    url="https://index.crates.io/${name:0:2}/${name:2:2}/$name"
+    response=$(curl -sS -A rstutils-release -w '\n%{http_code}' "$url")
+    status=${response##*$'\n'}
+    if [[ $status != 200 && $status != 404 ]]; then
+        printf 'Cannot query crates.io for %s: HTTP %s\n' "$name" "$status" >&2
+        exit 1
+    fi
+    if [[ $status == 200 ]] && jq -es --arg v "$version" 'any(.[]; .vers == $v)' \
+        <<<"${response%$'\n'*}" > /dev/null; then
+        printf '%s %s is already published.\n' "$name" "$version"
+    else
+        packages+=(--package "$name")
+    fi
+done < <(jq -r '.packages[] | select(.publish != []) | "\(.name) \(.version)"' <<<"$metadata")
+
+if [[ ${#packages[@]} -eq 0 ]]; then
+    printf 'All crates are up to date on crates.io.\n'
+    exit 0
+fi
+
+cargo publish "${packages[@]}"

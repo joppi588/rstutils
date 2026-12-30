@@ -1,0 +1,127 @@
+name: Release
+
+# Started by scripts/release.sh, which pushes the version tag.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  RUST_VERSION: "1.97"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: rustup default "$RUST_VERSION"
+      - name: Check that the tagged commit is on main
+        run: git merge-base --is-ancestor HEAD origin/main
+      - name: Check versions
+        run: scripts/check-versions.sh "$GITHUB_REF_NAME"
+      - run: cargo test --workspace --locked
+      - name: Test extension
+        run: |
+          cargo build --locked -p rstu
+          cd extensions/vscode
+          npm ci
+          RSTU_BIN="$GITHUB_WORKSPACE/target/debug/rstu" npm test
+
+  build:
+    needs: check
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            rust-target: x86_64-unknown-linux-musl
+            vscode-target: linux-x64
+          - runner: ubuntu-24.04-arm
+            rust-target: aarch64-unknown-linux-musl
+            vscode-target: linux-arm64
+    runs-on: ${{ matrix.runner }}
+    env:
+      RUST_TARGET: ${{ matrix.rust-target }}
+      VSCODE_TARGET: ${{ matrix.vscode-target }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install Rust target
+        run: |
+          rustup default "$RUST_VERSION"
+          rustup target add "$RUST_TARGET"
+      - name: Build static binary
+        run: cargo build --locked --release -p rstu --target "$RUST_TARGET"
+      - name: Smoke test
+        run: echo "Hello" | "target/$RUST_TARGET/release/rstu" check - --output json
+      - name: Package binary and extension
+        run: |
+          mkdir -p dist extensions/vscode/bin
+          tar -czf "dist/rstu-$GITHUB_REF_NAME-$RUST_TARGET.tar.gz" \
+            -C "target/$RUST_TARGET/release" rstu \
+            -C "$GITHUB_WORKSPACE/LICENSES" MIT.txt
+          install -m 755 "target/$RUST_TARGET/release/rstu" extensions/vscode/bin/rstu
+          cd extensions/vscode
+          npm ci
+          npx --no-install vsce package --target "$VSCODE_TARGET" \
+            --out "$GITHUB_WORKSPACE/dist/rstu-$GITHUB_REF_NAME-$VSCODE_TARGET.vsix"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ matrix.vscode-target }}
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    # Required reviewers on this environment provide the manual approval.
+    environment: release
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          pattern: release-*
+          merge-multiple: true
+      - run: rustup default "$RUST_VERSION"
+      - name: Authenticate with crates.io
+        id: crates-io
+        uses: rust-lang/crates-io-auth-action@v1
+      - name: Publish missing crates
+        run: scripts/publish-crates.sh
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.crates-io.outputs.token }}
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd dist && sha256sum -- *.tar.gz *.vsix > SHA256SUMS)
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes
+          fi
+      - name: Publish to the VS Code Marketplace
+        run: |
+          cd extensions/vscode
+          npm ci
+          npx --no-install vsce publish --oidc --skip-duplicate \
+            --packagePath "$GITHUB_WORKSPACE"/dist/*.vsix
