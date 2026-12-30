@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import type { WorkspaceConfiguration } from "vscode";
 
 export interface RstuProcessConfig {
@@ -14,12 +16,19 @@ export const DEFAULT_RSTU_PROCESS_CONFIG: RstuProcessConfig = {
   timeoutMs: 10_000,
 };
 
-export function readRstuProcessConfig(settings: WorkspaceConfiguration): RstuProcessConfig {
+function bundledExecutable(extensionPath: string | undefined): string | undefined {
+  if (!extensionPath) return undefined;
+  const bundled = join(extensionPath, "bin", "rstu");
+  return existsSync(bundled) ? bundled : undefined;
+}
+
+export function readRstuProcessConfig(
+  settings: WorkspaceConfiguration,
+  extensionPath?: string,
+): RstuProcessConfig {
   return {
-    executablePath: settings.get(
-      "executablePath",
-      DEFAULT_RSTU_PROCESS_CONFIG.executablePath,
-    ),
+    executablePath: settings.get("executablePath", "") ||
+      (bundledExecutable(extensionPath) ?? DEFAULT_RSTU_PROCESS_CONFIG.executablePath),
     maxStdoutLength: settings.get(
       "maxStdoutLength",
       DEFAULT_RSTU_PROCESS_CONFIG.maxStdoutLength,

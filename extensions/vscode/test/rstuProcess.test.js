@@ -4,7 +4,7 @@ const fs = require("node:fs/promises");
 const os = require("node:os");
 const path = require("node:path");
 const { runRstuCheck } = require("../dist/rstuProcess");
-const { DEFAULT_RSTU_PROCESS_CONFIG } = require("../dist/rstuConfiguration");
+const { DEFAULT_RSTU_PROCESS_CONFIG, readRstuProcessConfig } = require("../dist/rstuConfiguration");
 const { sourceRange } = require("../dist/diagnosticBridge");
 
 async function createExecutable(t, script) {
@@ -33,6 +33,19 @@ test("real parser bridge preserves diagnostics and maps unsaved Unicode text", {
   assert.ok(warnings.some((diagnostic) => diagnostic.severity === "warning"));
   assert.ok(warnings.some((diagnostic) => diagnostic.severity === "error"));
   assert.deepEqual(await runRstuCheck("Hello\n", config).result, []);
+});
+
+test("executable is the setting, then the bundled binary, then PATH", async (t) => {
+  const bundled = await createExecutable(t, "exit 0");
+  const extensionPath = path.dirname(bundled);
+  const resolve = (setting) =>
+    readRstuProcessConfig({ get: (key, fallback) => key === "executablePath" ? setting : fallback }, extensionPath)
+      .executablePath;
+  assert.equal(resolve(""), "rstu");
+  await fs.mkdir(path.join(extensionPath, "bin"));
+  await fs.copyFile(bundled, path.join(extensionPath, "bin", "rstu"));
+  assert.equal(resolve(""), path.join(extensionPath, "bin", "rstu"));
+  assert.equal(resolve("/custom/rstu"), "/custom/rstu");
 });
 
 test("missing executable is an operational failure", async () => {

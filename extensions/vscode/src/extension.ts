@@ -21,7 +21,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const controller = new Controller({
     start: (text) => runRstuCheck(
       text,
-      readRstuProcessConfig(vscode.workspace.getConfiguration("rstu")),
+      readRstuProcessConfig(vscode.workspace.getConfiguration("rstu"), context.extensionPath),
     ),
     clear: () => collection.clear(),
     recovered: () => { lastError = undefined; },

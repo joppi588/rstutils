@@ -36,8 +36,8 @@
       "properties": {
         "rstu.executablePath": {
           "type": "string",
-          "default": "rstu",
-          "description": "Path to the rstu executable, or a command available on PATH."
+          "default": "",
+          "description": "Path to the rstu executable, or a command available on PATH. If empty, the bundled executable is used, falling back to rstu on PATH."
         },
         "rstu.maxStdoutLength": {
           "type": "integer",
@@ -62,11 +62,13 @@
   },
   "scripts": {
     "build": "tsc -p .",
+    "vscode:prepublish": "npm run build",
     "test": "npm run build && node --test test/*.test.js"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^4.1.1",
     "typescript": "^5.9.0"
   }
 }
