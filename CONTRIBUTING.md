@@ -19,7 +19,7 @@ One-time setup by the maintainer (no publishing secrets are needed):
 - crates.io: add a Trusted Publisher to every crate (repository `joppi588/rstutils`,
   workflow `release.yml`, environment `release`).
 - [Visual Studio Marketplace](https://marketplace.visualstudio.com/manage): create the
-  publisher `jschmaehling` if necessary and add a Trusted Publishing policy with the same values.
+  publisher `joppi588` if necessary and add a Trusted Publishing policy with the same values.
   If the very first publish is rejected, upload the VSIX files from the GitHub release manually.
 
 
