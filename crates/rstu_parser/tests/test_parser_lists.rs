@@ -160,7 +160,7 @@ fn ok_field_list(#[case] test_case: &str) {
 #[rstest]
 #[case::f10("field_list_10", PE::ListEnd)]
 #[case::f11("field_list_11", PE::ListEnd)]
-#[case::f13("field_list_13", PE::InlineMissingClosing)]
+#[case::f13("field_list_13", PE::EmphasisMissingClosing)]
 fn err_field_list(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("lists/field_list", test_case, expected_error);
 }
