@@ -123,9 +123,8 @@ fn err_enumerated_list(#[case] test_case: &str, #[case] expected_error: PE) {
 #[case::f17("field_list_18")]
 // #[case::f09("field_list_09")] -> not supported
 // #[case::f12("field_list_12")] -> not supported
-//TODO: Activate these
-// #[case::f11("field_list_11")] -> split
-// #[case::f13("field_list_13")] -> split
+#[case::f11("field_list_11")]
+// #[case::f13("field_list_13")]
 fn ok_field_list(#[case] test_case: &str) {
     rst_vs_yaml!("lists/field_list", test_case);
 }
