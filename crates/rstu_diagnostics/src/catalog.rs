@@ -73,5 +73,4 @@ diagnostic_catalog! {
     error InvalidPixel = "E028" [text] => "Invalid pixel value \"{text}\"; expected a positive integer followed by px.",
     warning RelativeIndentTooSmall = "W001" [amount] => "Small relative indent of {amount} chars.",
     warning RelativeDedentTooSmall = "W002" [amount] => "Small relative dedent of {amount} chars.",
-    warning TargetUriFallback = "W003" [] => "Could not parse the target URI normally; the resulting URI may be incorrect.",
 }
