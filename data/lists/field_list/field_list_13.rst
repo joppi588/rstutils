@@ -1,7 +1,7 @@
 
 Edge cases involving embedded colons and interpreted text.
 
-Recognized as field list items:
+In rstutils, none of these are recognized as field list items:
 
 :field\:`name`: interpreted text (standard role) requires
                 escaping a leading colon in a field name

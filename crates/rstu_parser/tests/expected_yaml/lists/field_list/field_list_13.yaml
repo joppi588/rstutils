@@ -11,7 +11,7 @@ children:
   children:
   - class: PlainText
     attributes:
-      text: "Recognized as field list items:\n"
+      text: "In rstutils, none of these are recognized as field list items:\n"
 - class: BlankLine
 - class: DefinitionList
   children:

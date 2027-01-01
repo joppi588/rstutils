@@ -310,13 +310,6 @@ impl TokenCategory {
         TokenKind::Uri,
     ];
 
-    pub const LIST_MARKER: &'static [TokenKind] = &[
-        TokenKind::BulletListMarker,
-        TokenKind::EnumeratedListMarker,
-        TokenKind::Field,
-        TokenKind::Option,
-    ];
-
     pub const LITERAL_MODE: &'static [TokenKind] = &[
         TokenKind::InlineLiteralEnd,
         TokenKind::BlankLine, // Exit token if inline literal not closed.
@@ -509,7 +502,7 @@ token_kinds!(
         (ClassifierSeparator,r"(?:.|\n)\s+:\s+(?:.|\n)"),
 
         // Lists
-        (Field,format!(r"\s:[{0}{1}]+:\s",FIELD_CHARS,FIELD_CHARS_EXTRA)),
+        (Field,format!(r"\s:(?:[{0}{1}&&[^ ]](?:[{0}{1}]*[{0}{1}&&[^ ]])?):\s",FIELD_CHARS,FIELD_CHARS_EXTRA)),
         (EnumeratedListMarker, enumerated_list_marker_pattern()),
         (BulletListMarker, r"\s[\-\+\*•‣⁃](?:\s|\n)"),
         (Option, OPTION, bol_only),
@@ -972,8 +965,14 @@ mod tests {
     fn field_matches_valid_names() {
         assert_eq!(TK::Field.find_lexeme("\n:field1:\n"), Some(":field1:"));
         assert_eq!(TK::Field.find_lexeme(" :F_2: Some value"), Some(":F_2:"));
+        assert_eq!(
+            TK::Field.find_lexeme(" :field name: value"),
+            Some(":field name:")
+        );
         assert_eq!(TK::Field.find_lexeme(" :F_2:Some value"), None);
         assert_eq!(TK::Field.find_lexeme("\n:F$x: "), None);
+        assert_eq!(TK::Field.find_lexeme(" : field: value"), None);
+        assert_eq!(TK::Field.find_lexeme(" :field : value"), None);
         assert_eq!(
             TK::Field.find_lexeme(" :+field+3: value"),
             Some(":+field+3:")
