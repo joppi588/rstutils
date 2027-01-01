@@ -19,7 +19,7 @@ static EMBEDDED_REF: LazyLock<Regex> = LazyLock::new(|| {
 static URI_NORMALIZATION: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\\(?P<escaped>(?s:.))|\\$|\s").unwrap());
 
-fn normalize_uri(uri: &str) -> String {
+pub(crate) fn normalize_uri(uri: &str) -> String {
     URI_NORMALIZATION
         .replace_all(uri, |captures: &Captures<'_>| {
             match captures.name("escaped") {
