@@ -77,7 +77,7 @@ pub(crate) fn parse_line_block(
             _ => break,
         }
     }
-    // TODO: Ticket 378 and 395, try to make this check more generic on upper level.
+    // TODO: Ticket 378, try to make this check more generic on upper level.
     if indent == 0
         && !matches!(
             stream.kind_at_cursor(),
