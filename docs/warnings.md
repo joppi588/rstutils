@@ -51,6 +51,10 @@ Template:
   - File: `tbd`
   - Fix: insert blank line
 
+- **Missing blank line before line block**
+  - File: `line_block_10.rst`
+  - Fix: insert blank line
+
 
 ### Various
 

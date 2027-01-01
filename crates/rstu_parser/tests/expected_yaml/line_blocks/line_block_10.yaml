@@ -4,8 +4,7 @@ children:
   children:
   - class: PlainText
     attributes:
-      text: |
-        This is not
+      text: "This line block\n"
 - class: LineBlock
   children:
   - class: Line
@@ -14,5 +13,20 @@ children:
       children:
       - class: PlainText
         attributes:
-          text: |
-            a line block.
+          text: "shall trigger a warning.\n"
+- class: BlankLine
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "This is a line block\n"
+- class: BlankLine
+- class: LineBlock
+  children:
+  - class: Line
+    children:
+    - class: Paragraph
+      children:
+      - class: PlainText
+        attributes:
+          text: "since it has a blank line\n"
