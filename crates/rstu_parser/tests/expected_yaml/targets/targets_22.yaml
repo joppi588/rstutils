@@ -1,0 +1,17 @@
+class: Document
+children:
+- class: BlankLine
+  attributes:
+    count: 2
+- class: Target
+  attributes:
+    label: notes
+    raw: notes
+  children:
+  - class: Spaces
+    attributes:
+      count: 1
+  - class: Reference
+    attributes:
+      raw: https://en.wikipedia.org/wiki/Note_(typography)
+      refuri: https://en.wikipedia.org/wiki/Note_(typography)

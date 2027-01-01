@@ -6,7 +6,7 @@ use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 
 use super::normalize_name;
 use crate::parsers::hyperlink_reference::{
-    parse_reference_expression, parse_reference_plain, parse_reference_token,
+    normalize_uri, parse_reference_expression, parse_reference_plain, parse_reference_token,
 };
 use crate::with_hanging_indent;
 use rstu_diagnostics::{Code, Diagnostic, UnexpectedTokenContext};
@@ -120,7 +120,11 @@ pub(crate) fn parse_hyperlink_target(stream: &mut TokenStream) -> Result<NodeRef
             stream.consume(); // 1
         }
         (kind1, kind2) if kind1.is(TC::INLINE_REFERENCE) && kind2.is(TC::PARAGRAPH_END) => {
-            target.push_child(parse_reference_token(stream)?); //3a
+            if stream.token_peek_relative(1).kind == TK::NewLine {
+                target.push_child(parse_reference_token(stream)?); //3a
+            } else {
+                target.push_child(parse_target_uri_fallback(stream));
+            }
             stream.consume_newline();
         }
         (TK::BackquoteStart, kind2) if kind2.is(TC::PARAGRAPH_END) => {
@@ -148,4 +152,11 @@ pub(crate) fn parse_hyperlink_target(stream: &mut TokenStream) -> Result<NodeRef
         }
     }
     Ok(target)
+}
+
+fn parse_target_uri_fallback(stream: &mut TokenStream) -> NodeRef {
+    let raw = stream.consume_text_until(TC::EOL);
+    AstNode::new_ref(NodeClass::Reference)
+        .with_attr("refuri", normalize_uri(&raw))
+        .with_attr("raw", raw)
 }
