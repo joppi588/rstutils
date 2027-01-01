@@ -5,7 +5,8 @@
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 use rstu_config::ParserConfig;
 
-use crate::parsers::{parse_item_body, prepare_item_body};
+use crate::parsers::block::parse_block;
+use crate::parsers::prepare_item_body;
 
 use rstu_diagnostics::Diagnostic;
 use rstu_lexer::token::TokenKind as TK;
@@ -45,6 +46,6 @@ fn parse_note(
         stream.consume();
     }
     prepare_item_body(stream, token_kind, marker.len())?;
-    note.push_child(parse_item_body(stream, config)?);
+    note.push_child(parse_block(stream, config)?);
     Ok(note)
 }

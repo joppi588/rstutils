@@ -3,7 +3,8 @@
 // SPDX-License-Identifier: MIT
 
 use super::consume_trailing_blank_lines;
-use crate::parsers::{parse_item_body, prepare_item_body};
+use crate::parsers::block::parse_block;
+use crate::parsers::prepare_item_body;
 
 use crate::ParserConfig;
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
@@ -87,7 +88,7 @@ pub(crate) fn parse_enumerated_list(
         item.with_attr("number", number);
         next_number = number + 1;
         prepare_item_body(stream, TK::EnumeratedListMarker, marker.len())?;
-        item.push_child(parse_item_body(stream, config)?);
+        item.push_child(parse_block(stream, config)?);
         list.push_child(item);
         consume_trailing_blank_lines(stream, &list);
     }

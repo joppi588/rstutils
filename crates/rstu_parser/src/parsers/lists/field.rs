@@ -3,7 +3,8 @@
 // SPDX-License-Identifier: MIT
 
 use super::consume_trailing_blank_lines;
-use crate::parsers::{parse_item_body, parse_item_body_raw, prepare_item_body};
+use crate::parsers::block::parse_block;
+use crate::parsers::{parse_item_body_raw, prepare_item_body};
 use crate::units;
 
 use crate::{FieldUnit, ParserConfig};
@@ -40,7 +41,7 @@ pub(crate) fn parse_field_list(
             }
             FieldUnit::Rst => {
                 prepare_item_body(stream, TK::Field, dedent_len)?;
-                parse_item_body(stream, config)?
+                parse_block(stream, config)?
             }
             FieldUnit::Pixel => units::parse_number_pixel(stream)?,
             FieldUnit::Number => units::parse_number(stream)?,

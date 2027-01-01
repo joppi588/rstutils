@@ -26,8 +26,6 @@ pub(crate) mod targets;
 pub(crate) mod transition;
 pub(crate) mod units;
 
-use crate::ParserConfig;
-use block::parse_block;
 use rstu_ast::{AstNode, NodeClass, NodeRef};
 
 use regex::Regex;
@@ -103,10 +101,6 @@ fn prepare_item_body(
     Ok(())
 }
 
-fn parse_item_body(stream: &mut TokenStream, config: &ParserConfig) -> Result<NodeRef, Diagnostic> {
-    parse_block(stream, config)
-}
-
 fn parse_item_body_raw(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     let indent = stream.consume().len();
     let raw = AstNode::new_ref(NodeClass::RawContent);
@@ -179,7 +173,7 @@ pub(crate) fn normalize_name(reference: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::FieldUnit;
+    use crate::{FieldUnit, ParserConfig};
     use rstest::rstest;
     use rstu_lexer::tokenize;
 
