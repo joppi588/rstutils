@@ -8,7 +8,7 @@ Field: marker is missing its open-colon.
 
 :Field marker is missing its close-colon.
 
-:Field\: names\: with\: colons\:: are possible with rstutils.
+:Field\: names\: with\: colons\:: are *not* possible with rstutils.
 
 :\\Field\  names with backslashes\\: are *not* possible.
 

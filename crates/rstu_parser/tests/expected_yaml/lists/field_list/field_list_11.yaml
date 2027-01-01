@@ -1,0 +1,94 @@
+class: Document
+children:
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "Some edge cases:\n"
+- class: BlankLine
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: ": Field: marker must not begin with whitespace.\n"
+- class: BlankLine
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: ":Field : marker must not end with whitespace.\n"
+- class: BlankLine
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "Field: marker is missing its open-colon.\n"
+- class: BlankLine
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: ":Field marker is missing its close-colon.\n"
+- class: BlankLine
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: ":Field\\: names\\: with\\: colons\\:: are possible with rstutils.\n"
+- class: BlankLine
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: ":\\\\Field\\  names with backslashes\\\\: are "
+  - class: Emphasis
+    attributes:
+      text: not
+  - class: PlainText
+    attributes:
+      text: " possible.\n"
+- class: BlankLine
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: ":\\\\: A backslash.\n"
+- class: BlankLine
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: ":Not a\\\\\\: field list.\n"
+- class: BlankLine
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: ":Not a \\: field list either.\n"
+- class: BlankLine
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: ":\\: Not a field list either.\n"
+- class: BlankLine
+- class: DefinitionList
+  children:
+  - class: DefinitionListItem
+    children:
+    - class: Term
+      children:
+      - class: PlainText
+        attributes:
+          text: ":\\:"
+    - class: Definition
+      children:
+      - class: Block
+        attributes:
+          indent: 4
+        children:
+        - class: Paragraph
+          children:
+          - class: PlainText
+            attributes:
+              text: "A definition list, not a field list.\n"
