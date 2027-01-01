@@ -20,7 +20,8 @@ All of these are believed to be non-critical. A few might be considered bug fixe
   Standard field names only allow [A-Za-z0-9_-]
   Extra characters [ +/\] are accepted but will raise a deprecation warning.
   Rationale: Field names are like identifiers.
-  Field content is treated as raw by default but can be configured as rst or values with optional unit.
+  Free fields default to rst; directive fields default to raw. Both can be configured
+  as raw, rst, or values with an optional unit. Invalid values raise a parser error.
 - Bullet list:
   Indentation must align with the last paragraph
   ([bullet_13.rst](../data/lists/bullet_list/todo/bullet_13.rst), TODO: tbc could be interpreted as a definition list)

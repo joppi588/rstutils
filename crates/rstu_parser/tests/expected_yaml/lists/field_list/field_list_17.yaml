@@ -11,38 +11,23 @@ children:
       attributes:
         fieldname: field1
       children:
-      - class: Block
+      - class: RawContent
         attributes:
           indent: 9
-        children:
-        - class: Paragraph
-          children:
-          - class: PlainText
-            attributes:
-              text: "value1\n"
+          text: "value1\n"
     - class: FieldListItem
       attributes:
         fieldname: field-2
       children:
-      - class: Block
+      - class: RawContent
         attributes:
           indent: 10
-        children:
-        - class: Paragraph
-          children:
-          - class: PlainText
-            attributes:
-              text: "value-2\n"
+          text: "value-2\n"
     - class: FieldListItem
       attributes:
         fieldname: +field+3
       children:
-      - class: Block
+      - class: RawContent
         attributes:
           indent: 11
-        children:
-        - class: Paragraph
-          children:
-          - class: PlainText
-            attributes:
-              text: "value+3\n"
+          text: "value+3\n"

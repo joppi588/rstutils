@@ -4,7 +4,7 @@
 
 pub mod parser;
 
-pub use parser::{FieldUnit, ParserConfig};
+pub use parser::{FieldMode, ParserConfig};
 
 /// Configuration shared by rstu components.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

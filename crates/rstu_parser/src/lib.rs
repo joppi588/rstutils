@@ -29,7 +29,7 @@ use parsers::with_hanging_indent;
 pub use rstu_lexer::{token, token_stream};
 
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
-pub use rstu_config::{Config, FieldUnit, ParserConfig};
+pub use rstu_config::{Config, FieldMode, ParserConfig};
 pub use rstu_diagnostics::{Code, Diagnostic, Diagnostics, Position};
 
 use crate::preprocess::normalize_source;

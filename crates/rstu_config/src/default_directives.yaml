@@ -1,15 +1,15 @@
 - name: code
   content_type: raw
   fields:
-    - number-lines: number
+    - number-lines: value
 - name: figure
   content_type: rst
 - name: image
   content_type: rst
   fields:
     - alt: rst
-    - height: pixel
-    - width: pixel
+    - height: value
+    - width: value
     - scale: rst
 - name: note
   content_type: rst
