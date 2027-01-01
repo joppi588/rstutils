@@ -3,7 +3,8 @@
 // SPDX-License-Identifier: MIT
 
 use super::consume_trailing_blank_lines;
-use crate::parsers::parse_item_body;
+use crate::parsers::block::parse_block;
+use crate::parsers::prepare_item_body;
 use crate::ParserConfig;
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 use rstu_diagnostics::{Code, Diagnostic};
@@ -38,7 +39,8 @@ pub(crate) fn parse_bullet_list(
             marker = Some(marker_token.lexeme);
         }
 
-        item.push_child(parse_item_body(stream, 1, config)?);
+        prepare_item_body(stream, TK::BulletListMarker, 1)?;
+        item.push_child(parse_block(stream, config)?);
         list.push_child(item);
         consume_trailing_blank_lines(stream, &list);
     }

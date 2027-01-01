@@ -1,0 +1,13 @@
+<document source="test data">
+    <paragraph>
+        Mixed lists generate an error:
+    <enumerated_list enumtype="arabic" prefix="" suffix=".">
+        <list_item>
+            <paragraph>
+                enumerated list
+    <system_message level="2" line="4" source="test data" type="WARNING">
+        <paragraph>
+            Enumerated list ends without a blank line; unexpected unindent.
+    <paragraph>
+        2. item 2
+        .. [#] Footnote

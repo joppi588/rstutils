@@ -1,0 +1,17 @@
+<document source="test data">
+    <paragraph>
+        Mixed lists generate an error:
+    <bullet_list bullet="-">
+        <list_item>
+            <paragraph>
+                bullet lists
+    <system_message level="2" line="4" source="test data" type="WARNING">
+        <paragraph>
+            Bullet list ends without a blank line; unexpected unindent.
+    <field_list>
+        <field>
+            <field_name>
+                field list
+            <field_body>
+                <paragraph>
+                    Value

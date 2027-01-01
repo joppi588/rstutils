@@ -26,8 +26,6 @@ pub(crate) mod targets;
 pub(crate) mod transition;
 pub(crate) mod units;
 
-use crate::ParserConfig;
-use block::parse_block;
 use rstu_ast::{AstNode, NodeClass, NodeRef};
 
 use regex::Regex;
@@ -52,7 +50,11 @@ fn finish_indented_block(stream: &mut TokenStream, indent: usize) {
     }
 }
 
-fn prepare_item_body(stream: &mut TokenStream, dedent_len: usize) -> Result<(), Diagnostic> {
+fn prepare_item_body(
+    stream: &mut TokenStream,
+    token_list_type: TK,
+    dedent_len: usize,
+) -> Result<(), Diagnostic> {
     let mut dedent_len = dedent_len;
 
     if stream.kind_at_cursor() == TK::Spaces {
@@ -80,15 +82,9 @@ fn prepare_item_body(stream: &mut TokenStream, dedent_len: usize) -> Result<(), 
             }
         }
         None => match stream.token_at(next_line).kind {
-            TK::Field
-            | TK::BulletListMarker
-            | TK::Citation
-            | TK::EnumeratedListMarker
-            | TK::FootNote
-            | TK::Option
-            | TK::EoF
-            | TK::Dedent
-            | TK::BlankLine => {
+            kind if kind == token_list_type
+                || matches!(kind, TK::EoF | TK::Dedent | TK::BlankLine) =>
+            {
                 stream.insert_at_cursor(Token::indent(dedent_len));
                 stream.insert_at(next_line + 1, Token::dedent(dedent_len));
             }
@@ -105,17 +101,7 @@ fn prepare_item_body(stream: &mut TokenStream, dedent_len: usize) -> Result<(), 
     Ok(())
 }
 
-fn parse_item_body(
-    stream: &mut TokenStream,
-    dedent_len: usize,
-    config: &ParserConfig,
-) -> Result<NodeRef, Diagnostic> {
-    prepare_item_body(stream, dedent_len)?;
-    parse_block(stream, config)
-}
-
-fn parse_item_body_raw(stream: &mut TokenStream, dedent_len: usize) -> Result<NodeRef, Diagnostic> {
-    prepare_item_body(stream, dedent_len)?;
+fn parse_item_body_raw(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     let indent = stream.consume().len();
     let raw = AstNode::new_ref(NodeClass::RawContent);
     raw.with_attr("indent", indent)
