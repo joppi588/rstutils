@@ -155,6 +155,38 @@ Blank lines and indentation
 
 So technically, indented blocks can be surrounded by blank lines, and indents and dedents are treated upstream.
 
+Directives
+~~~~~~~~~~~~
+
+* **Option 1:**
+  Allow to specify the parsing approach on a high level ("rst" or "raw").
+* **Option 2:**
+  Allow to specify the format in detail
+
+  - rst, raw text for directive content
+  - rst, raw text, number, number+unit for directive options
+
+* **Option 3:**
+  Always parse directive options and content as raw content.
+
+Option 3 would require to call the rst parser again for rst content, so we exclude this.
+
+Architectural drivers:
+
+- Syntax should be unambiguous. Minimal parser configuration is key.
+- Don't want to configure the same entity in multiple places (for parser / linter)
+- Use a single parser at least for built-in directives.
+
+Decision: Option 2 with defaults (rst for free fields, raw for directive options)
+
+Error/ warning handling for directives:
+
+* **Option 1:** Deviations from the config trigger errors.
+* **Option 2:** Fall back to raw parsing and trigger a warning.
+
+Option 2 is more flexible. We could later implement the option to configure some parsing as "strict",
+without option to fallback to raw.
+
 
 Format checker
 ~~~~~~~~~~~~~~~~~~
