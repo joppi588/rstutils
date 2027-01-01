@@ -52,7 +52,11 @@ fn finish_indented_block(stream: &mut TokenStream, indent: usize) {
     }
 }
 
-fn prepare_item_body(stream: &mut TokenStream, dedent_len: usize) -> Result<(), Diagnostic> {
+fn prepare_item_body(
+    stream: &mut TokenStream,
+    token_list_type: TK,
+    dedent_len: usize,
+) -> Result<(), Diagnostic> {
     let mut dedent_len = dedent_len;
 
     if stream.kind_at_cursor() == TK::Spaces {
@@ -80,15 +84,9 @@ fn prepare_item_body(stream: &mut TokenStream, dedent_len: usize) -> Result<(), 
             }
         }
         None => match stream.token_at(next_line).kind {
-            TK::Field
-            | TK::BulletListMarker
-            | TK::Citation
-            | TK::EnumeratedListMarker
-            | TK::FootNote
-            | TK::Option
-            | TK::EoF
-            | TK::Dedent
-            | TK::BlankLine => {
+            kind if kind == token_list_type
+                || matches!(kind, TK::EoF | TK::Dedent | TK::BlankLine) =>
+            {
                 stream.insert_at_cursor(Token::indent(dedent_len));
                 stream.insert_at(next_line + 1, Token::dedent(dedent_len));
             }
@@ -105,17 +103,11 @@ fn prepare_item_body(stream: &mut TokenStream, dedent_len: usize) -> Result<(), 
     Ok(())
 }
 
-fn parse_item_body(
-    stream: &mut TokenStream,
-    dedent_len: usize,
-    config: &ParserConfig,
-) -> Result<NodeRef, Diagnostic> {
-    prepare_item_body(stream, dedent_len)?;
+fn parse_item_body(stream: &mut TokenStream, config: &ParserConfig) -> Result<NodeRef, Diagnostic> {
     parse_block(stream, config)
 }
 
-fn parse_item_body_raw(stream: &mut TokenStream, dedent_len: usize) -> Result<NodeRef, Diagnostic> {
-    prepare_item_body(stream, dedent_len)?;
+fn parse_item_body_raw(stream: &mut TokenStream) -> Result<NodeRef, Diagnostic> {
     let indent = stream.consume().len();
     let raw = AstNode::new_ref(NodeClass::RawContent);
     raw.with_attr("indent", indent)
@@ -182,4 +174,76 @@ pub(crate) fn normalize_name(reference: &str) -> String {
         .split_whitespace()
         .collect::<Vec<_>>()
         .join(" ")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::FieldUnit;
+    use rstest::rstest;
+    use rstu_lexer::tokenize;
+
+    #[rstest]
+    #[case(
+        TK::BulletListMarker,
+        "- first\n- second\n",
+        "- first\n1. second\n",
+        false
+    )]
+    #[case(
+        TK::EnumeratedListMarker,
+        "1. first\n2. second\n",
+        "1. first\n- second\n",
+        false
+    )]
+    #[case(TK::Field, ":a: first\n:b: second\n", ":a: first\n- second\n", false)]
+    #[case(TK::Field, ":a: first\n:b: second\n", ":a: first\n- second\n", true)]
+    #[case(
+        TK::Option,
+        "--one  first\n--two  second\n",
+        "--one  first\n- second\n",
+        false
+    )]
+    #[case(
+        TK::FootNote,
+        ".. [1] first\n.. [2] second\n",
+        ".. [1] first\n.. [ref] second\n",
+        false
+    )]
+    #[case(
+        TK::Citation,
+        ".. [ref] first\n.. [other] second\n",
+        ".. [ref] first\n.. [1] second\n",
+        false
+    )]
+    fn item_body_accepts_only_its_own_marker(
+        #[case] kind: TK,
+        #[case] same_kind: &str,
+        #[case] different_kind: &str,
+        #[case] raw: bool,
+    ) {
+        let mut config = ParserConfig::default();
+        if raw {
+            config.free_field_units.insert("a".into(), FieldUnit::Raw);
+            config.free_field_units.insert("b".into(), FieldUnit::Raw);
+        }
+        let parse = |input: &str| {
+            let stream = &mut tokenize(crate::preprocess::normalize_source(input));
+            if stream.kind_at_cursor() == TK::BlankLine {
+                stream.consume();
+            }
+            match kind {
+                TK::BulletListMarker => lists::parse_bullet_list(stream, &config),
+                TK::EnumeratedListMarker => lists::parse_enumerated_list(stream, &config),
+                TK::Field => lists::parse_field_list(stream, &config, None),
+                TK::Option => lists::parse_option_list(stream, &config),
+                TK::FootNote => footnote_citation::parse_footnote(stream, &config),
+                TK::Citation => footnote_citation::parse_citation(stream, &config),
+                _ => unreachable!(),
+            }
+        };
+
+        assert!(parse(same_kind).is_ok(), "{same_kind}");
+        assert_eq!(parse(different_kind).unwrap_err().code, Code::ListEnd);
+    }
 }

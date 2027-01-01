@@ -8,7 +8,7 @@ use rstu_parser::Code as PE;
 #[rstest]
 #[case::b00("basics_00", PE::ListEnd)]
 #[case::b01("basics_01", PE::ListEnd)]
-fn err_enumerated_list(#[case] test_case: &str, #[case] expected_error: PE) {
+fn err_list_basic(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("lists", test_case, expected_error);
 }
 

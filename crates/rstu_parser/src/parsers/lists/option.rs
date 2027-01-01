@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 use super::consume_trailing_blank_lines;
-use crate::parsers::parse_item_body;
+use crate::parsers::{parse_item_body, prepare_item_body};
 use crate::ParserConfig;
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 use rstu_diagnostics::{Code, Diagnostic};
@@ -59,7 +59,8 @@ pub(crate) fn parse_option_list(
             )
         })?;
         option_item.push_child(option_group);
-        option_item.push_child(parse_item_body(stream, dedent_len, config)?);
+        prepare_item_body(stream, TK::Option, dedent_len)?;
+        option_item.push_child(parse_item_body(stream, config)?);
         list.push_child(option_item);
         consume_trailing_blank_lines(stream, &list);
     }
