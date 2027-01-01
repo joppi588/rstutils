@@ -34,7 +34,13 @@ children:
   children:
   - class: PlainText
     attributes:
-      text: ":Field\\: names\\: with\\: colons\\:: are possible with rstutils.\n"
+      text: ":Field\\: names\\: with\\: colons\\:: are "
+  - class: Emphasis
+    attributes:
+      text: not
+  - class: PlainText
+    attributes:
+      text: " possible with rstutils.\n"
 - class: BlankLine
 - class: Paragraph
   children:
