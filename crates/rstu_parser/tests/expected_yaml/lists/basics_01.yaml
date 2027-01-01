@@ -1,0 +1,55 @@
+class: Document
+children:
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "Mixed lists generate an error:\n"
+- class: BlankLine
+- class: EnumeratedList
+  attributes:
+    enumtype: arabic
+    prefix: ""
+    suffix: '.'
+  children:
+  - class: EnumeratedListItem
+    attributes:
+      number: 1
+      raw_value: "1"
+    children:
+    - class: Block
+      attributes:
+        indent: 3
+      children:
+      - class: Paragraph
+        children:
+        - class: PlainText
+          attributes:
+            text: "enumerated list\n"
+  - class: EnumeratedListItem
+    attributes:
+      number: 2
+      raw_value: "2"
+    children:
+    - class: Block
+      attributes:
+        indent: 3
+      children:
+      - class: Paragraph
+        children:
+        - class: PlainText
+          attributes:
+            text: "item 2\n"
+- class: Footnote
+  attributes:
+    label: '#'
+  children:
+  - class: Block
+    attributes:
+      indent: 6
+    children:
+    - class: Paragraph
+      children:
+      - class: PlainText
+        attributes:
+          text: "Footnote\n"
