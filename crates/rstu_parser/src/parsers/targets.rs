@@ -121,11 +121,11 @@ pub(crate) fn parse_hyperlink_target(stream: &mut TokenStream) -> Result<NodeRef
         }
         (kind1, kind2) if kind1.is(TC::INLINE_REFERENCE) && kind2.is(TC::PARAGRAPH_END) => {
             target.push_child(parse_reference_token(stream)?); //3a
-            stream.consume_newline();
+            consume_target_newline(stream)?;
         }
         (TK::BackquoteStart, kind2) if kind2.is(TC::PARAGRAPH_END) => {
             target.push_child(parse_reference_expression(stream)?); //3b
-            stream.consume_newline();
+            consume_target_newline(stream)?;
         }
         (_, kind2) if kind2.is(TC::PARAGRAPH_END) => {
             target.push_child(parse_reference_plain(stream)?); //2a
@@ -148,4 +148,18 @@ pub(crate) fn parse_hyperlink_target(stream: &mut TokenStream) -> Result<NodeRef
         }
     }
     Ok(target)
+}
+
+fn consume_target_newline(stream: &mut TokenStream) -> Result<(), Diagnostic> {
+    let kind = stream.kind_at_cursor();
+    if kind != TK::NewLine {
+        return Err(Diagnostic::new(
+            Code::UnexpectedToken,
+            stream.position_at_cursor(),
+            stream.position_at_cursor_end(),
+            &[&UnexpectedTokenContext::Target, &"Newline", &kind],
+        ));
+    }
+    stream.consume();
+    Ok(())
 }
