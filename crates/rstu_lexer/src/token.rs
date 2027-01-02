@@ -440,7 +440,7 @@ token_kinds!(
         (HyperlinkTarget, r"(?:.|\n)\.\. _(?:[^\s_:\n](?:\\.|[^:])*) *:(?:.|\n)"),
         (HyperlinkTargetAnonymous, r"(?:.|\n)\.\. __:(?:.|\n)"),
         (HyperlinkTargetAnonymousShort, r"(?:.|\n)__ (?:.|\n)"),
-        (Directive, format!(r"\s\.\.\s(?:\|{0}\|\s)?[\p{{L}}\p{{N}}]+(?:[-_+:.][\p{{L}}\p{{N}}]+)*::\s", SUBSTITUTION_NAME), bol_only),
+        (Directive, format!(r"\s\.\.\s(?:\|{0}\|(?:[^\S\r\n]+|[^\S\r\n]*\r?\n[ \t]+))?[\p{{L}}\p{{N}}]+(?:[-_+:.][\p{{L}}\p{{N}}]+)*::\s", SUBSTITUTION_NAME), bol_only),
 
         (DoctestStart, r"\s>>>\s", bol_only),
 
@@ -671,6 +671,18 @@ mod tests {
             Some(".. |name surname| replace-text::")
         );
         assert_eq!(
+            TK::Directive.find_lexeme("\n.. |symbol|\n   image:: symbol.png\n"),
+            Some(".. |symbol|\n   image::")
+        );
+        assert_eq!(
+            TK::Directive.find_lexeme("\n.. |symbol| image::\n   symbol.png\n"),
+            Some(".. |symbol| image::")
+        );
+        assert_eq!(
+            TK::Directive.find_lexeme("\n.. |symbol| image::   \n   symbol.png\n"),
+            Some(".. |symbol| image::")
+        );
+        assert_eq!(
             TK::Directive.find_lexeme("\n.. |name\nsurname| replace-text:: text\n"),
             Some(".. |name\nsurname| replace-text::")
         );
@@ -705,6 +717,14 @@ mod tests {
         );
         assert_eq!(
             TK::Directive.find_lexeme("\n.. |name\n| replace:: text\n"),
+            None
+        );
+        assert_eq!(
+            TK::Directive.find_lexeme("\n.. |symbol|\nimage:: symbol.png\n"),
+            None
+        );
+        assert_eq!(
+            TK::Directive.find_lexeme("\n.. |symbol|\n\n   image:: symbol.png\n"),
             None
         );
         assert_eq!(

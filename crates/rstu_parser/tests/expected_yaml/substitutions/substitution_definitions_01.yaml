@@ -1,0 +1,20 @@
+class: Document
+children:
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "Embedded directive or arguments start on the next line:\n"
+- class: BlankLine
+- class: Directive
+  attributes:
+    directive_arguments: symbol.png
+    directive_type: image
+    label: symbol
+  children:
+  - class: BlankLine
+- class: Directive
+  attributes:
+    directive_arguments: symbol.png
+    directive_type: image
+    label: symbol

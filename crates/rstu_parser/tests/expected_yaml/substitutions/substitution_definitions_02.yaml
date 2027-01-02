@@ -1,0 +1,19 @@
+class: Document
+children:
+- class: Paragraph
+  children:
+  - class: PlainText
+    attributes:
+      text: "Trailing spaces should not be significant:\n"
+- class: BlankLine
+- class: Directive
+  attributes:
+    directive_type: image
+    indent: 3
+    label: symbol
+  children:
+  - class: Paragraph
+    children:
+    - class: PlainText
+      attributes:
+        text: "symbol.png\n"
