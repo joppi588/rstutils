@@ -4,9 +4,11 @@
 
 mod attr;
 mod nodes;
+mod rst;
 
 use attr::{AttributeType, Attributes};
 pub use nodes::NodeClass;
+pub use rst::RstSerializeError;
 use serde_json::{Map, Value};
 use std::cell::RefCell;
 use std::rc::{Rc, Weak};
@@ -193,6 +195,11 @@ impl AstNode {
 
     pub fn to_yaml(node_ref: &NodeRef) -> Result<String, serde_saphyr::SerializeError> {
         Self::to_yaml_with_options(node_ref, true)
+    }
+
+    /// Serialize the current AST as reStructuredText.
+    pub fn to_rst(node_ref: &NodeRef) -> Result<String, RstSerializeError> {
+        rst::to_rst(node_ref)
     }
 
     pub fn to_yaml_with_options(
