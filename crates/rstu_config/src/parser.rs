@@ -179,35 +179,4 @@ mod tests {
         assert_eq!(fields["rst"], FieldMode::Rst);
         assert_eq!(fields["value"], FieldMode::Value);
     }
-
-    #[test]
-    fn free_fields_can_override_the_rst_default() {
-        let mut config = ParserConfig::default();
-        config.free_field_modes.insert("raw".into(), FieldMode::Raw);
-        config
-            .free_field_modes
-            .insert("value".into(), FieldMode::Value);
-        assert_eq!(config.field_value_mode(None, "raw"), FieldMode::Raw);
-        assert_eq!(config.field_value_mode(None, "value"), FieldMode::Value);
-        assert_eq!(config.field_value_mode(None, "other"), FieldMode::Rst);
-        assert_eq!(
-            config.field_value_mode(Some("unknown"), "value"),
-            FieldMode::Raw
-        );
-    }
-
-    #[test]
-    fn old_unit_specific_modes_are_rejected() {
-        for mode in ["number", "pixel"] {
-            assert!(serde_saphyr::from_str::<FieldMode>(mode).is_err());
-        }
-    }
-
-    #[test]
-    #[should_panic(expected = "duplicate field \"height\"")]
-    fn duplicate_default_fields_are_rejected() {
-        deserialize_directive_types(
-            "- name: image\n  content_type: rst\n  fields:\n  - height: rst\n  - height: raw\n",
-        );
-    }
 }

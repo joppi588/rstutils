@@ -25,6 +25,5 @@ validate units or enforce directive-specific constraints. A second number
 (such as `1 2`) and an incomplete exponent (such as `1e`) are invalid rather
 than unit suffixes.
 
-Configuration previously using `FieldUnit`, `field_units`,
-`free_field_units`, or the YAML modes `number` and `pixel` must migrate to
-`FieldMode`, `field_modes`, `free_field_modes`, and `value`, respectively.
+Future versions of rstu will allow to specify units in detail, e.g. limit the
+image height to a length unit such as px, em etc.

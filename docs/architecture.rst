@@ -185,7 +185,7 @@ Error/ warning handling for directives:
 * **Option 2:** Fall back to raw parsing and trigger a warning.
 
 Option 2 is more flexible. We could later implement the option to configure some parsing as "strict",
-without option to fallback to raw.
+without option to fallback to raw. For now, we use option 1 without specifying the exact units.
 
 
 Format checker
