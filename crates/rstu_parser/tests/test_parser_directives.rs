@@ -5,7 +5,9 @@
 use rstest::rstest;
 #[path = "common/mod.rs"]
 mod test_parser;
+use rstu_ast::AstNode;
 use rstu_parser::Code as PE;
+use rstu_parser::{parse, FieldMode, ParserConfig};
 use test_parser::rst_err;
 use test_parser::rst_vs_yaml;
 
@@ -38,8 +40,8 @@ fn ok_code(#[case] test_case: &str) {
 }
 
 #[rstest]
-#[case::c03("code_03", PE::InvalidNumber)]
-#[case::cp03("code_parsing_03", PE::InvalidNumber)]
+#[case::c03("code_03", PE::InvalidValue)]
+#[case::cp03("code_parsing_03", PE::InvalidValue)]
 fn err_code(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("directives/code", test_case, expected_error);
 }
@@ -51,7 +53,7 @@ fn ok_image(#[case] test_case: &str) {
 }
 
 #[rstest]
-#[case::i01("image_01", PE::InvalidPixel)]
+#[case::i01("image_01", PE::InvalidValue)]
 fn err_image(#[case] test_case: &str, #[case] expected_error: PE) {
     rst_err!("directives/image", test_case, expected_error);
 }

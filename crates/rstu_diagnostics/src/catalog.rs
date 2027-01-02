@@ -71,6 +71,7 @@ diagnostic_catalog! {
     error EmphasisMissingClosing = "E026" [] => "Inline markup (emphasis, *) is not closed.",
     error InvalidNumber = "E027" [text] => "Invalid number \"{text}\".",
     error InvalidPixel = "E028" [text] => "Invalid pixel value \"{text}\"; expected a positive integer followed by px.",
+    error InvalidValue = "E029" [text] => "Invalid value \"{text}\"; expected a number with an optional unit.",
     warning RelativeIndentTooSmall = "W001" [amount] => "Small relative indent of {amount} chars.",
     warning RelativeDedentTooSmall = "W002" [amount] => "Small relative dedent of {amount} chars.",
 }

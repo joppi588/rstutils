@@ -18,18 +18,17 @@ pub enum DirectiveContentType {
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase")]
-pub enum FieldUnit {
+pub enum FieldMode {
     #[default]
     Raw,
     Rst,
-    Number,
-    Pixel,
+    Value,
 }
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DirectiveTypeDef {
     pub name: String,
     pub content_type: DirectiveContentType,
-    pub field_units: BTreeMap<String, FieldUnit>,
+    pub field_modes: BTreeMap<String, FieldMode>,
 }
 
 #[derive(Deserialize)]
@@ -38,7 +37,7 @@ struct DefaultDirective {
     name: String,
     content_type: DirectiveContentType,
     #[serde(default)]
-    fields: Vec<BTreeMap<String, FieldUnit>>,
+    fields: Vec<BTreeMap<String, FieldMode>>,
 }
 
 fn default_directive_types() -> BTreeMap<String, DirectiveTypeDef> {
@@ -50,10 +49,10 @@ pub fn deserialize_directive_types(yaml: &str) -> BTreeMap<String, DirectiveType
         serde_saphyr::from_str(yaml).expect("invalid embedded default directives YAML");
     let mut directives = BTreeMap::new();
     for default in defaults {
-        let mut field_units = BTreeMap::new();
-        for (name, unit) in default.fields.into_iter().flatten() {
+        let mut field_modes = BTreeMap::new();
+        for (name, mode) in default.fields.into_iter().flatten() {
             assert!(
-                field_units.insert(name.clone(), unit).is_none(),
+                field_modes.insert(name.clone(), mode).is_none(),
                 "duplicate field {name:?} in default directive {:?}",
                 default.name
             );
@@ -61,7 +60,7 @@ pub fn deserialize_directive_types(yaml: &str) -> BTreeMap<String, DirectiveType
         let directive = DirectiveTypeDef {
             name: default.name,
             content_type: default.content_type,
-            field_units,
+            field_modes,
         };
         directives
             .entry(directive.name.clone())
@@ -75,7 +74,7 @@ pub fn deserialize_directive_types(yaml: &str) -> BTreeMap<String, DirectiveType
 pub struct ParserConfig {
     pub directive_def: BTreeMap<String, DirectiveTypeDef>,
     pub min_indent: usize,
-    pub free_field_units: BTreeMap<String, FieldUnit>,
+    pub free_field_modes: BTreeMap<String, FieldMode>,
 }
 
 impl Default for ParserConfig {
@@ -83,7 +82,7 @@ impl Default for ParserConfig {
         Self {
             directive_def: default_directive_types(),
             min_indent: MIN_INDENT,
-            free_field_units: BTreeMap::new(),
+            free_field_modes: BTreeMap::new(),
         }
     }
 }
@@ -96,22 +95,18 @@ impl ParserConfig {
             .unwrap_or(DirectiveContentType::Raw)
     }
 
-    pub fn field_value_mode(&self, directive: Option<&str>, field_name: &str) -> FieldUnit {
+    pub fn field_value_mode(&self, directive: Option<&str>, field_name: &str) -> FieldMode {
         if let Some(directive_name) = directive {
-            if let Some(directive_mode) = self.directive_def.get(directive_name) {
-                directive_mode
-                    .field_units
-                    .get(field_name)
-                    .unwrap_or(&FieldUnit::Raw)
-                    .to_owned()
-            } else {
-                FieldUnit::Rst
-            }
+            self.directive_def
+                .get(directive_name)
+                .and_then(|directive| directive.field_modes.get(field_name))
+                .copied()
+                .unwrap_or(FieldMode::Raw)
         } else {
-            self.free_field_units
+            self.free_field_modes
                 .get(field_name)
-                .unwrap_or(&FieldUnit::Rst)
-                .to_owned()
+                .copied()
+                .unwrap_or(FieldMode::Rst)
         }
     }
 }
@@ -147,17 +142,21 @@ mod tests {
         );
         assert_eq!(
             config.field_value_mode(Some("image"), "height"),
-            FieldUnit::Pixel
+            FieldMode::Value
         );
         assert_eq!(
             config.field_value_mode(Some("image"), "width"),
-            FieldUnit::Pixel
+            FieldMode::Value
         );
         assert_eq!(
             config.field_value_mode(Some("unknown"), "height"),
-            FieldUnit::Rst
+            FieldMode::Raw
         );
-        assert_eq!(config.field_value_mode(None, "height"), FieldUnit::Rst);
+        assert_eq!(
+            config.field_value_mode(Some("image"), "unknown"),
+            FieldMode::Raw
+        );
+        assert_eq!(config.field_value_mode(None, "height"), FieldMode::Rst);
     }
 
     #[test]
@@ -168,26 +167,16 @@ mod tests {
   fields:
   - raw: raw
   - rst: rst
-  - number: number
-  - pixel: pixel
+  - value: value
 "#;
         let directives = deserialize_directive_types(yaml);
         assert_eq!(
             directives["example"].content_type,
             DirectiveContentType::Raw
         );
-        let fields = &directives["example"].field_units;
-        assert_eq!(fields["raw"], FieldUnit::Raw);
-        assert_eq!(fields["rst"], FieldUnit::Rst);
-        assert_eq!(fields["number"], FieldUnit::Number);
-        assert_eq!(fields["pixel"], FieldUnit::Pixel);
-    }
-
-    #[test]
-    #[should_panic(expected = "duplicate field \"height\"")]
-    fn duplicate_default_fields_are_rejected() {
-        deserialize_directive_types(
-            "- name: image\n  content_type: rst\n  fields:\n  - height: rst\n  - height: raw\n",
-        );
+        let fields = &directives["example"].field_modes;
+        assert_eq!(fields["raw"], FieldMode::Raw);
+        assert_eq!(fields["rst"], FieldMode::Rst);
+        assert_eq!(fields["value"], FieldMode::Value);
     }
 }

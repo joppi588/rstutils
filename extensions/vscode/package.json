@@ -2,7 +2,7 @@
   "name": "rstu",
   "displayName": "RST Utils",
   "description": "Diagnostics for reStructuredText.",
-  "version": "0.0.31",
+  "version": "0.0.32",
   "publisher": "joppi588",
   "license": "MIT",
   "repository": "https://github.com/joppi588/rstutils",

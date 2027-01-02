@@ -7,7 +7,7 @@ use crate::parsers::block::parse_block;
 use crate::parsers::{parse_item_body_raw, prepare_item_body};
 use crate::units;
 
-use crate::{FieldUnit, ParserConfig};
+use crate::{FieldMode, ParserConfig};
 use rstu_ast::{AstNode, NodeClass, NodeRef, NodeRefExt};
 use rstu_diagnostics::Diagnostic;
 use rstu_lexer::token::TokenKind as TK;
@@ -35,16 +35,26 @@ pub(crate) fn parse_field_list(
 
         let dedent_len = field_token.len();
         let field_value = match config.field_value_mode(directive, &field_name) {
-            FieldUnit::Raw => {
+            FieldMode::Raw => {
                 prepare_item_body(stream, TK::Field, dedent_len)?;
                 parse_item_body_raw(stream)?
             }
-            FieldUnit::Rst => {
+            FieldMode::Rst => {
                 prepare_item_body(stream, TK::Field, dedent_len)?;
                 parse_block(stream, config)?
             }
-            FieldUnit::Pixel => units::parse_number_pixel(stream)?,
-            FieldUnit::Number => units::parse_number(stream)?,
+            FieldMode::Value => {
+                let start = stream.position_at_cursor();
+                let end = stream.position_at_eol();
+                prepare_item_body(stream, TK::Field, dedent_len)?;
+                let raw = parse_item_body_raw(stream)?;
+                let text = raw
+                    .borrow()
+                    .attributes
+                    .get_str("text")
+                    .expect("raw field text");
+                units::parse_value(&text, start, end)?
+            }
         };
 
         item.push_child(field_value);
